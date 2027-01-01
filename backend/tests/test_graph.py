@@ -20,12 +20,12 @@ from graphrag.graph.projection import Projection
 from graphrag.graph.resolution import normalise, resolve
 from graphrag.graph.store import SqliteGraphStore
 from graphrag.models import LLMResult, Usage
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 A, B, AB = frozenset({"a"}), frozenset({"b"}), frozenset({"a", "b"})
 TYPES = {
-    "Acme": "ORGANIZATION", "Acme Inc.": "ORGANIZATION", "Globex": "ORGANIZATION", "Initech": "ORGANIZATION",
+    "Acme": "ORGANIZATION", "Acme Turbines": "ORGANIZATION", "Acme Turbines One": "PRODUCT", "Acme Inc.": "ORGANIZATION", "Globex": "ORGANIZATION", "Initech": "ORGANIZATION",
     "Ada Lovelace": "PERSON", "Lovelace": "PERSON", "Mary Lovelace": "PERSON", "Bob Stone": "PERSON", "Stone": "PERSON",
     "Berlin": "LOCATION", "Germany": "LOCATION", "Paris": "LOCATION",
     "Atlas": "PRODUCT", "Natural Language Processing": "TECHNOLOGY", "NLP": "TECHNOLOGY", "Northern Light Project": "TECHNOLOGY",
@@ -277,6 +277,36 @@ def test_exact_strategy_ignores_rules():
         resolve([], strategy="other")
 
 
+def test_short_form_of_a_short_form_follows_to_the_full_name():
+    mentions = [("d", n, "PERSON") for n in ("Bob Stone", "Stone", "Lovelace")]
+    r = resolve(mentions, [("d", "Stone", "Lovelace")])
+    assert names_of(r) == [("PERSON", "Bob Stone", "Lovelace", "Stone")]
+    circle = [("d", n, "PERSON") for n in ("Ash", "Birch", "Cedar")]
+    assert len(resolve(circle, [("d", "Ash", "Birch"), ("d", "Birch", "Cedar"), ("d", "Cedar", "Ash")]).entities) == 3
+
+
+def test_head_word_of_an_organisation():
+    org = "ORGANIZATION"
+
+    def same(*names, extra=(), type_=org, at=None):
+        mentions = [("d", n, t) for n, t in zip(names, (org, type_), strict=True)] + list(extra)
+        seen = {m: (0, i) for i, m in enumerate(mentions)} if at is None else at
+        r = resolve(mentions, first_seen=seen)
+        return r.entity_id("d", names[0], org) == r.entity_id("d", names[1], type_)
+
+    assert same("Acme Turbines", "Acme")
+    assert not same("Acme", "Acme Turbines")  # the short name came first
+    assert not same("Acme Turbines", "Acme", at={})
+    assert not same("Acme Turbines", "Acme", type_="PRODUCT")
+    assert not same("Acme Research", "Acme")
+    assert not same("Acme Turbines", "Acme", extra=[("e", "Acme Analytics", org)])
+    assert not same("Acme Turbines", "Acme", extra=[("e", "Acme One", "PRODUCT")])
+    assert not same("Acme Turbines", "Acme", extra=[("e", "Acme", org), ("e", "Acme Turbines", org)])
+    elsewhere = [("d", "Acme Turbines", org), ("d", "Acme", org), ("e", "Acme", org)]
+    r = resolve(elsewhere, first_seen={m: (0, i) for i, m in enumerate(elsewhere)})
+    assert r.entity_id("e", "Acme", org) != r.entity_id("d", "Acme", org) and len(r.links) == 1
+
+
 mention_lists = st.lists(st.tuples(st.sampled_from("def"), st.sampled_from(sorted(TYPES))), max_size=25)
 alias_lists = st.lists(
     st.tuples(st.sampled_from("def"), st.sampled_from(sorted(TYPES)), st.sampled_from(sorted(TYPES))), max_size=4
@@ -285,12 +315,14 @@ alias_lists = st.lists(
 
 @settings(max_examples=150, deadline=None)
 @given(mention_lists, alias_lists, st.randoms(use_true_random=False))
+@example([("d", "Bob Stone"), ("d", "Lovelace"), ("d", "Stone")], [("d", "Stone", "Lovelace")], random.Random(0))
 def test_resolution_does_not_depend_on_order(mentions, aliases, rnd):
     mentions = [(d, n, TYPES[n]) for d, n in mentions]
+    first_seen = {(d, n, t): (0, i) for i, (d, n, t) in reversed(list(enumerate(mentions)))}
     shuffled, shuffled_aliases = mentions[:], aliases[:]
     rnd.shuffle(shuffled)
     rnd.shuffle(shuffled_aliases)
-    one, two = resolve(mentions, aliases), resolve(shuffled, shuffled_aliases)
+    one, two = resolve(mentions, aliases, first_seen=first_seen), resolve(shuffled, shuffled_aliases, first_seen=first_seen)
     assert (one.entities, one.links, one.merges) == (two.entities, two.links, two.merges)
     assert {one.entity_id(*m) for m in mentions} == set(one.entities)  # every entity mentioned, every mention resolved
 

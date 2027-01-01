@@ -64,9 +64,10 @@ def _derive(con: sqlite3.Connection, strategy: Strategy) -> tuple[_Rows, dict[st
     mentions: dict[tuple, dict[str, Any]] = {}  # (chunk, start, end, type group) -> best raw mention
     occurrences: list[tuple[str, str, str]] = []
     aliases: list[tuple[str, str, str]] = []
+    first_seen: dict[tuple[str, str, str], tuple[int, int]] = {}
     relations = []
-    for chunk, doc, sha, text, entities_json, relations_json in con.execute(
-        "SELECT c.id, c.document_id, d.sha256, c.text, r.entities_json, r.relations_json FROM raw_extractions r "
+    for chunk, ordinal, doc, sha, text, entities_json, relations_json in con.execute(
+        "SELECT c.id, c.ordinal, c.document_id, d.sha256, c.text, r.entities_json, r.relations_json FROM raw_extractions r "
         "JOIN chunks c ON c.id=r.chunk_id JOIN documents d ON d.id=c.document_id ORDER BY c.id"
     ):
         extraction = json.loads(entities_json)
@@ -74,7 +75,9 @@ def _derive(con: sqlite3.Connection, strategy: Strategy) -> tuple[_Rows, dict[st
             if e["type"] not in ENTITY_TYPES or not e["name"].strip() or text[e["start"] : e["end"]] != e["name"]:
                 dropped["mentions"] += 1
                 continue
-            occurrences.append((doc, e["name"], e["type"]))
+            occurrence, at = (doc, e["name"], e["type"]), (ordinal, e["start"])
+            occurrences.append(occurrence)
+            first_seen[occurrence] = min(first_seen.get(occurrence, at), at)
             m = {**e, "doc": doc, "extractor": extraction["extractor"]}
             key = (chunk, e["start"], e["end"], type_group(e["type"]))
             if key not in mentions or _preference(m) < _preference(mentions[key]):
@@ -87,7 +90,7 @@ def _derive(con: sqlite3.Connection, strategy: Strategy) -> tuple[_Rows, dict[st
             else:
                 dropped["relations"] += 1
 
-    resolution = resolve(occurrences, aliases, strategy)
+    resolution = resolve(occurrences, aliases, strategy, first_seen)
     rows: _Rows = {t: {} for t in _TABLES}
     for e in resolution.entities.values():
         rows["entities"][(e.id,)] = (e.id, e.type, e.name, e.norm_name, json.dumps(e.aliases, ensure_ascii=False))

@@ -36,6 +36,11 @@ _LEGAL = frozenset(
     "inc incorporated corp corporation ltd limited llc llp plc gmbh ag sa sas srl bv nv oy ab kk pty pvt co company".split()
 )
 _TITLES = frozenset("mr mrs ms mx miss dr prof professor sir dame rev hon".split())
+# "Google Research" is a part of Google, not its full name.
+_SUBUNITS = frozenset(
+    "research lab labs foundation ventures cloud division department team unit office institute university press "
+    "europe asia africa america americas uk us usa india china japan germany france international".split()
+)
 _CREDENTIALS = frozenset({"phd", "md"})
 _GENERATIONS = frozenset("jr sr ii iii iv".split())
 _MINOR = frozenset("of and the for in on at to a an de".split())
@@ -298,9 +303,13 @@ def _initials(surfaces: Iterable[str], group: str) -> set[str]:
 
 
 def resolve(
-    mentions: Iterable[tuple[str, str, str]], aliases: Iterable[tuple[str, str, str]] = (), strategy: Strategy = "rules"
+    mentions: Iterable[tuple[str, str, str]],
+    aliases: Iterable[tuple[str, str, str]] = (),
+    strategy: Strategy = "rules",
+    first_seen: Mapping[tuple[str, str, str], tuple[int, int]] | None = None,
 ) -> Resolution:
-    """mentions: (document id, surface, type); aliases: (document id, name, alias)."""
+    """mentions: (document id, surface, type); aliases: (document id, name, alias); first_seen: earliest position of a
+    mention in its document. Without positions the head-word rule, which depends on them, does nothing."""
     if strategy not in ("exact", "rules"):
         raise ValueError(f"unknown resolution strategy: {strategy}")
     nodes: dict[Key, _Node] = {}
@@ -317,7 +326,13 @@ def resolve(
     attached: dict[tuple[str, Key], tuple[Key, str]] = {}  # (document, short node) -> (cluster root, method)
     links: list[tuple[Key, Key, float, str]] = []
     if strategy == "rules":
+        position: dict[tuple[str, Key], tuple[int, int]] = {}
+        for (doc, name, type_), at in (first_seen or {}).items():
+            where = (doc, (type_group(type_), normalise(name, type_)))
+            position[where] = min(position.get(where, at), at)
         _apply_rules(nodes, surfaces, types, clusters, attached, links, _stated_aliases(nodes, aliases))
+        _attach_head_words(nodes, types, clusters, attached, links, position)
+        _settle(nodes, clusters, attached)
     return _assemble(nodes, surfaces, clusters, attached, links)
 
 
@@ -397,6 +412,53 @@ def _apply_rules(nodes, surfaces, types, clusters: _Clusters, attached, links, s
                     attached[doc, k] = (c, "surname" if k in short_person else "acronym")
         options = sorted(corpus | {clusters.root[t] for t in targets})[:MAX_LINKS]
         links += [(k, c, 0.5, "short form with no single certain match") for c in options]
+
+
+def _attach_head_words(nodes, types, clusters: _Clusters, attached, links, position) -> None:
+    """ "Acme Turbines ... Acme": a bare first part of an organisation's name, used after the full name.
+
+    It must fit one organisation in the whole corpus: "Acme Analytics", or a product "Acme One", anywhere rules it out.
+    """
+    by_head: dict[Key, set[Key]] = defaultdict(set)
+    for group, name in nodes:
+        words = name.split()
+        for i in range(1, len(words)) if group == "THING" else ():
+            by_head[group, " ".join(words[:i])].add((group, name))
+    for k in sorted(by_head.keys() & nodes.keys()):
+        if types[k] != "ORGANIZATION" or len(k[1]) < 4 or len(clusters.members[clusters.root[k]]) > 1:
+            continue
+        homes = {clusters.root[c] for c in by_head[k]}
+        full = by_head[k]
+        if len(homes) > 1 or any(types[c] != "ORGANIZATION" or _numbers_differ(k[1], c[1]) for c in full):
+            continue
+        if any(_SUBUNITS & set(c[1].split()[len(k[1].split()) :]) for c in full):
+            continue
+        (home,) = homes
+        both = [doc for doc in sorted(nodes[k].docs) if any((doc, c) in position for c in full) and (doc, k) in position]
+        if any(position[doc, k] < min(position[doc, c] for c in full if (doc, c) in position) for doc in both):
+            continue  # the short name is introduced on its own, so it may be a parent organisation
+        for doc in both:
+            attached.setdefault((doc, k), (home, "head word"))
+        if both:
+            links.append((k, home, 0.5, "short form with no single certain match"))
+
+
+def _settle(nodes, clusters: _Clusters, attached) -> None:
+    """A short form can be attached to another short form that is itself attached: follow that within the document.
+
+    Attachments that run in a circle, or end at a name with no document of its own left, are dropped.
+    """
+    final = {}
+    for (doc, k), (home, method) in attached.items():
+        seen = {k}
+        while (doc, home) in attached and home not in seen:
+            seen.add(home)
+            home = attached[doc, home][0]
+        if home not in seen:
+            final[doc, k] = (home, method)
+    kept = {clusters.root[k] for k, node in nodes.items() if any((doc, k) not in final for doc in node.docs)}
+    attached.clear()
+    attached.update({at: to for at, to in final.items() if to[0] in kept})
 
 
 def _assemble(nodes, surfaces, clusters: _Clusters, attached, links) -> Resolution:
