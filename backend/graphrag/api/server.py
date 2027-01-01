@@ -93,6 +93,12 @@ def _routes(services: Services) -> APIRouter:
         }
 
     # ---------- documents and jobs ----------
+    def shown(who: Principal, found: list[Job]) -> list[Job]:
+        """Graph totals, cache hits and timings cover the whole corpus: they would tell an uploader that a name or a text
+        is already in a document of a group they are not in."""
+        keys = ("timings_ms", "cache_hits", "counts") if queries.sees_everything(db, who.groups) else ("counts",)
+        return [job.model_copy(update={"detail": {k: job.detail[k] for k in keys if k in job.detail}}) for job in found]
+
     @router.post("/documents", status_code=202)
     def upload(who: Reader, files: Annotated[list[UploadFile], File()], access_group: Annotated[str, Form()] = "default"):
         if access_group not in who.groups:
@@ -133,7 +139,7 @@ def _routes(services: Services) -> APIRouter:
         fields = {"document_id": doc["id"], "filename": doc["filename"], "status": "running", "stage": "delete"}
         job = jobs.run(jobs.store.create("delete", who.name, doc["access_group"], **fields))
         audit(db, who.name, "document.delete", doc["id"], job.status)
-        return {"job": job.model_copy(update={"filename": doc["filename"]})}  # the stored row no longer has it
+        return {"job": shown(who, [job])[0].model_copy(update={"filename": doc["filename"]})}  # the stored row no longer has it
 
     @router.post("/documents/{document_id}/reindex", status_code=202)
     def reindex(doc: Document, who: Reader):
@@ -143,7 +149,7 @@ def _routes(services: Services) -> APIRouter:
 
     @router.get("/jobs")
     def list_jobs(who: Reader, active: bool = False):
-        return {"jobs": jobs.store.list(who.groups, active)}
+        return {"jobs": shown(who, jobs.store.list(who.groups, active))}
 
     @router.get("/chunks/{chunk_id}")
     def chunk(chunk_id: str, who: Reader):
@@ -206,7 +212,7 @@ def _routes(services: Services) -> APIRouter:
 
     # ---------- cache and usage ----------
     @router.get("/cache/stats")
-    def cache_stats(who: Reader):
+    def cache_stats(who: Admin):
         return services.cache.stats()
 
     @router.get("/cache/entries")
@@ -220,7 +226,7 @@ def _routes(services: Services) -> APIRouter:
         return {"removed": removed}
 
     @router.get("/usage")
-    def usage(who: Reader):
+    def usage(who: Admin):
         return usage_report(db)
 
     return router

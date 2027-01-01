@@ -39,11 +39,11 @@ class Settings(BaseSettings):
     chunk_tokens: int = 220
     chunk_overlap_sentences: int = 1
 
-    # Retrieval (starting values from research R5; tuned on the dev split only)
+    # Retrieval (starting values from research R5; checked on the dev split and public samples, experiments/retrieval_tuning.json)
     top_k: int = 10
     rrf_k: int = 60
     ppr_damping: float = 0.5
-    ppr_passage_weight: float = 0.05
+    ppr_passage_weight: float = 1.0  # all first-hop chunks together, relative to all linked entities
     max_seeds: int = 5
     max_hops: int = 3
     context_tokens: int = 6000

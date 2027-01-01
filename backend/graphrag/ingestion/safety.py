@@ -1,4 +1,5 @@
-"""Checks on raw bytes, run before any parser sees them: extension allowlist, signature, zip and image limits."""
+"""Checks on raw bytes, run before any parser sees them: extension allowlist, signature, zip limits. Nothing here decodes
+an image or a PDF: that happens only in the parsing child (pdf.py)."""
 
 from __future__ import annotations
 
@@ -9,14 +10,12 @@ from pathlib import PurePosixPath
 from xml.parsers import expat
 
 from defusedxml import ElementTree
-from PIL import Image
 
 from ..interfaces import IngestError
 
 MAX_ENTRIES = 2000
 MAX_INFLATED = 200 * 1024 * 1024
 MAX_RATIO = 100
-MAX_PIXELS = 40_000_000
 
 CODE_EXTENSIONS = frozenset(
     "py js jsx mjs ts tsx java kt go rs c h cc cpp hpp cs rb php swift scala sh sql r lua dart css scss vue svelte "
@@ -46,7 +45,12 @@ TYPES: dict[str, tuple[str, str]] = {
     "webp": ("image", "image/webp"),
     **{e: ("code", "text/x-source") for e in CODE_EXTENSIONS},
 }
-_IMAGE_FORMATS = {"image/png": "PNG", "image/jpeg": "JPEG", "image/tiff": "TIFF", "image/webp": "WEBP"}
+_IMAGE_SIGNATURES = {
+    "image/png": rb"\x89PNG\r\n\x1a\n",
+    "image/jpeg": rb"\xff\xd8\xff",
+    "image/tiff": rb"II[*+]\0|MM\0[*+]",
+    "image/webp": rb"(?s:RIFF....WEBP)",
+}
 _OLE = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
 _BINARY = (b"PK\x03\x04", b"%PDF-", b"\x7fELF", _OLE, b"\x89PNG", b"\xff\xd8\xff", b"GIF8", b"\x1f\x8b", b"7z\xbc\xaf", b"Rar!")
 _MISMATCH = "The file content does not match its extension."
@@ -88,7 +92,8 @@ def check(data: bytes, filename: str, max_bytes: int) -> tuple[str, str]:
     elif kind in ("docx", "pptx", "xlsx"):
         check_ooxml(data, kind)
     elif kind == "image":
-        open_image(data, media).close()
+        if not re.match(_IMAGE_SIGNATURES[media], data):
+            raise IngestError(_MISMATCH)
     else:
         _check_text(data, kind)
     return kind, media
@@ -104,23 +109,6 @@ def _check_text(data: bytes, kind: str) -> None:
     head = text.lstrip()[:1]
     if (kind == "xml" and head != "<") or (kind == "json" and head not in tuple('{["-0123456789tfn')):
         raise IngestError(_MISMATCH)
-
-
-def open_image(data: bytes, media: str) -> Image.Image:
-    """Open lazily; the size is checked from the header before any pixels are decoded."""
-    try:
-        image = Image.open(io.BytesIO(data), formats=[_IMAGE_FORMATS[media]])
-    except Image.DecompressionBombError:
-        raise IngestError("The image has too many pixels.") from None
-    except Exception:
-        raise IngestError(_MISMATCH) from None
-    check_pixels(image)
-    return image
-
-
-def check_pixels(image: Image.Image) -> None:
-    if image.width * image.height > MAX_PIXELS:
-        raise IngestError("The image has too many pixels.")
 
 
 def check_ooxml(data: bytes, kind: str) -> None:

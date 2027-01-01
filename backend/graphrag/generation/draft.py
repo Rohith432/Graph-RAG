@@ -14,7 +14,7 @@ from .statements import statement
 from .text import Question
 
 ABSTAIN = "I could not find enough evidence in the indexed documents to answer this."
-MAX_CONFLICTS_IN_TEXT = 3
+MAX_CONFLICTS_IN_TEXT = 2
 
 
 class Draft:
@@ -23,6 +23,7 @@ class Draft:
         self.claims: list[Claim] = []
         self.citations: list[Citation] = []
         self.dropped = 0
+        self.stated: dict[str, Assertion] = {}
 
     def check(self, citations: Iterable[tuple[str, str]]) -> list[tuple[str, str]] | None:
         """The citations with their exact original quotes, or None if any of them is not in the retrieved text."""
@@ -39,10 +40,15 @@ class Draft:
         return True
 
     def add_assertion(self, a: Assertion, *, object_first: bool = False) -> bool:
-        """Up to two pieces of evidence, from different documents when there are several."""
-        first = {e.document_id: e for e in reversed(a.evidence)}
-        best = [e for e in a.evidence if first[e.document_id] is e][:2]
-        return self.add(statement(a, object_first=object_first), "explicit", [(e.chunk_id, e.quote) for e in best])
+        """Up to two pieces of evidence, from different documents when there are several, retrieved chunks first."""
+        evidence = [e for e in a.evidence if self.sources.trusted_quote(e.chunk_id, e.quote)]
+        evidence.sort(key=lambda e: getattr(self.sources.by_id.get(e.chunk_id), "text", None) is None)
+        first = {e.document_id: e for e in reversed(evidence)}
+        best = [e for e in evidence if first[e.document_id] is e][:2]
+        added = self.add(statement(a, object_first=object_first), "explicit", [(e.chunk_id, e.quote) for e in best])
+        if added:
+            self.stated[a.id] = a
+        return added
 
     def _number(self, chunk_id: str, quote: str) -> int:
         for c in self.citations:
@@ -75,14 +81,19 @@ class Draft:
         body = text if text is not None else " ".join(map(self.render, self.claims))
         conflicts = self._conflicts(graph, principal, question)
         for conflict in conflicts[:MAX_CONFLICTS_IN_TEXT]:
+            known = [a for a in conflict.assertions if a.id in self.stated]
             for a in conflict.assertions:
                 self.sources.add_assertion(a)
             start = len(self.claims)
-            sides = [a for a in conflict.assertions if self.add_assertion(a)][:4]
-            if len(sides) < 2:  # one side alone is not a conflict the reader can check
+            sides = [a for a in conflict.assertions if a not in known and self.add_assertion(a)][:4]
+            if len(known) + len(sides) < 2:  # one side alone is not a conflict the reader can check
                 del self.claims[start:]
                 continue
-            body += "\n\nSources disagree: " + " However, ".join(map(self.render, self.claims[start:]))
+            if sides:
+                lead = "Sources disagree. Another version: " if known else "Sources disagree: "
+                body += f"\n\n{lead}" + " However, ".join(map(self.render, self.claims[start:]))
+            else:
+                body += "\n\nSources disagree on this."
         # A conflict that was not shown may have left citations nobody uses; numbers must match the text.
         used = {n for c in self.claims for n in c.citations}
         return Answer(
@@ -92,22 +103,24 @@ class Draft:
 
     def _conflicts(self, graph: GraphStore, principal: Principal, question: Question) -> list[Conflict]:
         """Conflicts about a fact this answer states, or about the relation asked for of an entity in the question."""
+        # A whole quoted sentence can hold facts nobody asked about; a claim made from a quote is about its facts.
+        quoted = {n for c in self.claims if c.text.startswith("“") for n in c.citations}
         cited: dict[str, list[str]] = {}
         for c in self.citations:
-            cited.setdefault(c.chunk_id, []).append(c.quote)
-
-        def stated(a: Assertion) -> bool:
-            return any(e.quote in q or q in e.quote for e in a.evidence for q in cited.get(e.chunk_id, ()))
-
-        known = known_assertions(self.result)
-        facts = {(e, a.relation) for a in known if stated(a) for e in (a.subject_id, a.object_id) if e}
+            if c.n not in quoted:
+                cited.setdefault(c.chunk_id, []).append(c.quote)
+        facts = {(e, a.relation) for a in self.stated.values() for e in (a.subject_id, a.object_id) if e}
         facts |= {(e, r) for e in question.linked_ids for r in question.intents}
-        entities = {e for e, _ in facts} | {e for a in known for e in (a.subject_id, a.object_id) if e}
-        return [
-            c
-            for c in graph.conflicts(principal.groups, entities or None)
-            if any(stated(a) or (a.subject_id, a.relation) in facts or (a.object_id, a.relation) in facts for a in c.assertions)
-        ]
+
+        def concerns(a: Assertion, kind: str) -> bool:
+            if any(e.quote in q or q in e.quote for e in a.evidence for q in cited.get(e.chunk_id, ())):
+                return a.id in self.stated or not question.intents or a.relation in question.intents
+            # A head office in the same city as another one is no conflict: only the end with one value counts.
+            ends = {"functional": [a.subject_id], "inverse_functional": [a.object_id]}.get(kind, [a.subject_id, a.object_id])
+            return all((e, a.relation) in facts for e in ends if e)
+
+        entities = {e for e, _ in facts} | {e for a in known_assertions(self.result) for e in (a.subject_id, a.object_id) if e}
+        return [c for c in graph.conflicts(principal.groups, entities or None) if any(concerns(a, c.kind) for a in c.assertions)]
 
 
 def weak_evidence(result: RetrievalResult, settings: Settings) -> str | None:

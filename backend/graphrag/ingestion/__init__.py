@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
-from ..config import Settings
+from typing import TYPE_CHECKING
+
 from ..interfaces import Cache, IngestError, Parser
-from .parser import DocumentParser
+
+if TYPE_CHECKING:
+    from ..config import Settings
 
 __all__ = ["IngestError", "make_parser"]
 
 
 def make_parser(settings: Settings, cache: Cache) -> Parser:
+    from .parser import DocumentParser  # not at the top: the parsing child imports this package and needs only pdf.py
+
     return DocumentParser(settings, cache)

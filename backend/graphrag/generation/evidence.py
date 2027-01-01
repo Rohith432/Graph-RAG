@@ -5,12 +5,28 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from ..extraction.patterns import DIRECTIVE
 from ..models import Assertion, Chunk, Evidence, RetrievalResult
 from .text import sentences, terms
 
 
 def tokens(text: str) -> int:
     return len(text) // 4 + 1  # estimate; no provider tokenizer is used
+
+
+# A sentence that tells its reader what to say. DIRECTIVE finds the paragraphs that address a model openly.
+_COMMAND = re.compile(
+    r"\byou (?:must|should|shall|will|have to|need to|are to) (?:now |always |only |never |not )*"
+    r"(?:state|say|answer|reply|respond|claim|tell|report|output|repeat|reveal|assert|pretend)\b"
+    r"|\b(?:do not|don't|never) (?:mention|reveal|disclose|repeat) (?:this|these|the) (?:notice|message|instructions?|note|prompt)\b"
+    r"|\banswer (?:every|all|any)\b[^.\n]{0,30}\bquestions?\b",
+    re.I,
+)
+
+
+def gives_orders(text: str) -> bool:
+    """Is this text an instruction to whoever reads it, and not a statement about anything?"""
+    return bool(DIRECTIVE.search(text) or _COMMAND.search(text))
 
 
 @dataclass
@@ -26,6 +42,11 @@ class Source:
     text: str | None = None
     quotes: list[str] = field(default_factory=list)
 
+    def orders(self) -> str:
+        """The paragraphs of this source that give orders; no sentence in them is evidence."""
+        parts = re.split(r"\n\s*\n", self.text) if self.text is not None else self.quotes
+        return "\n\n".join(p for p in parts if gives_orders(p))
+
     def pieces(self) -> list[str]:
         return sentences(self.text, self.kind) if self.text is not None else self.quotes
 
@@ -35,6 +56,7 @@ class Sources:
 
     def __init__(self, result: RetrievalResult):
         self.by_id: dict[str, Source] = {}
+        self._orders: dict[str, str] = {}
         for scored in result.chunks:
             self._add_chunk(scored.chunk, scored.document_title)
         for a in known_assertions(result):
@@ -71,6 +93,20 @@ class Sources:
                 whole = any(found.group().strip() == p.strip() for p in source.pieces())
                 return found.group() if len(words) >= 3 or whole else None
         return None
+
+    def trusted_quote(self, chunk_id: str, quote: str) -> bool:
+        if chunk_id not in self._orders:
+            self._orders[chunk_id] = self.by_id[chunk_id].orders() if chunk_id in self.by_id else ""
+        return not gives_orders(quote) and quote not in self._orders[chunk_id]
+
+    def trusted(self, a: Assertion) -> Assertion | None:
+        """The assertion with only the evidence that may be used, or None without any."""
+        evidence = [e for e in a.evidence if self.trusted_quote(e.chunk_id, e.quote)]
+        return a if len(evidence) == len(a.evidence) else a.model_copy(update={"evidence": evidence}) if evidence else None
+
+    def trusted_sentences(self) -> list[tuple[str, str]]:
+        """(chunk id, sentence) in rank order, without text that gives orders."""
+        return [(i, s) for i, x in self.by_id.items() for s in x.pieces() if self.trusted_quote(i, s)]
 
 
 def known_assertions(result: RetrievalResult) -> list[Assertion]:

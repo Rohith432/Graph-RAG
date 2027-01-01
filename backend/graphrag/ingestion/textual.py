@@ -36,6 +36,20 @@ def parse_code(data: bytes, out: Out) -> None:
         out.add(part, "code")
 
 
+_INLINE = (
+    (re.compile(r"!?\[([^\]\n]+)\]\([^)\s]+(?:\s+\"[^\"]*\")?\)"), r"\1"),  # link or image: keep its words
+    (re.compile(r"(\*\*|__)(?=\S)(.+?)(?<=\S)\1"), r"\2"),
+    (re.compile(r"(?<![\w*])\*(?=[^\s*])([^*\n]+?)(?<=\S)\*(?![\w*])"), r"\1"),
+)
+
+
+def plain_markdown(text: str) -> str:
+    """Drop emphasis and link syntax, which would otherwise end up inside names and quotes."""
+    for pattern, kept in _INLINE:
+        text = pattern.sub(kept, text)
+    return text
+
+
 def parse_markdown(data: bytes, out: Out) -> None:
     text = _text(data, out)
     if front := re.match(r"---\n(.*?)\n---\n", text, re.S):
@@ -48,7 +62,7 @@ def parse_markdown(data: bytes, out: Out) -> None:
 
     def flush() -> None:
         kind = "list" if buffer and re.match(r"\s*([-*+]|\d+[.)])\s", buffer[0]) else "text"
-        out.add("\n".join(buffer), kind, section=headings.path)
+        out.add(plain_markdown("\n".join(buffer)), kind, section=headings.path)
         buffer.clear()
 
     while i < len(lines):
@@ -63,8 +77,10 @@ def parse_markdown(data: bytes, out: Out) -> None:
             continue
         if heading := re.match(r"(#{1,6})\s+(.*?)\s*#*\s*$", line):
             flush()
-            path = headings.push(len(heading.group(1)), heading.group(2))
-            out.add(heading.group(2), "heading", section=path)
+            words = plain_markdown(heading.group(2))
+            if len(heading.group(1)) == 1 and "title" not in out.meta:
+                out.set_meta("title", words)
+            out.add(words, "heading", section=headings.push(len(heading.group(1)), words))
         elif (
             "|" in line
             and i + 1 < len(lines)
@@ -77,7 +93,7 @@ def parse_markdown(data: bytes, out: Out) -> None:
             while i < len(lines) and "|" in lines[i]:
                 rows.append(lines[i])
                 i += 1
-            out.table(([c.strip() for c in r.strip().strip("|").split("|")] for r in rows), section=headings.path)
+            out.table(([plain_markdown(c.strip()) for c in r.strip().strip("|").split("|")] for r in rows), section=headings.path)
             continue
         elif not line.strip():
             flush()

@@ -16,3 +16,5 @@ models/
 .coverage
 evaluation/external/
 evaluation/runs/tmp/
+admin.token
+*.tar

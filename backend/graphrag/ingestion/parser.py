@@ -13,7 +13,7 @@ from .chunking import chunk_document
 from .text import Out, clean
 
 # Part of every parse cache key: bump when parser output changes.
-PARSER_VERSION = "1"
+PARSER_VERSION = "2"
 
 
 class DocumentParser:

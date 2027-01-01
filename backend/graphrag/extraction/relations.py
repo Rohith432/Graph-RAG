@@ -827,7 +827,7 @@ class _Rules:
             complement, prep = fallback, "of" if fallback.mentions else ""
         if not complement.mentions and i and self.low[i - 1] == "the":
             complement, prep = self._only_organization(i), "of"
-        if not complement.mentions:  # "Its co-founder Mira continues as chief executive"
+        if not complement.mentions and holder.mentions:  # "Its co-founder Mira continues as chief executive"
             first = self.span[holder.mentions[0][0]][0]
             owners = [
                 k

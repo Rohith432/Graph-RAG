@@ -254,7 +254,9 @@ class Pipeline:
             self._drop_fts(con, chunks)
             con.execute("DELETE FROM documents WHERE id=?", (job.document_id,))  # chunks and their derived rows cascade
             con.execute(
-                "DELETE FROM jobs WHERE document_id=? AND id<>? AND status NOT IN ('queued','running')", (job.document_id, job.id)
+                "DELETE FROM jobs WHERE (document_id=? OR (document_id IS NULL AND filename=? AND access_group=?)) AND id<>?"
+                " AND status NOT IN ('queued','running')",  # a refused upload of a new version has the name but no document
+                (job.document_id, document["filename"], document["access_group"], job.id),
             )
             con.execute("UPDATE jobs SET filename=NULL WHERE id=?", (job.id,))
             run.counts["chunks_removed"] = len(chunks)

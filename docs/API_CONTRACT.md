@@ -2,7 +2,7 @@
 
 Base `http://127.0.0.1:8000/api`. Every call except `GET /health` needs `X-GraphRAG-Token`. State-changing calls also
 need a same-origin `Origin` (or none, for command-line clients). Shapes are the models in `backend/graphrag/models.py`.
-Errors: `{"detail": "message"}` with 400/401/403/404/409/413/415/422. A document you may not see returns 404, never 403.
+Errors: `{"detail": "message"}` with 400/401/403/404/409/413/415/422, or 502 when the model provider fails. A document you may not see returns 404, never 403.
 
 | Method and path | Body / query | Returns |
 |---|---|---|
@@ -24,12 +24,12 @@ Errors: `{"detail": "message"}` with 400/401/403/404/409/413/415/422. A document
 | GET /communities | `level` | `{communities:[Community]}` |
 | GET /chunks/{id} | | `{chunk, document_title}` |
 | POST /query | `{question (1..2000 chars), mode="auto", top_k=null, use_cache=true}` | `QueryResponse` |
-| GET /cache/stats | | `Cache.stats()` |
+| GET /cache/stats | (admin) | `Cache.stats()` |
 | GET /cache/entries | `stage`, `limit` (admin) | `{entries:[...]}` metadata only |
 | DELETE /cache | `stage` (admin) | `{removed}` |
-| GET /usage | | `{totals:{...}, by_task:[...], by_model:[...], recent:[...]}` |
+| GET /usage | (admin) | `{totals:{...}, by_task:[...], by_model:[...], recent:[...]}` |
 
-`Job = {id, kind, document_id, filename, status: queued|running|done|failed|skipped, stage, progress 0..1, error, detail:{timings_ms:{stage:ms}, cache_hits:{stage:n}, counts}, created_at, updated_at}`
+`Job = {id, kind, document_id, filename, status: queued|running|done|failed|skipped, stage, progress 0..1, error, detail:{timings_ms:{stage:ms}, cache_hits:{stage:n}, counts}, created_at, updated_at}`. Readers who cannot see every document get only `counts` in `detail`.
 
 `DocumentRow = {id, filename, title, media_type, size_bytes, access_group, doc_date, metadata, warnings, chunk_count, entity_count, assertion_count, created_at, updated_at}`
 

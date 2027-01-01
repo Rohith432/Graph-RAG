@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import re
+import time
 import unicodedata
 from datetime import date
 
 from ..interfaces import IngestError
 from ..models import Block
+
+DOCUMENT_TIMEOUT_S = 900  # wall time for one document, all steps together
 
 _NEWLINES = re.compile("\r\n|[\r\x0b\x0c\x85\u2028\u2029]")
 _MONTHS = "january february march april may june july august september october november december".split()
@@ -47,15 +50,27 @@ def date_line(text: str) -> str | None:
 
 
 class Out:
-    """Collects blocks, metadata and warnings for one document."""
+    """Collects blocks, metadata and warnings for one document, within its character and time limits."""
 
     def __init__(self, max_chars: int):
         self.blocks: list[Block] = []
         self.meta: dict[str, object] = {}
         self.warnings: list[str] = []
         self._left = max_chars
+        self._deadline = time.monotonic() + DOCUMENT_TIMEOUT_S
+
+    @property
+    def chars_left(self) -> int:
+        return self._left
+
+    def seconds_left(self) -> float:
+        left = self._deadline - time.monotonic()
+        if left <= 0:
+            raise IngestError("Processing the file took too long.")
+        return left
 
     def add(self, text: str, kind: str = "text", page: int | None = None, section: str | None = None) -> None:
+        self.seconds_left()
         text = clean(text)
         text = text.strip("\n").rstrip() if kind == "code" else text.strip()
         if not text:
@@ -82,6 +97,7 @@ class Out:
         lines: list[str] = []
         size = 0
         for row in rows:
+            self.seconds_left()
             cells = [" ".join(clean("" if c is None else str(c)).split()) for c in row]
             if not any(cells):
                 continue

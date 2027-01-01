@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import zipfile
 
 import docx
@@ -12,7 +13,7 @@ import openpyxl
 import pptx
 import pytest
 from graphrag.config import Settings
-from graphrag.ingestion import IngestError, make_parser, safety, sandbox
+from graphrag.ingestion import IngestError, make_parser, pdf, safety, sandbox
 from graphrag.models import Block, ParsedDocument
 from PIL import Image, ImageDraw, ImageFont
 from reportlab.lib import colors
@@ -159,6 +160,51 @@ def test_images(tmp_path, name, fmt):
 
 def test_pixel_cap(tmp_path):
     fails(tmp_path, "big.png", image_bytes(Image.new("1", (8000, 6000)), "PNG"), "too many pixels")
+
+
+def test_rendered_page_cap(tmp_path):
+    buffer = io.BytesIO()
+    c = canvas.Canvas(buffer, pagesize=(1, 1_000_000_000))
+    c.rect(0, 0, 1, 1)
+    c.save()
+    fails(tmp_path, "thin.pdf", buffer.getvalue(), "too large")
+
+
+def test_child_output_is_not_trusted(tmp_path, monkeypatch):
+    """A link, an oversized or malformed result, or one for a missing page image must not be followed or believed."""
+    secret = tmp_path / "secret.json"
+    secret.write_text('{"blocks": [{"text": "secret"}]}')
+    data = image_bytes(text_image("x"), "PNG")
+    for leave in (
+        lambda work: os.symlink(secret, f"{work}/result.json"),
+        lambda work: None,
+        lambda work: open(f"{work}/result.json", "w").write("[" * 1000),
+        lambda work: os.truncate(os.open(f"{work}/result.json", os.O_CREAT | os.O_WRONLY), 1 << 30),
+        lambda work: open(f"{work}/result.json", "w").write('{"scans": [1]}'),
+    ):
+        monkeypatch.setattr(pdf.sandbox, "run", lambda argv, work, *a, leave=leave, **k: leave(work))
+        fails(tmp_path, "a.png", data, "could not be parsed")
+
+
+@pytest.mark.skipif(not sandbox.available(), reason="no sandbox here")
+def test_parsing_child_reads_only_code(tmp_path):
+    work = tmp_path / "work"
+    work.mkdir()
+    (tmp_path / "canary").write_text("canary")
+    repo = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    probe = f"""
+import os, sys
+sys.path[:0] = sys.argv[1:]
+import graphrag.ingestion.pdf
+out = []
+for path in ({str(tmp_path / "canary")!r}, {repo!r} + "/pyproject.toml", {repo!r} + "/data", "/root/.bashrc"):
+    try: os.listdir(path) if path.endswith("data") else open(path).read(); out.append(path)
+    except OSError: pass
+open("result", "w").write(",".join(out) or "confined")
+"""
+    argv = [*pdf._CHILD[:-1], probe, *pdf._IMPORTS]
+    sandbox.run(argv, str(work), 30, memory_mb=pdf.PARSE_MEMORY_MB, readable=(sys.base_prefix, *pdf._IMPORTS))
+    assert (work / "result").read_text() == "confined"
 
 
 def test_pptx(tmp_path):

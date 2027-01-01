@@ -1,0 +1,475 @@
+{
+ "what": "Offline answer writer tuned on the dev split (40 questions). Test split not read or run. Retrieval code unchanged during the runs.",
+ "dev": {
+  "offline": {
+   "before": {
+    "run": "20270101T151912-answers-dev-offline",
+    "keyword": {
+     "containment": 0.304,
+     "citation_precision": 0.567,
+     "citation_validity": 1.0,
+     "answer_words": 25.1,
+     "precision": 0.071,
+     "recall": 0.167,
+     "false_abstain_rate": 0.382
+    },
+    "vector": {
+     "containment": 0.304,
+     "citation_precision": 0.583,
+     "citation_validity": 1.0,
+     "answer_words": 18.1,
+     "precision": 0.158,
+     "recall": 0.5,
+     "false_abstain_rate": 0.471
+    },
+    "hybrid": {
+     "containment": 0.289,
+     "citation_precision": 0.548,
+     "citation_validity": 1.0,
+     "answer_words": 23.1,
+     "precision": 0.188,
+     "recall": 0.5,
+     "false_abstain_rate": 0.382
+    },
+    "local": {
+     "containment": 0.221,
+     "citation_precision": 0.559,
+     "citation_validity": 0.853,
+     "answer_words": 15.6,
+     "precision": 0.19,
+     "recall": 0.667,
+     "false_abstain_rate": 0.5
+    },
+    "multi_hop": {
+     "containment": 0.191,
+     "citation_precision": 0.528,
+     "citation_validity": 0.972,
+     "answer_words": 20.5,
+     "precision": 0.2,
+     "recall": 0.667,
+     "false_abstain_rate": 0.471
+    },
+    "auto": {
+     "containment": 0.221,
+     "citation_precision": 0.556,
+     "citation_validity": 0.889,
+     "answer_words": 17.2,
+     "precision": 0.2,
+     "recall": 0.667,
+     "false_abstain_rate": 0.471
+    },
+    "global": {
+     "containment": 0.475,
+     "citation_precision": 0.025,
+     "citation_validity": 0.324,
+     "answer_words": 104.9,
+     "precision": 0.0,
+     "recall": 0.0,
+     "false_abstain_rate": 0.118
+    }
+   },
+   "after": {
+    "run": "20270101T153604-answers-dev-offline",
+    "keyword": {
+     "containment": 0.368,
+     "citation_precision": 0.75,
+     "citation_validity": 1.0,
+     "answer_words": 13.2,
+     "precision": 0.3,
+     "recall": 1.0,
+     "false_abstain_rate": 0.412
+    },
+    "vector": {
+     "containment": 0.368,
+     "citation_precision": 0.711,
+     "citation_validity": 1.0,
+     "answer_words": 11.7,
+     "precision": 0.286,
+     "recall": 1.0,
+     "false_abstain_rate": 0.441
+    },
+    "hybrid": {
+     "containment": 0.353,
+     "citation_precision": 0.775,
+     "citation_validity": 1.0,
+     "answer_words": 12.3,
+     "precision": 0.3,
+     "recall": 1.0,
+     "false_abstain_rate": 0.412
+    },
+    "local": {
+     "containment": 0.363,
+     "citation_precision": 0.767,
+     "citation_validity": 0.908,
+     "answer_words": 10.7,
+     "precision": 0.3,
+     "recall": 1.0,
+     "false_abstain_rate": 0.412
+    },
+    "multi_hop": {
+     "containment": 0.363,
+     "citation_precision": 0.742,
+     "citation_validity": 0.975,
+     "answer_words": 11.2,
+     "precision": 0.3,
+     "recall": 1.0,
+     "false_abstain_rate": 0.412
+    },
+    "auto": {
+     "containment": 0.363,
+     "citation_precision": 0.767,
+     "citation_validity": 0.925,
+     "answer_words": 10.7,
+     "precision": 0.3,
+     "recall": 1.0,
+     "false_abstain_rate": 0.412
+    },
+    "global": {
+     "containment": 0.26,
+     "citation_precision": 0.667,
+     "citation_validity": 1.0,
+     "answer_words": 7.3,
+     "precision": 0.24,
+     "recall": 1.0,
+     "false_abstain_rate": 0.559
+    }
+   }
+  },
+  "claude-haiku": {
+   "before": {
+    "run": "20270101T151932-answers-dev-claude-haiku",
+    "keyword": {
+     "containment": 0.304,
+     "citation_precision": 0.567,
+     "citation_validity": 1.0,
+     "answer_words": 25.1,
+     "precision": 0.071,
+     "recall": 0.167,
+     "false_abstain_rate": 0.382
+    },
+    "vector": {
+     "containment": 0.304,
+     "citation_precision": 0.583,
+     "citation_validity": 1.0,
+     "answer_words": 18.1,
+     "precision": 0.158,
+     "recall": 0.5,
+     "false_abstain_rate": 0.471
+    },
+    "hybrid": {
+     "containment": 0.289,
+     "citation_precision": 0.548,
+     "citation_validity": 1.0,
+     "answer_words": 23.1,
+     "precision": 0.188,
+     "recall": 0.5,
+     "false_abstain_rate": 0.382
+    },
+    "local": {
+     "containment": 0.279,
+     "citation_precision": 0.589,
+     "citation_validity": 0.869,
+     "answer_words": 18.5,
+     "precision": 0.2,
+     "recall": 0.667,
+     "false_abstain_rate": 0.471
+    },
+    "multi_hop": {
+     "containment": 0.221,
+     "citation_precision": 0.355,
+     "citation_validity": 0.882,
+     "answer_words": 25.2,
+     "precision": 0.211,
+     "recall": 0.667,
+     "false_abstain_rate": 0.441
+    },
+    "auto": {
+     "containment": 0.279,
+     "citation_precision": 0.524,
+     "citation_validity": 0.878,
+     "answer_words": 20.5,
+     "precision": 0.2,
+     "recall": 0.667,
+     "false_abstain_rate": 0.471
+    },
+    "global": {
+     "containment": 0.431,
+     "citation_precision": 0.031,
+     "citation_validity": 0.275,
+     "answer_words": 119.8,
+     "precision": 0.0,
+     "recall": 0.0,
+     "false_abstain_rate": 0.059
+    }
+   },
+   "after": {
+    "run": "20270101T153638-answers-dev-claude-haiku",
+    "keyword": {
+     "containment": 0.368,
+     "citation_precision": 0.75,
+     "citation_validity": 1.0,
+     "answer_words": 13.2,
+     "precision": 0.3,
+     "recall": 1.0,
+     "false_abstain_rate": 0.412
+    },
+    "vector": {
+     "containment": 0.368,
+     "citation_precision": 0.711,
+     "citation_validity": 1.0,
+     "answer_words": 11.7,
+     "precision": 0.286,
+     "recall": 1.0,
+     "false_abstain_rate": 0.441
+    },
+    "hybrid": {
+     "containment": 0.353,
+     "citation_precision": 0.775,
+     "citation_validity": 1.0,
+     "answer_words": 12.3,
+     "precision": 0.3,
+     "recall": 1.0,
+     "false_abstain_rate": 0.412
+    },
+    "local": {
+     "containment": 0.515,
+     "citation_precision": 0.79,
+     "citation_validity": 0.933,
+     "answer_words": 13.9,
+     "precision": 0.316,
+     "recall": 1.0,
+     "false_abstain_rate": 0.382
+    },
+    "multi_hop": {
+     "containment": 0.515,
+     "citation_precision": 0.796,
+     "citation_validity": 0.955,
+     "answer_words": 14.1,
+     "precision": 0.316,
+     "recall": 1.0,
+     "false_abstain_rate": 0.382
+    },
+    "auto": {
+     "containment": 0.515,
+     "citation_precision": 0.796,
+     "citation_validity": 0.943,
+     "answer_words": 13.6,
+     "precision": 0.316,
+     "recall": 1.0,
+     "false_abstain_rate": 0.382
+    },
+    "global": {
+     "containment": 0.426,
+     "citation_precision": 0.76,
+     "citation_validity": 1.0,
+     "answer_words": 11.6,
+     "precision": 0.261,
+     "recall": 1.0,
+     "false_abstain_rate": 0.5
+    }
+   }
+  },
+  "claude-sonnet": {
+   "before": {
+    "run": "20270101T151952-answers-dev-claude-sonnet",
+    "keyword": {
+     "containment": 0.304,
+     "citation_precision": 0.564,
+     "citation_validity": 0.99,
+     "answer_words": 26.4,
+     "precision": 0.071,
+     "recall": 0.167,
+     "false_abstain_rate": 0.382
+    },
+    "vector": {
+     "containment": 0.304,
+     "citation_precision": 0.575,
+     "citation_validity": 0.989,
+     "answer_words": 19.4,
+     "precision": 0.158,
+     "recall": 0.5,
+     "false_abstain_rate": 0.471
+    },
+    "hybrid": {
+     "containment": 0.289,
+     "citation_precision": 0.544,
+     "citation_validity": 0.99,
+     "answer_words": 24.3,
+     "precision": 0.188,
+     "recall": 0.5,
+     "false_abstain_rate": 0.382
+    },
+    "local": {
+     "containment": 0.353,
+     "citation_precision": 0.586,
+     "citation_validity": 0.856,
+     "answer_words": 21.5,
+     "precision": 0.211,
+     "recall": 0.667,
+     "false_abstain_rate": 0.441
+    },
+    "multi_hop": {
+     "containment": 0.353,
+     "citation_precision": 0.478,
+     "citation_validity": 0.904,
+     "answer_words": 30.3,
+     "precision": 0.188,
+     "recall": 0.5,
+     "false_abstain_rate": 0.382
+    },
+    "auto": {
+     "containment": 0.382,
+     "citation_precision": 0.577,
+     "citation_validity": 0.901,
+     "answer_words": 25.3,
+     "precision": 0.222,
+     "recall": 0.667,
+     "false_abstain_rate": 0.412
+    },
+    "global": {
+     "containment": 0.475,
+     "citation_precision": 0.032,
+     "citation_validity": 0.268,
+     "answer_words": 123.4,
+     "precision": 0.0,
+     "recall": 0.0,
+     "false_abstain_rate": 0.059
+    }
+   },
+   "after": {
+    "run": "20270101T153619-answers-dev-claude-sonnet",
+    "keyword": {
+     "containment": 0.368,
+     "citation_precision": 0.75,
+     "citation_validity": 1.0,
+     "answer_words": 13.2,
+     "precision": 0.3,
+     "recall": 1.0,
+     "false_abstain_rate": 0.412
+    },
+    "vector": {
+     "containment": 0.368,
+     "citation_precision": 0.711,
+     "citation_validity": 1.0,
+     "answer_words": 11.7,
+     "precision": 0.286,
+     "recall": 1.0,
+     "false_abstain_rate": 0.441
+    },
+    "hybrid": {
+     "containment": 0.353,
+     "citation_precision": 0.775,
+     "citation_validity": 1.0,
+     "answer_words": 12.3,
+     "precision": 0.3,
+     "recall": 1.0,
+     "false_abstain_rate": 0.412
+    },
+    "local": {
+     "containment": 0.618,
+     "citation_precision": 0.822,
+     "citation_validity": 0.989,
+     "answer_words": 15.2,
+     "precision": 0.353,
+     "recall": 1.0,
+     "false_abstain_rate": 0.324
+    },
+    "multi_hop": {
+     "containment": 0.559,
+     "citation_precision": 0.826,
+     "citation_validity": 0.988,
+     "answer_words": 13.6,
+     "precision": 0.316,
+     "recall": 1.0,
+     "false_abstain_rate": 0.382
+    },
+    "auto": {
+     "containment": 0.588,
+     "citation_precision": 0.823,
+     "citation_validity": 0.989,
+     "answer_words": 14.2,
+     "precision": 0.333,
+     "recall": 1.0,
+     "false_abstain_rate": 0.353
+    },
+    "global": {
+     "containment": 0.485,
+     "citation_precision": 0.838,
+     "citation_validity": 0.991,
+     "answer_words": 12.5,
+     "precision": 0.273,
+     "recall": 1.0,
+     "false_abstain_rate": 0.471
+    }
+   }
+  }
+ },
+ "steps_sonnet_auto_containment": [
+  {
+   "step": "before",
+   "containment": 0.382,
+   "abstention_recall": 0.667,
+   "false_abstain_rate": 0.412
+  },
+  {
+   "step": "relation parser, chain walker, sentence grounding, denied presuppositions, exact names, orders excluded (first version)",
+   "containment": 0.407,
+   "abstention_recall": 0.833,
+   "false_abstain_rate": 0.353
+  },
+  {
+   "step": "kind of answer from the wh-phrase, hops need a reason, main clause must be covered, years halved",
+   "containment": 0.529,
+   "abstention_recall": 1.0,
+   "false_abstain_rate": 0.265
+  },
+  {
+   "step": "titles must match, succession of a title, looser relation readings cost more, multi-part questions never answered by half",
+   "containment": 0.559,
+   "abstention_recall": 1.0,
+   "false_abstain_rate": 0.382
+  },
+  {
+   "step": "sentence has to hold the kind of thing asked for, purpose clauses ignored",
+   "containment": 0.588,
+   "abstention_recall": 1.0,
+   "false_abstain_rate": 0.353
+  },
+  {
+   "step": "pairs of half-relevant sentences no longer combined; light verbs ignored",
+   "containment": 0.588,
+   "abstention_recall": 1.0,
+   "false_abstain_rate": 0.353
+  }
+ ],
+ "mini_corpus": {
+  "file": "backend/tests/generation_corpus.py",
+  "note": "whole corpus supplied as retrieval; the old writer expects ready paths, which are not supplied, so its graph numbers are pessimistic",
+  "tuned": {
+   "questions": 17,
+   "old_graph": 6,
+   "new_graph": 17,
+   "old_plain": 8,
+   "new_plain": 11
+  },
+  "held_out": {
+   "questions": 17,
+   "old_graph": 5,
+   "first_run_graph": 14,
+   "old_plain": 4,
+   "first_run_plain": 6,
+   "after_two_fixes_graph": 15,
+   "after_two_fixes_plain": 7
+  },
+  "fixes_after_held_out": [
+   "a sentence dated in another year does not answer 'in <year>'",
+   "two relation words make a question multi-part even without a relative pronoun"
+  ]
+ },
+ "citation_validity": {
+  "graph_modes": "metric only looks at result.chunks; the remaining citations are evidence of returned assertions or paths (0 outside the result)",
+  "global": "real: cited evidence was not in the returned communities' evidence_ids, chunks or facts: offline 9, haiku 134, sonnet 94 citations before, 0 after"
+ },
+ "ceiling_check": "With the chunks of the gold documents added to sonnet/auto retrieval, 5 of 12 two- and three-hop dev questions are answered (1 of 12 without).",
+ "abstain_thresholds": "abstain_dense and abstain_coverage unchanged: no dev abstention came from them"
+}

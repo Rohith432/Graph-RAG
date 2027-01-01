@@ -1,0 +1,485 @@
+{
+ "task": "Graph modes did not beat hybrid on the dev split. What was tried, with failures. Dev and public tuning samples only; the test split and seeds 7 and 13 were not run.",
+ "sets": "dev (34 answerable) with offline and claude-sonnet extraction; HotpotQA and MuSiQue, 60 questions each, drawn with seeds 101 and 102 from the 638 rows left after removing the questions that seeds 7 and 13 draw at 13 usual sample sizes from 10 to 200. Passages whose ingestion failed (an extraction bug) were left out. musique-102 was first scored after the design was fixed. Samples built in a scratch script, not with evaluation.run external, which stopped on the extraction bug.",
+ "diagnosis": [
+  "RRF gives any listed chunk about 1/60 per leg, so a chunk in four legs beats the best keyword+vector hit whatever its rank in the graph legs.",
+  "With one linked entity the path leg always held the top 5 outward paths, relevant or not (example dev sf-17, h2-12, al-06).",
+  "PageRank was spread over 50 dense hits and favoured hubs; the path and graph legs repeated each other.",
+  "The missing second-hop chunk was usually connected to a top hit by an entity the question does not name, which no leg used as a seed."
+ ],
+ "design": "Top 2 keyword+vector hits keep their places. New bridge leg: chunks sharing an unnamed entity with a top hit, scored by the idf share of question words that hit lacks, times entity rarity. PageRank starts from linked entities and the top hits, weight 0.5. Paths rank chunks only when they join two named entities.",
+ "before": [
+  "recall@5 before (hybrid / local / multi_hop / auto); wins/losses against hybrid in brackets",
+  "dev-offline 0.811 / 0.757 (0/3) / 0.703 (2/6) / 0.733 (1/5)",
+  "dev-claude-sonnet 0.811 / 0.787 (0/2) / 0.694 (2/8) / 0.718 (2/7)",
+  "hotpotqa-101 0.825 / 0.808 (2/4) / 0.817 (4/5) / 0.808 (3/5)",
+  "hotpotqa-102 0.850 / 0.842 (1/2) / 0.825 (2/4) / 0.825 (2/4)",
+  "musique-101 0.597 / 0.610 (4/2) / 0.636 (7/2) / 0.636 (7/2)"
+ ],
+ "final": {
+  "dev-offline": {
+   "hybrid": {
+    "recall@5": 0.811,
+    "recall@10": 0.892,
+    "ndcg@10": 0.743,
+    "all_evidence@5": 0.676,
+    "p95_ms": 2.6,
+    "leaks": 0
+   },
+   "local": {
+    "recall@5": 0.85,
+    "recall@10": 0.88,
+    "ndcg@10": 0.748,
+    "all_evidence@5": 0.735,
+    "p95_ms": 5.5,
+    "leaks": 0,
+    "recall@5_wins_losses": [
+     4,
+     1
+    ]
+   },
+   "multi_hop": {
+    "recall@5": 0.85,
+    "recall@10": 0.88,
+    "ndcg@10": 0.748,
+    "all_evidence@5": 0.735,
+    "p95_ms": 10.0,
+    "leaks": 0,
+    "recall@5_wins_losses": [
+     4,
+     1
+    ]
+   },
+   "auto": {
+    "recall@5": 0.85,
+    "recall@10": 0.88,
+    "ndcg@10": 0.748,
+    "all_evidence@5": 0.735,
+    "p95_ms": 10.1,
+    "leaks": 0,
+    "recall@5_wins_losses": [
+     4,
+     1
+    ]
+   }
+  },
+  "dev-claude-sonnet": {
+   "hybrid": {
+    "recall@5": 0.811,
+    "recall@10": 0.892,
+    "ndcg@10": 0.754,
+    "all_evidence@5": 0.676,
+    "p95_ms": 2.6,
+    "leaks": 0
+   },
+   "local": {
+    "recall@5": 0.85,
+    "recall@10": 0.904,
+    "ndcg@10": 0.77,
+    "all_evidence@5": 0.735,
+    "p95_ms": 5.6,
+    "leaks": 0,
+    "recall@5_wins_losses": [
+     4,
+     1
+    ]
+   },
+   "multi_hop": {
+    "recall@5": 0.85,
+    "recall@10": 0.904,
+    "ndcg@10": 0.771,
+    "all_evidence@5": 0.735,
+    "p95_ms": 12.0,
+    "leaks": 0,
+    "recall@5_wins_losses": [
+     4,
+     1
+    ]
+   },
+   "auto": {
+    "recall@5": 0.85,
+    "recall@10": 0.904,
+    "ndcg@10": 0.771,
+    "all_evidence@5": 0.735,
+    "p95_ms": 12.0,
+    "leaks": 0,
+    "recall@5_wins_losses": [
+     4,
+     1
+    ]
+   }
+  },
+  "hotpotqa-101": {
+   "hybrid": {
+    "recall@5": 0.825,
+    "recall@10": 0.933,
+    "ndcg@10": 0.832,
+    "all_evidence@5": 0.667,
+    "p95_ms": 3.8,
+    "leaks": 0
+   },
+   "local": {
+    "recall@5": 0.917,
+    "recall@10": 0.958,
+    "ndcg@10": 0.861,
+    "all_evidence@5": 0.833,
+    "p95_ms": 9.8,
+    "leaks": 0,
+    "recall@5_wins_losses": [
+     13,
+     2
+    ]
+   },
+   "multi_hop": {
+    "recall@5": 0.917,
+    "recall@10": 0.958,
+    "ndcg@10": 0.862,
+    "all_evidence@5": 0.833,
+    "p95_ms": 13.1,
+    "leaks": 0,
+    "recall@5_wins_losses": [
+     13,
+     2
+    ]
+   },
+   "auto": {
+    "recall@5": 0.917,
+    "recall@10": 0.958,
+    "ndcg@10": 0.862,
+    "all_evidence@5": 0.833,
+    "p95_ms": 13.2,
+    "leaks": 0,
+    "recall@5_wins_losses": [
+     13,
+     2
+    ]
+   }
+  },
+  "hotpotqa-102": {
+   "hybrid": {
+    "recall@5": 0.85,
+    "recall@10": 0.917,
+    "ndcg@10": 0.841,
+    "all_evidence@5": 0.7,
+    "p95_ms": 3.6,
+    "leaks": 0
+   },
+   "local": {
+    "recall@5": 0.933,
+    "recall@10": 0.983,
+    "ndcg@10": 0.882,
+    "all_evidence@5": 0.867,
+    "p95_ms": 10.2,
+    "leaks": 0,
+    "recall@5_wins_losses": [
+     10,
+     0
+    ]
+   },
+   "multi_hop": {
+    "recall@5": 0.933,
+    "recall@10": 0.983,
+    "ndcg@10": 0.882,
+    "all_evidence@5": 0.867,
+    "p95_ms": 15.2,
+    "leaks": 0,
+    "recall@5_wins_losses": [
+     10,
+     0
+    ]
+   },
+   "auto": {
+    "recall@5": 0.933,
+    "recall@10": 0.983,
+    "ndcg@10": 0.882,
+    "all_evidence@5": 0.867,
+    "p95_ms": 14.7,
+    "leaks": 0,
+    "recall@5_wins_losses": [
+     10,
+     0
+    ]
+   }
+  },
+  "musique-101": {
+   "hybrid": {
+    "recall@5": 0.597,
+    "recall@10": 0.678,
+    "ndcg@10": 0.63,
+    "all_evidence@5": 0.283,
+    "p95_ms": 4.1,
+    "leaks": 0
+   },
+   "local": {
+    "recall@5": 0.676,
+    "recall@10": 0.775,
+    "ndcg@10": 0.694,
+    "all_evidence@5": 0.35,
+    "p95_ms": 12.0,
+    "leaks": 0,
+    "recall@5_wins_losses": [
+     13,
+     4
+    ]
+   },
+   "multi_hop": {
+    "recall@5": 0.676,
+    "recall@10": 0.775,
+    "ndcg@10": 0.694,
+    "all_evidence@5": 0.35,
+    "p95_ms": 16.1,
+    "leaks": 0,
+    "recall@5_wins_losses": [
+     13,
+     4
+    ]
+   },
+   "auto": {
+    "recall@5": 0.676,
+    "recall@10": 0.775,
+    "ndcg@10": 0.694,
+    "all_evidence@5": 0.35,
+    "p95_ms": 16.1,
+    "leaks": 0,
+    "recall@5_wins_losses": [
+     13,
+     4
+    ]
+   }
+  },
+  "musique-102": {
+   "hybrid": {
+    "recall@5": 0.519,
+    "recall@10": 0.626,
+    "ndcg@10": 0.589,
+    "all_evidence@5": 0.133,
+    "p95_ms": 4.4,
+    "leaks": 0
+   },
+   "local": {
+    "recall@5": 0.607,
+    "recall@10": 0.713,
+    "ndcg@10": 0.65,
+    "all_evidence@5": 0.283,
+    "p95_ms": 12.6,
+    "leaks": 0,
+    "recall@5_wins_losses": [
+     18,
+     5
+    ]
+   },
+   "multi_hop": {
+    "recall@5": 0.607,
+    "recall@10": 0.713,
+    "ndcg@10": 0.65,
+    "all_evidence@5": 0.283,
+    "p95_ms": 17.6,
+    "leaks": 0,
+    "recall@5_wins_losses": [
+     18,
+     5
+    ]
+   },
+   "auto": {
+    "recall@5": 0.607,
+    "recall@10": 0.713,
+    "ndcg@10": 0.65,
+    "all_evidence@5": 0.283,
+    "p95_ms": 16.7,
+    "leaks": 0,
+    "recall@5_wins_losses": [
+     18,
+     5
+    ]
+   }
+  }
+ },
+ "pooled_public_recall@5_vs_hybrid": {
+  "multi_hop": {
+   "questions": 240,
+   "difference": 0.085,
+   "ci95": [
+    0.058,
+    0.114
+   ]
+  },
+  "auto": {
+   "questions": 240,
+   "difference": 0.085,
+   "ci95": [
+    0.058,
+    0.114
+   ]
+  },
+  "local": {
+   "questions": 240,
+   "difference": 0.085,
+   "ci95": [
+    0.059,
+    0.114
+   ]
+  },
+  "multi_hop, musique-102 only (not used for tuning)": {
+   "questions": 60,
+   "difference": 0.087,
+   "ci95": [
+    0.031,
+    0.146
+   ]
+  }
+ },
+ "line_format": "variant, then per set (dev-offline, dev-sonnet, hotpot 101, hotpot 102, musique 101[, musique 102]): recall@5 (difference from hybrid, questions better/worse), n = ndcg@10 difference. p = protected hits, h = first-hop hits, w = leg weight.",
+ "scratch_variants": [
+  "recall@5 difference from hybrid: dev-offline | dev-sonnet | hotpot 101 | hotpot 102 | musique 101",
+  "old ppr w0.25 | -0.015 | +0.000 | -0.008 | +0.000 | +0.000",
+  "old ppr w0.5 | -0.015 | -0.010 | -0.008 | +0.000 | +0.004",
+  "old ppr w1 | -0.054 | -0.025 | -0.017 | -0.008 | +0.013",
+  "ppr h3 w0.5, nothing protected | -0.029 | -0.039 | +0.025 | +0.000 | +0.031",
+  "ppr h5 w0.5, nothing protected | +0.000 | +0.000 | +0.000 | +0.008 | -0.008",
+  "ppr h5 w1, 3 protected | -0.010 | -0.010 | +0.000 | +0.008 | +0.000",
+  "ppr h5 w0.5, mention edges only | +0.000 | +0.000 | +0.000 | +0.008 | -0.008",
+  "edge n5 w0.25 dev-oine 0.797(-0.015 2/3) n-0.040 | dev-cnet 0.777(-0.034 0/3) n-0.033 | hotpo101 0.817(-0.008 3/4) n-0.053 | hotpo102 0.825(-0.025 1/3) n-0.065 | musiq101 0.610(+0.013 4/3) n-0.011",
+  "edge n5 w0.5 dev-oine 0.762(-0.049 3/4) n-0.058 | dev-cnet 0.703(-0.108 3/7) n-0.040 | hotpo101 0.817(-0.008 3/4) n-0.073 | hotpo102 0.825(-0.025 3/5) n-0.072 | musiq101 0.599(+0.001 6/6) n-0.016",
+  "edge n10 w0.25 dev-oine 0.777(-0.034 2/3) n-0.052 | dev-cnet 0.762(-0.049 0/3) n-0.027 | hotpo101 0.833(+0.008 4/3) n-0.036 | hotpo102 0.825(-0.025 1/3) n-0.063 | musiq101 0.600(+0.003 5/4) n-0.020",
+  "edge n10 w0.5 dev-oine 0.708(-0.103 2/6) n-0.081 | {'single_': -0.111, 'two_hop': 0.0, 'three_h': 0.083, 'alias': -0.25, 'global': -0.278, 'conflic': 0.0, 'tempora': -0.25} | dev-cnet 0.703(-0.108 2/7) n-0.044 | {'single_': -0.111, 'two_hop': -0.062, 'three_h': -0.167, 'alias': -0.25, 'global': 0.167, 'conflic': 0.0, 'tempora': -0.25} | hotpo101 0.817(-0.008 4/5) n-0.056 | {'bridge': 0.0, 'compari': -0.045} | hotpo102 0.833(-0.017 3/4) n-0.071 | {'bridge': 0.0, 'compari': -0.062} | musiq101 0.576(-0.021 7/8) n-0.022 | {'2_passa': -0.03, '4_passa': -0.021, '3_passa': -0.0}",
+  "edge n20 w0.25 dev-oine 0.806(-0.005 2/2) n-0.054 | dev-cnet 0.787(-0.025 0/2) n+0.016 | hotpo101 0.842(+0.017 4/2) n-0.037 | hotpo102 0.825(-0.025 1/3) n-0.062 | musiq101 0.606(+0.008 5/4) n-0.020",
+  "edge n20 w0.5 dev-oine 0.738(-0.074 2/5) n-0.079 | dev-cnet 0.762(-0.049 1/4) n+0.002 | hotpo101 0.817(-0.008 4/5) n-0.058 | hotpo102 0.833(-0.017 3/4) n-0.070 | musiq101 0.578(-0.019 7/9) n-0.022",
+  "edge n10 floor0.4 w.5 dev-oine 0.743(-0.069 1/4) n-0.046 | dev-cnet 0.743(-0.069 1/4) n-0.060 | hotpo101 0.817(-0.008 3/4) n-0.046 | hotpo102 0.825(-0.025 1/3) n-0.067 | musiq101 0.593(-0.004 3/3) n-0.014",
+  "edge n10 floor0.5 w.5 dev-oine 0.767(-0.044 1/2) n-0.026 | dev-cnet 0.811(+0.000 2/1) n-0.031 | hotpo101 0.808(-0.017 1/3) n-0.039 | hotpo102 0.808(-0.042 0/4) n-0.069 | musiq101 0.588(-0.010 0/2) n-0.017",
+  "hop2 h2 w0.25 dev-oine 0.674(-0.137 1/6) n-0.189 | dev-cnet 0.689(-0.123 1/5) n-0.198 | hotpo101 0.825(+0.000 12/11) n-0.101 | hotpo102 0.808(-0.042 2/5) n-0.107 | musiq101 0.576(-0.021 7/10) n-0.041",
+  "hop2 h2 w0.5 dev-oine 0.466(-0.346 2/16) n-0.266 | dev-cnet 0.436(-0.375 2/18) n-0.263 | hotpo101 0.792(-0.033 11/13) n-0.126 | hotpo102 0.808(-0.042 6/9) n-0.129 | musiq101 0.536(-0.061 8/15) n-0.079",
+  "hop2 h3 w0.25 dev-oine 0.694(-0.118 0/5) n-0.175 | dev-cnet 0.738(-0.074 1/4) n-0.216 | hotpo101 0.775(-0.050 10/10) n-0.129 | hotpo102 0.742(-0.108 2/12) n-0.193 | musiq101 0.588(-0.010 8/10) n-0.051",
+  "hop2 h3 w0.5 dev-oine 0.412(-0.400 0/19) n-0.299 | {'single_': -0.667, 'two_hop': -0.25, 'three_h': -0.062, 'alias': -0.375, 'global': -0.444, 'conflic': -0.25, 'tempora': -0.5} | dev-cnet 0.461(-0.350 0/18) n-0.327 | {'single_': -0.556, 'two_hop': -0.312, 'three_h': -0.146, 'alias': -0.375, 'global': -0.278, 'conflic': -0.25, 'tempora': -0.25} | hotpo101 0.742(-0.083 9/13) n-0.173 | {'bridge': -0.071, 'compari': -0.136} | hotpo102 0.717(-0.133 5/16) n-0.231 | {'bridge': -0.114, 'compari': -0.188} | musiq101 0.531(-0.067 10/18) n-0.108 | {'2_passa': -0.091, '4_passa': -0.167, '3_passa': 0.067}",
+  "hop2 h5 w0.25 dev-oine 0.743(-0.069 1/5) n-0.172 | dev-cnet 0.728(-0.083 1/5) n-0.183 | hotpo101 0.800(-0.025 12/13) n-0.126 | hotpo102 0.767(-0.083 4/12) n-0.140 | musiq101 0.561(-0.036 8/12) n-0.045",
+  "hop2 h5 w0.5 dev-oine 0.461(-0.350 1/18) n-0.353 | dev-cnet 0.417(-0.395 0/19) n-0.351 | hotpo101 0.725(-0.100 11/16) n-0.212 | hotpo102 0.725(-0.125 6/15) n-0.220 | musiq101 0.463(-0.135 7/21) n-0.143",
+  "hop2d h3 w.5 dev-oine 0.576(-0.235 0/11) n-0.257 | dev-cnet 0.561(-0.250 0/13) n-0.288 | hotpo101 0.742(-0.083 9/13) n-0.171 | hotpo102 0.717(-0.133 5/16) n-0.226 | musiq101 0.532(-0.065 11/19) n-0.098",
+  "hop2 h3 w1 p3 dev-oine 0.772(-0.039 0/3) n-0.010 | dev-cnet 0.797(-0.015 0/1) n-0.012 | hotpo101 0.858(+0.033 9/5) n+0.019 | hotpo102 0.867(+0.017 5/3) n+0.032 | musiq101 0.650(+0.053 8/2) n+0.043",
+  "ppr+hop2 dev-oine 0.598(-0.213 1/10) n-0.256 | {'single_': -0.556, 'two_hop': 0.0, 'three_h': -0.062, 'alias': 0.0, 'global': -0.333, 'conflic': 0.0, 'tempora': -0.25} | dev-cnet 0.603(-0.208 0/10) n-0.282 | {'single_': -0.444, 'two_hop': -0.062, 'three_h': -0.146, 'alias': -0.125, 'global': -0.167, 'conflic': 0.0, 'tempora': -0.25} | hotpo101 0.758(-0.067 9/11) n-0.159 | {'bridge': -0.051, 'compari': -0.136} | hotpo102 0.742(-0.108 5/14) n-0.208 | {'bridge': -0.08, 'compari': -0.188} | musiq101 0.547(-0.050 8/14) n-0.051 | {'2_passa': -0.076, '4_passa': -0.125, '3_passa': 0.067}",
+  "ppr+edge dev-oine 0.728(-0.083 3/5) n-0.071 | dev-cnet 0.743(-0.069 1/4) n-0.042 | hotpo101 0.808(-0.017 5/7) n-0.043 | hotpo102 0.833(-0.017 3/4) n-0.051 | musiq101 0.594(-0.003 7/5) n+0.002",
+  "all dev-oine 0.664(-0.147 2/7) n-0.249 | dev-cnet 0.615(-0.196 0/9) n-0.212 | hotpo101 0.825(+0.000 12/10) n-0.146 | hotpo102 0.742(-0.108 5/14) n-0.150 | musiq101 0.562(-0.035 11/13) n-0.052",
+  "all .25 dev-oine 0.723(-0.088 0/4) n-0.192 | {'single_': -0.111, 'two_hop': -0.062, 'three_h': 0.0, 'alias': 0.0, 'global': -0.167, 'conflic': 0.0, 'tempora': -0.25} | dev-cnet 0.733(-0.078 1/5) n-0.153 | {'single_': -0.111, 'two_hop': 0.0, 'three_h': -0.167, 'alias': 0.0, 'global': 0.0, 'conflic': 0.0, 'tempora': -0.25} | hotpo101 0.825(+0.000 10/8) n-0.107 | {'bridge': 0.02, 'compari': -0.091} | hotpo102 0.775(-0.075 2/9) n-0.122 | {'bridge': -0.068, 'compari': -0.094} | musiq101 0.610(+0.012 9/6) n-0.029 | {'2_passa': 0.015, '4_passa': -0.062, '3_passa': 0.067}",
+  "hop2 p3 w0.25 dev-oine 0.782(-0.029 0/2) n-0.005 | dev-cnet 0.797(-0.015 0/1) n-0.008 | hotpo101 0.867(+0.042 8/3) n+0.013 | hotpo102 0.833(-0.017 1/3) n+0.015 | musiq101 0.631(+0.033 6/2) n+0.021",
+  "hop2 p3 w0.5 dev-oine 0.782(-0.029 0/2) n-0.006 | dev-cnet 0.797(-0.015 0/1) n-0.009 | hotpo101 0.867(+0.042 8/3) n+0.012 | hotpo102 0.850(+0.000 3/3) n+0.023 | musiq101 0.636(+0.039 7/2) n+0.022",
+  "hop2 p3 w1 dev-oine 0.772(-0.039 0/3) n-0.010 | dev-cnet 0.797(-0.015 0/1) n-0.012 | hotpo101 0.858(+0.033 9/5) n+0.019 | hotpo102 0.867(+0.017 5/3) n+0.032 | musiq101 0.650(+0.053 8/2) n+0.043",
+  "hop2 idf p3 w1 dev-oine 0.782(-0.029 0/2) n-0.022 | dev-cnet 0.797(-0.015 0/1) n-0.026 | hotpo101 0.867(+0.042 10/5) n+0.023 | hotpo102 0.867(+0.017 5/3) n+0.032 | musiq101 0.644(+0.047 8/3) n+0.047",
+  "hop2 idf p3 w.5 dev-oine 0.782(-0.029 0/2) n-0.022 | dev-cnet 0.797(-0.015 0/1) n-0.025 | hotpo101 0.867(+0.042 8/3) n+0.012 | hotpo102 0.842(-0.008 2/3) n+0.022 | musiq101 0.636(+0.039 7/2) n+0.028",
+  "hop2 idfsum p3 w.5 dev-oine 0.806(-0.005 2/2) n-0.015 | dev-cnet 0.806(-0.005 2/2) n-0.010 | hotpo101 0.867(+0.042 8/3) n+0.012 | hotpo102 0.842(-0.008 2/3) n+0.022 | musiq101 0.640(+0.043 8/2) n+0.025",
+  "hop2 thr1 p3 w.5 dev-oine 0.782(-0.029 0/2) n-0.022 | dev-cnet 0.797(-0.015 0/1) n-0.016 | hotpo101 0.858(+0.033 8/4) n+0.014 | hotpo102 0.850(+0.000 3/3) n+0.023 | musiq101 0.636(+0.039 7/2) n+0.025",
+  "edge10 p3 w.5 dev-oine 0.797(-0.015 2/3) n-0.001 | dev-cnet 0.787(-0.025 0/2) n+0.011 | hotpo101 0.850(+0.025 4/1) n+0.009 | hotpo102 0.850(+0.000 1/1) n+0.002 | musiq101 0.617(+0.019 7/4) n+0.018",
+  "ppr5 p3 w1 dev-oine 0.801(-0.010 0/1) n+0.004 | dev-cnet 0.801(-0.010 0/1) n+0.001 | hotpo101 0.825(+0.000 2/2) n+0.013 | hotpo102 0.858(+0.008 1/0) n+0.024 | musiq101 0.597(+0.000 1/1) n+0.043",
+  "ppr5+hop2i+edge p3 .5 dev-oine 0.806(-0.005 2/2) n-0.010 | dev-cnet 0.787(-0.025 0/2) n-0.006 | hotpo101 0.892(+0.067 11/3) n+0.020 | hotpo102 0.867(+0.017 4/2) n+0.024 | musiq101 0.644(+0.047 10/3) n+0.060",
+  "ppr5+hop2i p3 .5 dev-oine 0.782(-0.029 0/2) n-0.018 | {'single_': 0.0, 'two_hop': -0.062, 'three_h': 0.0, 'alias': 0.0, 'global': -0.167, 'conflic': 0.0, 'tempora': 0.0} | dev-cnet 0.797(-0.015 0/1) n-0.021 | {'single_': 0.0, 'two_hop': -0.062, 'three_h': 0.0, 'alias': 0.0, 'global': 0.0, 'conflic': 0.0, 'tempora': 0.0} | hotpo101 0.883(+0.058 10/3) n+0.016 | {'bridge': 0.092, 'compari': -0.091} | hotpo102 0.842(-0.008 1/2) n+0.026 | {'bridge': 0.0, 'compari': -0.031} | musiq101 0.622(+0.025 5/2) n+0.051 | {'2_passa': 0.03, '4_passa': -0.042, '3_passa': 0.067}",
+  "hop2 p4 w0.25 dev-oine 0.797(-0.015 0/1) n-0.004 | dev-cnet 0.811(+0.000 0/0) n-0.007 | hotpo101 0.858(+0.033 6/2) n+0.010 | hotpo102 0.850(+0.000 1/1) n+0.017 | musiq101 0.618(+0.021 4/1) n+0.018",
+  "hop2 p4 w0.5 dev-oine 0.797(-0.015 0/1) n-0.004 | dev-cnet 0.811(+0.000 0/0) n-0.007 | hotpo101 0.858(+0.033 6/2) n+0.010 | hotpo102 0.858(+0.008 2/1) n+0.024 | musiq101 0.624(+0.026 5/1) n+0.021",
+  "hop2 p4 w1 dev-oine 0.787(-0.025 0/2) n-0.008 | dev-cnet 0.801(-0.010 0/1) n-0.010 | hotpo101 0.858(+0.033 7/3) n+0.017 | hotpo102 0.883(+0.033 5/1) n+0.029 | musiq101 0.640(+0.043 7/1) n+0.040",
+  "hop2 idf p4 w1 dev-oine 0.797(-0.015 0/1) n-0.020 | dev-cnet 0.797(-0.015 0/1) n-0.024 | hotpo101 0.867(+0.042 8/3) n+0.021 | hotpo102 0.883(+0.033 5/1) n+0.033 | musiq101 0.626(+0.029 6/2) n+0.045",
+  "hop2 idf p4 w.5 dev-oine 0.797(-0.015 0/1) n-0.020 | dev-cnet 0.811(+0.000 0/0) n-0.024 | hotpo101 0.858(+0.033 6/2) n+0.011 | hotpo102 0.858(+0.008 2/1) n+0.024 | musiq101 0.618(+0.021 5/2) n+0.025",
+  "hop2 idfsum p4 w.5 dev-oine 0.797(-0.015 0/1) n-0.014 | dev-cnet 0.797(-0.015 0/1) n-0.009 | hotpo101 0.858(+0.033 6/2) n+0.010 | hotpo102 0.858(+0.008 2/1) n+0.024 | musiq101 0.622(+0.025 6/2) n+0.021",
+  "hop2 thr1 p4 w.5 dev-oine 0.797(-0.015 0/1) n-0.020 | dev-cnet 0.797(-0.015 0/1) n-0.015 | hotpo101 0.850(+0.025 6/3) n+0.013 | hotpo102 0.858(+0.008 2/1) n+0.024 | musiq101 0.624(+0.026 5/1) n+0.022",
+  "edge10 p4 w.5 dev-oine 0.801(-0.010 1/2) n+0.001 | dev-cnet 0.801(-0.010 0/1) n+0.012 | hotpo101 0.850(+0.025 4/1) n+0.008 | hotpo102 0.858(+0.008 1/0) n+0.004 | musiq101 0.626(+0.029 7/2) n+0.017",
+  "ppr5 p4 w1 dev-oine 0.801(-0.010 0/1) n+0.004 | dev-cnet 0.801(-0.010 0/1) n+0.001 | hotpo101 0.825(+0.000 2/2) n+0.011 | hotpo102 0.858(+0.008 1/0) n+0.024 | musiq101 0.597(+0.000 1/1) n+0.042",
+  "ppr5+hop2i+edge p4 .5 dev-oine 0.811(+0.000 1/1) n-0.008 | dev-cnet 0.801(-0.010 0/1) n-0.005 | hotpo101 0.875(+0.050 8/2) n+0.018 | hotpo102 0.875(+0.025 3/0) n+0.025 | musiq101 0.642(+0.044 9/2) n+0.057",
+  "ppr5+hop2i p4 .5 dev-oine 0.797(-0.015 0/1) n-0.016 | {'single_': 0.0, 'two_hop': 0.0, 'three_h': 0.0, 'alias': 0.0, 'global': -0.167, 'conflic': 0.0, 'tempora': 0.0} | dev-cnet 0.811(+0.000 0/0) n-0.020 | {'single_': 0.0, 'two_hop': 0.0, 'three_h': 0.0, 'alias': 0.0, 'global': 0.0, 'conflic': 0.0, 'tempora': 0.0} | hotpo101 0.875(+0.050 8/2) n+0.014 | {'bridge': 0.071, 'compari': -0.045} | hotpo102 0.850(+0.000 1/1) n+0.027 | {'bridge': 0.0, 'compari': 0.0} | musiq101 0.618(+0.021 4/1) n+0.048 | {'2_passa': 0.015, '4_passa': -0.021, '3_passa': 0.067}",
+  "resid h2 dense p3 w.5 dev-oine 0.850(+0.039 4/2) n+0.003 | dev-cnet 0.821(+0.010 2/1) n-0.004 | hotpo101 0.883(+0.058 10/3) n+0.018 | hotpo102 0.858(+0.008 4/3) n+0.024 | musiq101 0.624(+0.026 7/4) n+0.024",
+  "resid h2 lex p3 w.5 dev-oine 0.836(+0.025 4/2) n+0.013 | dev-cnet 0.850(+0.039 4/1) n+0.025 | hotpo101 0.917(+0.092 12/1) n+0.021 | hotpo102 0.875(+0.025 3/0) n+0.020 | musiq101 0.644(+0.047 9/2) n+0.027",
+  "resid h2 both p3 w.5 dev-oine 0.843(+0.032 4/1) n+0.006 | dev-cnet 0.843(+0.032 4/1) n+0.018 | hotpo101 0.908(+0.083 12/2) n+0.019 | hotpo102 0.858(+0.008 3/2) n+0.024 | musiq101 0.622(+0.025 8/4) n+0.024",
+  "resid h3 dense p3 w.5 dev-oine 0.801(-0.010 2/4) n-0.008 | dev-cnet 0.797(-0.015 1/2) n-0.008 | hotpo101 0.875(+0.050 9/3) n+0.016 | hotpo102 0.858(+0.008 4/3) n+0.024 | musiq101 0.632(+0.035 7/3) n+0.022",
+  "resid h3 lex p3 w.5 dev-oine 0.811(+0.000 2/2) n+0.033 | dev-cnet 0.841(+0.029 3/1) n+0.035 | hotpo101 0.917(+0.092 12/1) n+0.020 | hotpo102 0.883(+0.033 4/0) n+0.024 | musiq101 0.644(+0.047 9/2) n+0.026",
+  "resid h3 both p3 w.5 dev-oine 0.814(+0.002 3/2) n+0.019 | {'single_': 0.0, 'two_hop': 0.0, 'three_h': 0.146, 'alias': 0.0, 'global': -0.167, 'conflic': 0.0, 'tempora': 0.0} | dev-cnet 0.804(-0.007 1/1) n+0.013 | {'single_': 0.0, 'two_hop': -0.062, 'three_h': 0.062, 'alias': 0.0, 'global': 0.0, 'conflic': 0.0, 'tempora': 0.0} | hotpo101 0.892(+0.067 10/2) n+0.018 | {'bridge': 0.102, 'compari': -0.091} | hotpo102 0.858(+0.008 3/2) n+0.024 | {'bridge': 0.023, 'compari': -0.031} | musiq101 0.631(+0.033 8/3) n+0.026 | {'2_passa': 0.03, '4_passa': 0.0, '3_passa': 0.067}",
+  "resid h5 dense p3 w.5 dev-oine 0.787(-0.025 2/5) n-0.008 | dev-cnet 0.772(-0.039 1/4) n-0.017 | hotpo101 0.858(+0.033 11/7) n+0.009 | hotpo102 0.875(+0.025 6/3) n+0.024 | musiq101 0.617(+0.019 12/8) n+0.016",
+  "resid h5 lex p3 w.5 dev-oine 0.841(+0.029 5/4) n+0.019 | dev-cnet 0.846(+0.034 5/4) n+0.020 | hotpo101 0.883(+0.058 12/5) n+0.017 | hotpo102 0.892(+0.042 7/2) n+0.022 | musiq101 0.622(+0.025 12/8) n+0.020",
+  "resid h5 both p3 w.5 dev-oine 0.824(+0.012 4/4) n+0.008 | dev-cnet 0.809(-0.002 3/4) n+0.007 | hotpo101 0.867(+0.042 12/7) n+0.014 | hotpo102 0.867(+0.017 5/3) n+0.024 | musiq101 0.608(+0.011 13/10) n+0.020",
+  "resid both idf p3 w.5 dev-oine 0.821(+0.010 3/2) n+0.015 | dev-cnet 0.806(-0.005 1/1) n+0.020 | hotpo101 0.883(+0.058 9/2) n+0.017 | hotpo102 0.850(+0.000 2/2) n+0.023 | musiq101 0.636(+0.039 8/2) n+0.026",
+  "resid both idf p3 w1 dev-oine 0.821(+0.010 3/2) n+0.015 | {'single_': 0.0, 'two_hop': 0.062, 'three_h': 0.083, 'alias': 0.0, 'global': -0.167, 'conflic': 0.0, 'tempora': 0.0} | dev-cnet 0.821(+0.010 2/1) n+0.021 | {'single_': 0.0, 'two_hop': 0.0, 'three_h': 0.083, 'alias': 0.0, 'global': 0.0, 'conflic': 0.0, 'tempora': 0.0} | hotpo101 0.908(+0.083 12/2) n+0.027 | {'bridge': 0.122, 'compari': -0.091} | hotpo102 0.875(+0.025 5/2) n+0.034 | {'bridge': 0.045, 'compari': -0.031} | musiq101 0.661(+0.064 10/2) n+0.055 | {'2_passa': 0.045, '4_passa': 0.0, '3_passa': 0.156}",
+  "resid both p3 w1 dev-oine 0.814(+0.002 3/2) n+0.014 | dev-cnet 0.804(-0.007 1/1) n+0.013 | hotpo101 0.917(+0.092 13/2) n+0.027 | hotpo102 0.875(+0.025 5/2) n+0.034 | musiq101 0.660(+0.062 11/4) n+0.051",
+  "resid+ppr+edge p3 .5 dev-oine 0.816(+0.005 3/2) n+0.007 | {'single_': 0.0, 'two_hop': 0.0, 'three_h': 0.167, 'alias': 0.0, 'global': -0.167, 'conflic': 0.0, 'tempora': 0.0} | dev-cnet 0.826(+0.015 3/2) n+0.010 | {'single_': 0.0, 'two_hop': 0.0, 'three_h': 0.0, 'alias': 0.0, 'global': 0.167, 'conflic': 0.0, 'tempora': 0.0} | hotpo101 0.900(+0.075 11/2) n+0.021 | {'bridge': 0.112, 'compari': -0.091} | hotpo102 0.867(+0.017 4/2) n+0.024 | {'bridge': 0.034, 'compari': -0.031} | musiq101 0.656(+0.058 11/2) n+0.063 | {'2_passa': 0.045, '4_passa': 0.0, '3_passa': 0.133}",
+  "resid+ppr p3 .5 dev-oine 0.806(-0.005 2/2) n+0.015 | dev-cnet 0.821(+0.010 2/1) n+0.022 | hotpo101 0.900(+0.075 11/2) n+0.021 | hotpo102 0.842(-0.008 1/2) n+0.026 | musiq101 0.632(+0.035 7/2) n+0.060",
+  "resid both idf p4 w.5 dev-oine 0.826(+0.015 2/1) n+0.010 | dev-cnet 0.811(+0.000 0/0) n+0.016 | hotpo101 0.875(+0.050 7/1) n+0.015 | hotpo102 0.858(+0.008 2/1) n+0.025 | musiq101 0.626(+0.029 7/2) n+0.022",
+  "resid both idf p4 w1 dev-oine 0.826(+0.015 2/1) n+0.011 | {'single_': 0.0, 'two_hop': 0.125, 'three_h': 0.0, 'alias': 0.0, 'global': -0.167, 'conflic': 0.0, 'tempora': 0.0} | dev-cnet 0.811(+0.000 0/0) n+0.017 | {'single_': 0.0, 'two_hop': 0.0, 'three_h': 0.0, 'alias': 0.0, 'global': 0.0, 'conflic': 0.0, 'tempora': 0.0} | hotpo101 0.900(+0.075 10/1) n+0.024 | {'bridge': 0.102, 'compari': -0.045} | hotpo102 0.883(+0.033 5/1) n+0.034 | {'bridge': 0.045, 'compari': 0.0} | musiq101 0.640(+0.043 9/2) n+0.050 | {'2_passa': 0.03, '4_passa': 0.021, '3_passa': 0.089}",
+  "resid both p4 w1 dev-oine 0.797(-0.015 0/1) n+0.013 | dev-cnet 0.811(+0.000 0/0) n+0.008 | hotpo101 0.900(+0.075 10/1) n+0.024 | hotpo102 0.883(+0.033 5/1) n+0.034 | musiq101 0.636(+0.039 8/2) n+0.046",
+  "resid+ppr+edge p4 .5 dev-oine 0.811(+0.000 1/1) n+0.008 | {'single_': 0.0, 'two_hop': 0.062, 'three_h': 0.0, 'alias': 0.0, 'global': -0.167, 'conflic': 0.0, 'tempora': 0.0} | dev-cnet 0.811(+0.000 1/1) n+0.010 | {'single_': 0.0, 'two_hop': 0.0, 'three_h': 0.0, 'alias': 0.0, 'global': 0.0, 'conflic': 0.0, 'tempora': 0.0} | hotpo101 0.875(+0.050 7/1) n+0.019 | {'bridge': 0.071, 'compari': -0.045} | hotpo102 0.875(+0.025 3/0) n+0.025 | {'bridge': 0.034, 'compari': 0.0} | musiq101 0.639(+0.042 10/3) n+0.060 | {'2_passa': 0.015, '4_passa': 0.0, '3_passa': 0.133}",
+  "resid+ppr p4 .5 dev-oine 0.811(+0.000 1/1) n+0.009 | dev-cnet 0.821(+0.010 1/0) n+0.017 | hotpo101 0.875(+0.050 7/1) n+0.019 | hotpo102 0.858(+0.008 2/1) n+0.028 | musiq101 0.628(+0.031 6/1) n+0.057",
+  "br h2=p w0.5 dev-oine 0.836(+0.025 4/2) n+0.008 | dev-cnet 0.850(+0.039 4/1) n+0.021 | hotpo101 0.908(+0.083 12/2) n+0.029 | hotpo102 0.892(+0.042 5/0) n+0.026 | musiq101 0.656(+0.058 10/2) n+0.036",
+  "br h2=p w1 dev-oine 0.850(+0.039 4/1) n+0.017 | dev-cnet 0.850(+0.039 4/1) n+0.022 | hotpo101 0.917(+0.092 13/2) n+0.029 | hotpo102 0.925(+0.075 9/0) n+0.039 | musiq101 0.667(+0.069 11/2) n+0.045",
+  "br h3=p w0.5 dev-oine 0.797(-0.015 1/2) n+0.030 | {'single_': 0.0, 'two_hop': 0.0, 'three_h': 0.0, 'alias': 0.0, 'global': -0.167, 'conflic': 0.0, 'tempora': 0.0} | dev-cnet 0.811(+0.000 1/1) n+0.030 | {'single_': 0.0, 'two_hop': 0.0, 'three_h': 0.0, 'alias': 0.0, 'global': 0.0, 'conflic': 0.0, 'tempora': 0.0} | hotpo101 0.917(+0.092 12/1) n+0.020 | {'bridge': 0.122, 'compari': -0.045} | hotpo102 0.892(+0.042 5/0) n+0.024 | {'bridge': 0.057, 'compari': 0.0} | musiq101 0.644(+0.047 9/2) n+0.028 | {'2_passa': 0.045, '4_passa': 0.0, '3_passa': 0.089}",
+  "br h3=p w1 dev-oine 0.811(+0.000 2/2) n+0.028 | {'single_': 0.0, 'two_hop': 0.0, 'three_h': 0.125, 'alias': 0.0, 'global': -0.167, 'conflic': 0.0, 'tempora': 0.0} | dev-cnet 0.826(+0.015 2/1) n+0.035 | {'single_': 0.0, 'two_hop': 0.0, 'three_h': 0.125, 'alias': 0.0, 'global': 0.0, 'conflic': 0.0, 'tempora': 0.0} | hotpo101 0.917(+0.092 12/1) n+0.021 | {'bridge': 0.122, 'compari': -0.045} | hotpo102 0.908(+0.058 7/0) n+0.034 | {'bridge': 0.08, 'compari': 0.0} | musiq101 0.665(+0.068 11/3) n+0.044 | {'2_passa': 0.061, '4_passa': -0.021, '3_passa': 0.156}",
+  "br h4=p w0.5 dev-oine 0.855(+0.044 3/1) n+0.034 | dev-cnet 0.855(+0.044 2/0) n+0.029 | hotpo101 0.875(+0.050 7/1) n+0.015 | hotpo102 0.875(+0.025 3/0) n+0.022 | musiq101 0.649(+0.051 9/1) n+0.021",
+  "br h4=p w1 dev-oine 0.855(+0.044 3/1) n+0.027 | dev-cnet 0.841(+0.029 1/0) n+0.028 | hotpo101 0.875(+0.050 7/1) n+0.015 | hotpo102 0.883(+0.033 4/0) n+0.030 | musiq101 0.657(+0.060 12/3) n+0.041",
+  "br norare h2 w1 dev-oine 0.850(+0.039 4/1) n+0.015 | dev-cnet 0.850(+0.039 4/1) n+0.020 | hotpo101 0.917(+0.092 13/2) n+0.029 | hotpo102 0.925(+0.075 9/0) n+0.039 | musiq101 0.661(+0.064 10/2) n+0.046",
+  "br linked h2 w1 dev-oine 0.826(+0.015 4/3) n+0.004 | dev-cnet 0.836(+0.025 4/2) n+0.017 | hotpo101 0.925(+0.100 13/1) n+0.028 | hotpo102 0.917(+0.067 8/0) n+0.037 | musiq101 0.656(+0.058 10/3) n+0.041",
+  "br cover h2 w1 dev-oine 0.850(+0.039 4/1) n+0.010 | {'single_': 0.0, 'two_hop': 0.062, 'three_h': 0.208, 'alias': 0.0, 'global': 0.0, 'conflic': 0.0, 'tempora': 0.0} | dev-cnet 0.850(+0.039 4/1) n+0.017 | {'single_': 0.0, 'two_hop': 0.062, 'three_h': 0.208, 'alias': 0.0, 'global': 0.0, 'conflic': 0.0, 'tempora': 0.0} | hotpo101 0.900(+0.075 12/3) n+0.022 | {'bridge': 0.092, 'compari': 0.0} | hotpo102 0.925(+0.075 9/0) n+0.033 | {'bridge': 0.102, 'compari': 0.0} | musiq101 0.654(+0.057 12/3) n+0.050 | {'2_passa': 0.03, '4_passa': 0.062, '3_passa': 0.111}",
+  "br allq h2 w1 dev-oine 0.850(+0.039 4/1) n+0.018 | dev-cnet 0.850(+0.039 4/1) n+0.023 | hotpo101 0.908(+0.083 13/3) n+0.029 | hotpo102 0.925(+0.075 9/0) n+0.039 | musiq101 0.667(+0.069 11/2) n+0.045",
+  "br minz0.15 h2 w1 dev-oine 0.816(+0.005 2/2) n+0.005 | dev-cnet 0.831(+0.020 3/2) n+0.010 | hotpo101 0.917(+0.092 12/1) n+0.029 | hotpo102 0.925(+0.075 9/0) n+0.041 | musiq101 0.654(+0.057 9/1) n+0.041",
+  "br minz0.3 h2 w1 dev-oine 0.797(-0.015 0/1) n-0.002 | dev-cnet 0.797(-0.015 0/1) n-0.001 | hotpo101 0.908(+0.083 11/1) n+0.026 | hotpo102 0.933(+0.083 10/0) n+0.043 | musiq101 0.635(+0.037 6/1) n+0.023",
+  "br allq minz.15 h2 w1 dev-oine 0.826(+0.015 2/1) n+0.008 | dev-cnet 0.826(+0.015 1/0) n+0.002 | hotpo101 0.883(+0.058 9/2) n+0.020 | hotpo102 0.925(+0.075 9/0) n+0.037 | musiq101 0.650(+0.053 8/1) n+0.027",
+  "br n3 h2 w1 dev-oine 0.841(+0.029 4/2) n+0.023 | dev-cnet 0.841(+0.029 4/2) n+0.023 | hotpo101 0.917(+0.092 13/2) n+0.032 | hotpo102 0.942(+0.092 11/0) n+0.042 | musiq101 0.672(+0.075 11/2) n+0.041",
+  "br n5 h2 w1 dev-oine 0.850(+0.039 4/1) n+0.014 | dev-cnet 0.865(+0.054 5/1) n+0.015 | hotpo101 0.917(+0.092 13/2) n+0.030 | hotpo102 0.925(+0.075 9/0) n+0.040 | musiq101 0.675(+0.078 12/2) n+0.043",
+  "br n20 h2 w1 dev-oine 0.836(+0.025 3/1) n+0.010 | dev-cnet 0.836(+0.025 3/1) n+0.015 | hotpo101 0.908(+0.083 12/2) n+0.028 | hotpo102 0.917(+0.067 8/0) n+0.039 | musiq101 0.662(+0.065 11/3) n+0.043",
+  "br+ppr h2 1,.5 dev-oine 0.850(+0.039 4/1) n+0.016 | {'single_': 0.0, 'two_hop': 0.062, 'three_h': 0.208, 'alias': 0.0, 'global': 0.0, 'conflic': 0.0, 'tempora': 0.0} | dev-cnet 0.865(+0.054 5/1) n+0.031 | {'single_': 0.0, 'two_hop': 0.062, 'three_h': 0.208, 'alias': 0.0, 'global': 0.167, 'conflic': 0.0, 'tempora': 0.0} | hotpo101 0.925(+0.100 13/1) n+0.029 | {'bridge': 0.122, 'compari': 0.0} | hotpo102 0.925(+0.075 9/0) n+0.042 | {'bridge': 0.102, 'compari': 0.0} | musiq101 0.667(+0.069 12/2) n+0.061 | {'2_passa': 0.045, '4_passa': 0.0, '3_passa': 0.178}",
+  "br+ppr+edge h2 1,.5,.5 dev-oine 0.860(+0.049 5/1) n+0.011 | dev-cnet 0.855(+0.044 5/2) n+0.024 | hotpo101 0.883(+0.058 12/5) n+0.028 | hotpo102 0.917(+0.067 8/0) n+0.043 | musiq101 0.678(+0.081 14/2) n+0.066",
+  "br norare h3 w1 dev-oine 0.811(+0.000 2/2) n+0.031 | dev-cnet 0.826(+0.015 2/1) n+0.029 | hotpo101 0.917(+0.092 12/1) n+0.020 | hotpo102 0.908(+0.058 7/0) n+0.034 | musiq101 0.656(+0.058 10/4) n+0.039",
+  "br linked h3 w1 dev-oine 0.797(-0.015 2/3) n+0.018 | dev-cnet 0.811(+0.000 2/2) n+0.032 | hotpo101 0.925(+0.100 13/1) n+0.020 | hotpo102 0.900(+0.050 6/0) n+0.033 | musiq101 0.660(+0.062 11/3) n+0.043",
+  "br cover h3 w1 dev-oine 0.811(+0.000 2/2) n+0.023 | {'single_': 0.0, 'two_hop': 0.0, 'three_h': 0.125, 'alias': 0.0, 'global': -0.167, 'conflic': 0.0, 'tempora': 0.0} | dev-cnet 0.826(+0.015 2/1) n+0.031 | {'single_': 0.0, 'two_hop': 0.0, 'three_h': 0.125, 'alias': 0.0, 'global': 0.0, 'conflic': 0.0, 'tempora': 0.0} | hotpo101 0.883(+0.058 9/2) n+0.018 | {'bridge': 0.071, 'compari': 0.0} | hotpo102 0.908(+0.058 7/0) n+0.033 | {'bridge': 0.08, 'compari': 0.0} | musiq101 0.654(+0.057 11/3) n+0.051 | {'2_passa': 0.03, '4_passa': 0.062, '3_passa': 0.111}",
+  "br allq h3 w1 dev-oine 0.811(+0.000 2/2) n+0.035 | dev-cnet 0.826(+0.015 2/1) n+0.035 | hotpo101 0.908(+0.083 11/1) n+0.021 | hotpo102 0.900(+0.050 6/0) n+0.034 | musiq101 0.665(+0.068 11/3) n+0.042",
+  "br minz0.15 h3 w1 dev-oine 0.811(+0.000 2/2) n+0.010 | dev-cnet 0.826(+0.015 2/1) n+0.012 | hotpo101 0.925(+0.100 12/0) n+0.022 | hotpo102 0.925(+0.075 9/0) n+0.036 | musiq101 0.658(+0.061 10/1) n+0.029",
+  "br minz0.3 h3 w1 dev-oine 0.797(-0.015 0/1) n+0.011 | dev-cnet 0.797(-0.015 0/1) n+0.011 | hotpo101 0.917(+0.092 11/0) n+0.018 | hotpo102 0.933(+0.083 10/0) n+0.038 | musiq101 0.613(+0.015 4/2) n+0.017",
+  "br allq minz.15 h3 w1 dev-oine 0.836(+0.025 3/1) n+0.026 | dev-cnet 0.836(+0.025 2/0) n+0.020 | hotpo101 0.892(+0.067 9/1) n+0.013 | hotpo102 0.925(+0.075 9/0) n+0.033 | musiq101 0.633(+0.036 7/2) n+0.019",
+  "br n3 h3 w1 dev-oine 0.860(+0.049 5/1) n+0.030 | dev-cnet 0.836(+0.025 3/1) n+0.017 | hotpo101 0.917(+0.092 12/1) n+0.021 | hotpo102 0.933(+0.083 10/0) n+0.036 | musiq101 0.672(+0.075 12/3) n+0.033",
+  "br n5 h3 w1 dev-oine 0.821(+0.010 3/2) n+0.018 | dev-cnet 0.836(+0.025 3/1) n+0.019 | hotpo101 0.917(+0.092 12/1) n+0.021 | hotpo102 0.917(+0.067 8/0) n+0.035 | musiq101 0.671(+0.074 12/3) n+0.042",
+  "br n20 h3 w1 dev-oine 0.797(-0.015 1/2) n+0.011 | dev-cnet 0.811(+0.000 1/1) n+0.019 | hotpo101 0.908(+0.083 11/1) n+0.020 | hotpo102 0.900(+0.050 6/0) n+0.034 | musiq101 0.665(+0.068 11/3) n+0.040",
+  "br+ppr h3 1,.5 dev-oine 0.836(+0.025 3/1) n+0.036 | {'single_': 0.0, 'two_hop': 0.0, 'three_h': 0.208, 'alias': 0.0, 'global': 0.0, 'conflic': 0.0, 'tempora': 0.0} | dev-cnet 0.836(+0.025 3/1) n+0.036 | {'single_': 0.0, 'two_hop': 0.0, 'three_h': 0.208, 'alias': 0.0, 'global': 0.0, 'conflic': 0.0, 'tempora': 0.0} | hotpo101 0.925(+0.100 12/0) n+0.021 | {'bridge': 0.122, 'compari': 0.0} | hotpo102 0.908(+0.058 7/0) n+0.037 | {'bridge': 0.08, 'compari': 0.0} | musiq101 0.658(+0.061 10/2) n+0.060 | {'2_passa': 0.061, '4_passa': 0.0, '3_passa': 0.111}",
+  "br+ppr+edge h3 1,.5,.5 dev-oine 0.831(+0.020 3/1) n+0.015 | dev-cnet 0.855(+0.044 5/2) n+0.032 | hotpo101 0.917(+0.092 12/1) n+0.024 | hotpo102 0.908(+0.058 7/0) n+0.037 | musiq101 0.667(+0.069 12/2) n+0.064",
+  "br no graph ctl: h3 dev-oine 0.855(+0.044 3/1) n+0.007 | {'single_': 0.0, 'two_hop': 0.062, 'three_h': 0.125, 'alias': 0.0, 'global': 0.0, 'conflic': 0.25, 'tempora': 0.0} | dev-cnet 0.855(+0.044 4/2) n+0.018 | {'single_': 0.0, 'two_hop': 0.0, 'three_h': 0.125, 'alias': 0.125, 'global': 0.0, 'conflic': 0.25, 'tempora': 0.0} | hotpo101 0.875(+0.050 8/2) n+0.003 | {'bridge': 0.061, 'compari': 0.0} | hotpo102 0.883(+0.033 5/1) n+0.015 | {'bridge': 0.045, 'compari': 0.0} | musiq101 0.611(+0.014 8/6) n+0.002 | {'2_passa': -0.015, '4_passa': 0.0, '3_passa': 0.089}",
+  "h2 ppr=5 dev-oine 0.850(+0.039 4/1) n+0.016 | dev-cnet 0.865(+0.054 5/1) n+0.031 | hotpo101 0.925(+0.100 13/1) n+0.029 | hotpo102 0.925(+0.075 9/0) n+0.042 | musiq101 0.667(+0.069 12/2) n+0.061",
+  "h2 ppr=h dev-oine 0.850(+0.039 4/1) n+0.005 | dev-cnet 0.865(+0.054 5/1) n+0.026 | hotpo101 0.917(+0.092 13/2) n+0.029 | hotpo102 0.925(+0.075 9/0) n+0.041 | musiq101 0.676(+0.079 14/4) n+0.067",
+  "h2 ppr=old dev-oine 0.843(+0.032 4/1) n+0.014 | dev-cnet 0.843(+0.032 4/1) n+0.021 | hotpo101 0.917(+0.092 12/1) n+0.028 | hotpo102 0.908(+0.058 8/1) n+0.038 | musiq101 0.671(+0.074 12/2) n+0.054",
+  "h2 ppr=none dev-oine 0.850(+0.039 4/1) n+0.017 | dev-cnet 0.850(+0.039 4/1) n+0.022 | hotpo101 0.917(+0.092 13/2) n+0.029 | hotpo102 0.925(+0.075 9/0) n+0.039 | musiq101 0.667(+0.069 11/2) n+0.045",
+  "h2 w.5 ppr.5 dev-oine 0.836(+0.025 4/2) n+0.015 | dev-cnet 0.843(+0.032 4/1) n+0.030 | hotpo101 0.917(+0.092 12/1) n+0.029 | hotpo102 0.892(+0.042 5/0) n+0.035 | musiq101 0.646(+0.049 9/2) n+0.057",
+  "h2 w1 ppr.25 dev-oine 0.850(+0.039 4/1) n+0.017 | dev-cnet 0.865(+0.054 5/1) n+0.027 | hotpo101 0.925(+0.100 13/1) n+0.029 | hotpo102 0.925(+0.075 9/0) n+0.042 | musiq101 0.661(+0.064 11/2) n+0.055",
+  "h2 local only ppr5 .5 dev-oine 0.811(+0.000 0/0) n+0.001 | dev-cnet 0.811(+0.000 0/0) n+0.005 | hotpo101 0.825(+0.000 2/2) n+0.009 | hotpo102 0.858(+0.008 1/0) n+0.016 | musiq101 0.589(-0.008 0/1) n+0.026",
+  "h2 local only old .5 dev-oine 0.797(-0.015 0/1) n-0.016 | dev-cnet 0.801(-0.010 0/1) n-0.009 | hotpo101 0.817(-0.008 2/3) n+0.001 | hotpo102 0.850(+0.000 1/1) n+0.005 | musiq101 0.601(+0.004 2/1) n+0.014",
+  "h3 ppr=5 dev-oine 0.836(+0.025 3/1) n+0.036 | dev-cnet 0.836(+0.025 3/1) n+0.036 | hotpo101 0.925(+0.100 12/0) n+0.021 | hotpo102 0.908(+0.058 7/0) n+0.037 | musiq101 0.658(+0.061 10/2) n+0.060",
+  "h3 ppr=h dev-oine 0.836(+0.025 3/1) n+0.025 | dev-cnet 0.828(+0.017 3/1) n+0.031 | hotpo101 0.925(+0.100 13/1) n+0.020 | hotpo102 0.908(+0.058 7/0) n+0.036 | musiq101 0.671(+0.074 13/3) n+0.062",
+  "h3 ppr=old dev-oine 0.797(-0.015 1/2) n+0.034 | dev-cnet 0.811(+0.000 1/1) n+0.035 | hotpo101 0.925(+0.100 12/0) n+0.020 | hotpo102 0.892(+0.042 6/1) n+0.033 | musiq101 0.674(+0.076 12/2) n+0.053",
+  "h3 ppr=none dev-oine 0.811(+0.000 2/2) n+0.028 | dev-cnet 0.826(+0.015 2/1) n+0.035 | hotpo101 0.917(+0.092 12/1) n+0.021 | hotpo102 0.908(+0.058 7/0) n+0.034 | musiq101 0.665(+0.068 11/3) n+0.044",
+  "h3 w.5 ppr.5 dev-oine 0.836(+0.025 3/1) n+0.034 | dev-cnet 0.821(+0.010 2/1) n+0.032 | hotpo101 0.925(+0.100 12/0) n+0.021 | hotpo102 0.883(+0.033 4/0) n+0.031 | musiq101 0.640(+0.043 8/2) n+0.054",
+  "h3 w1 ppr.25 dev-oine 0.821(+0.010 3/2) n+0.036 | dev-cnet 0.826(+0.015 2/1) n+0.036 | hotpo101 0.925(+0.100 12/0) n+0.021 | hotpo102 0.908(+0.058 7/0) n+0.037 | musiq101 0.664(+0.067 11/2) n+0.055",
+  "h3 local only ppr5 .5 dev-oine 0.811(+0.000 0/0) n+0.001 | dev-cnet 0.811(+0.000 0/0) n+0.005 | hotpo101 0.825(+0.000 2/2) n+0.009 | hotpo102 0.858(+0.008 1/0) n+0.017 | musiq101 0.589(-0.008 0/1) n+0.026",
+  "h3 local only old .5 dev-oine 0.797(-0.015 0/1) n-0.016 | dev-cnet 0.801(-0.010 0/1) n-0.009 | hotpo101 0.817(-0.008 2/3) n+0.001 | hotpo102 0.842(-0.008 0/1) n+0.005 | musiq101 0.601(+0.004 2/1) n+0.011",
+  "h2 only when route=local dev-oine 0.811(+0.000 0/0) n+0.006 | {'single_': 0.0, 'two_hop': 0.0, 'three_h': 0.0, 'alias': 0.0, 'global': 0.0, 'conflic': 0.0, 'tempora': 0.0} | dev-cnet 0.826(+0.015 1/0) n+0.008 | {'single_': 0.0, 'two_hop': 0.0, 'three_h': 0.0, 'alias': 0.0, 'global': 0.167, 'conflic': 0.0, 'tempora': 0.0} | hotpo101 0.833(+0.008 1/0) n+0.002 | {'bridge': 0.01, 'compari': 0.0} | hotpo102 0.875(+0.025 3/0) n+0.011 | {'bridge': 0.034, 'compari': 0.0} | musiq101 0.606(+0.008 1/0) n+0.005 | {'2_passa': 0.015, '4_passa': 0.0, '3_passa': 0.0}",
+  "h2 only when route=multi_hop dev-oine 0.850(+0.039 4/1) n+0.010 | {'single_': 0.0, 'two_hop': 0.062, 'three_h': 0.208, 'alias': 0.0, 'global': 0.0, 'conflic': 0.0, 'tempora': 0.0} | dev-cnet 0.850(+0.039 4/1) n+0.024 | {'single_': 0.0, 'two_hop': 0.062, 'three_h': 0.208, 'alias': 0.0, 'global': 0.0, 'conflic': 0.0, 'tempora': 0.0} | hotpo101 0.917(+0.092 12/1) n+0.027 | {'bridge': 0.112, 'compari': 0.0} | hotpo102 0.900(+0.050 6/0) n+0.031 | {'bridge': 0.068, 'compari': 0.0} | musiq101 0.658(+0.061 11/2) n+0.056 | {'2_passa': 0.03, '4_passa': 0.0, '3_passa': 0.178}",
+  "h2 only when route=global dev-oine 0.811(+0.000 0/0) n+0.000 | {'single_': 0.0, 'two_hop': 0.0, 'three_h': 0.0, 'alias': 0.0, 'global': 0.0, 'conflic': 0.0, 'tempora': 0.0} | dev-cnet 0.811(+0.000 0/0) n+0.000 | {'single_': 0.0, 'two_hop': 0.0, 'three_h': 0.0, 'alias': 0.0, 'global': 0.0, 'conflic': 0.0, 'tempora': 0.0} | hotpo101 0.825(+0.000 0/0) n+0.000 | {'bridge': 0.0, 'compari': 0.0} | hotpo102 0.850(+0.000 0/0) n+0.000 | {'bridge': 0.0, 'compari': 0.0} | musiq101 0.597(+0.000 0/0) n+0.000 | {'2_passa': 0.0, '4_passa': 0.0, '3_passa': 0.0}"
+ ],
+ "variant_names": {
+  "old ppr": "previous PageRank leg",
+  "ppr h": "PageRank restarted from top h hits",
+  "edge": "evidence of assertions near the first hop, by cosine to the question",
+  "hop2": "chunks of bridge entities, by cosine to question + entity name",
+  "resid": "bridge with cosine or lexical match on missing words",
+  "br": "the bridge leg that was kept",
+  "br no graph ctl": "missing words without the shared entity"
+ },
+ "final_engine_sensitivity (multi_hop, recall@5 difference from hybrid, better/worse, six sets)": [
+  "final +0.039 4/1 | +0.039 4/1 | +0.092 13/2 | +0.083 10/0 | +0.079 13/4 | +0.088 18/5",
+  "no bridge -0.029 0/2 | -0.020 1/2 | +0.058 10/3 | +0.000 0/0 | +0.036 9/3 | +0.058 12/3",
+  "no ppr +0.039 4/1 | +0.039 4/1 | +0.092 13/2 | +0.075 9/0 | +0.069 11/2 | +0.033 10/5",
+  "no path +0.039 4/1 | +0.039 4/1 | +0.092 13/2 | +0.083 10/0 | +0.079 13/4 | +0.088 18/5",
+  "bridge only +0.039 4/1 | +0.039 4/1 | +0.092 13/2 | +0.075 9/0 | +0.069 11/2 | +0.033 10/5",
+  "bridge .5 +0.025 4/2 | +0.032 4/1 | +0.092 13/2 | +0.042 5/0 | +0.072 13/4 | +0.064 15/5",
+  "bridge 2 +0.039 4/1 | +0.054 5/1 | +0.083 14/4 | +0.075 9/0 | +0.064 13/6 | +0.067 18/7",
+  "HEAD 1 -0.029 4/4 | +0.015 5/3 | +0.083 13/3 | +0.067 9/1 | +0.081 14/6 | +0.082 16/5",
+  "HEAD 3 +0.025 3/1 | +0.027 4/1 | +0.100 13/1 | +0.058 8/1 | +0.062 12/4 | +0.074 15/3",
+  "HEAD 4 +0.025 2/0 | +0.039 3/0 | +0.067 9/1 | +0.042 6/1 | +0.065 13/2 | +0.046 10/3",
+  "limit 5 +0.039 4/1 | +0.054 5/1 | +0.100 14/2 | +0.083 10/0 | +0.086 14/4 | +0.086 18/5",
+  "limit 20 +0.039 4/1 | +0.032 4/1 | +0.092 13/2 | +0.083 10/0 | +0.078 12/3 | +0.088 18/5",
+  "damping 0.3 +0.039 4/1 | +0.039 4/1 | +0.092 13/2 | +0.075 9/0 | +0.085 13/3 | +0.088 18/5",
+  "damping 0.7 +0.039 4/1 | +0.039 4/1 | +0.092 13/2 | +0.075 10/1 | +0.079 13/4 | +0.088 18/5",
+  "control: no entity +0.064 5/2 | +0.064 5/2 | +0.067 12/4 | +0.008 4/3 | +0.011 8/7 | +0.015 9/5"
+ ],
+ "limits": [
+  "On dev the no-entity control (+0.064) did at least as well as the bridge leg alone (+0.039); on all four public samples the shared entity helps (+0.092, +0.075, +0.069, +0.033 against +0.067, +0.008, +0.011, +0.015).",
+  "The path leg changes no recall@5 on any set; paths stay for display and generation.",
+  "Dev differences are not statistically significant.",
+  "2-hop comparison questions can lose a hit at rank 3 to 5."
+ ]
+}

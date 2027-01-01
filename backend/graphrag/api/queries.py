@@ -40,6 +40,12 @@ def document(db: Database, groups: frozenset[str], document_id: str) -> dict[str
     return _document(row) if row else None
 
 
+def sees_everything(db: Database, groups: frozenset[str]) -> bool:
+    with db.connect() as con:
+        sql = f"SELECT NOT EXISTS(SELECT 1 FROM documents WHERE NOT {_VISIBLE})"
+        return bool(con.execute(sql, {"groups": _json(groups)}).fetchone()[0])
+
+
 def chunks(db: Database, document_id: str) -> list[dict[str, Any]]:
     with db.connect() as con:
         return [dict(row) for row in con.execute("SELECT * FROM chunks WHERE document_id=? ORDER BY ordinal", (document_id,))]

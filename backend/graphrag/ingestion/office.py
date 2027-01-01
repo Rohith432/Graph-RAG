@@ -123,7 +123,7 @@ def parse_doc(data: bytes, out: Out) -> None:
         sandbox.run(
             ["soffice", f"-env:UserInstallation=file://{work}/profile", "--headless", "--norestore",
              "--infilter=MS Word 97", "--convert-to", "docx", "--outdir", f"{work}/out", str(source)],
-            work, DOC_TIMEOUT_S, require_sandbox=True,
+            work, min(DOC_TIMEOUT_S, out.seconds_left()), require_sandbox=True,
         )  # fmt: skip
         result = Path(work, "out", "input.docx")
         # the converter handled hostile input: its output is untrusted too, and must not be a link out of the directory

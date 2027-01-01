@@ -1,4 +1,7 @@
-"""Hybrid retrieval: keyword, vector and graph legs fused by reciprocal rank, plus paths and communities."""
+"""Hybrid retrieval: keyword, vector and graph legs fused by reciprocal rank, plus paths and communities.
+
+The first HEAD keyword+vector hits are treated as the first hop. They keep their places, and the graph legs compete for the
+places below them: graph evidence is there to add what the question's own words cannot find, not to reorder what they found."""
 
 from __future__ import annotations
 
@@ -11,6 +14,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from functools import cached_property
 from itertools import chain, zip_longest
+from math import log
 from time import perf_counter
 from typing import Any, get_args
 
@@ -37,6 +41,8 @@ from .router import route
 from .text import content_terms, fts_query, normalise, term_coverage, tokens
 
 LEG_LIMIT = 50
+HEAD = 2  # 2, 3 and 4 behave alike (experiments/retrieval_tuning.json); 2 leaves the most room for second-hop evidence
+BRIDGE_LIMIT = 10
 TOP_ASSERTIONS = 10
 TOP_COMMUNITIES = 8
 DUPLICATE_COSINE = 0.95
@@ -46,11 +52,12 @@ LEGS = {
     "keyword": ("keyword",),
     "vector": ("vector",),
     "hybrid": ("keyword", "vector"),
-    "local": ("keyword", "vector", "graph"),
-    "multi_hop": ("keyword", "vector", "graph", "path"),
+    "local": ("keyword", "vector", "graph", "bridge"),
+    "multi_hop": ("keyword", "vector", "graph", "bridge", "path"),
     "global": ("keyword", "vector", "community"),
 }
-LEG_NAMES = ("keyword", "vector", "graph", "path", "community")
+# PageRank knows what is near the first hop but not what was asked, so it counts half.
+LEG_WEIGHTS = {"keyword": 1.0, "vector": 1.0, "graph": 0.5, "bridge": 1.0, "path": 1.0, "community": 1.0}
 LINKED_MODES = ("auto", "local", "multi_hop", "global")
 
 
@@ -63,6 +70,7 @@ class _Scope:
     position: dict[str, int]
     matrix: np.ndarray
     names: NameIndex | None = None
+    chunk_entities: dict[str, list[str]] | None = None
 
 
 class _Query:
@@ -100,13 +108,13 @@ class _Trace:
 class RetrievalEngine:
     def __init__(self, settings: Settings, db: Database, graph: GraphStore, embedder: Embedder, cache: Cache,
                  leg_weights: Mapping[str, float] | None = None):  # fmt: skip
-        """leg_weights overrides the RRF weight per leg (default 1.0); 0 switches the leg off. For damping, passage weight,
+        """leg_weights overrides the RRF weight per leg (default LEG_WEIGHTS); 0 switches the leg off. For damping, passage weight,
         seeds and hops pass a changed copy of Settings."""
-        unknown = set(leg_weights or ()) - set(LEG_NAMES)
+        unknown = set(leg_weights or ()) - set(LEG_WEIGHTS)
         if unknown:
             raise ValueError(f"unknown legs: {sorted(unknown)}")
         self.settings, self.db, self.graph, self.embedder, self.cache = settings, db, graph, embedder, cache
-        self.weights = dict.fromkeys(LEG_NAMES, 1.0) | dict(leg_weights or {})
+        self.weights = LEG_WEIGHTS | dict(leg_weights or {})
         self._scopes: OrderedDict[tuple[int, frozenset[str]], _Scope] = OrderedDict()
         self._lock = threading.Lock()
 
@@ -144,7 +152,7 @@ class RetrievalEngine:
         s = self.settings
         return {
             "question": text, "mode": mode, "top_k": top_k, "index_version": version, "embedder": self.embedder.name,
-            "weights": self.weights, "rrf_k": s.rrf_k, "damping": s.ppr_damping, "passage_weight": s.ppr_passage_weight,
+            "weights": self.weights, "head": HEAD, "rrf_k": s.rrf_k, "damping": s.ppr_damping, "passage_weight": s.ppr_passage_weight,
             "max_seeds": s.max_seeds, "max_hops": s.max_hops,
             "groups": sorted(principal.groups),  # scope_key joins with "|", which a group name might contain
         }  # fmt: skip
@@ -192,17 +200,22 @@ class RetrievalEngine:
                     d.update(hits=len(dense), vectors=len(scope.ids), fused="vector" in on)
                 if len(scope.ids):
                     result.top_dense_score = float(q.similarities.max())
+            head = [f[0] for f in self._fuse(legs)[:HEAD]]
             if "graph" in on:
                 with trace.step("graph_ppr") as d:
-                    legs["graph"] = self._ppr(q, links, dense)
+                    legs["graph"] = self._ppr(q, links, head)
                     d.update(seeds=len(links), hits=len(legs["graph"]))
+            if "bridge" in on:
+                with trace.step("bridge") as d:
+                    legs["bridge"] = self._bridge(con, q, links, head)
+                    d.update(sources=len(head), hits=len(legs["bridge"]))
             scorer = None
             if mode in ("local", "multi_hop") and links:
                 scorer = EdgeScorer(self.graph, groups, self.embedder, q.vector, q.terms)
             if "path" in on:
                 with trace.step("paths") as d:
                     result.paths = self._paths(q, links, scorer) if scorer else []
-                    legs["path"] = self._path_chunks(q, result.paths)
+                    legs["path"] = self._path_chunks(q, links, result.paths)
                     d.update(paths=[[a.id for a in p.assertions] for p in result.paths], hits=len(legs["path"]))
                     d["edges_skipped"] = scorer.dropped if scorer else 0
             if "community" in on:
@@ -211,7 +224,7 @@ class RetrievalEngine:
                     legs["community"] = self._community_chunks(con, q, result.communities)
                     d.update(considered=considered, chosen=[c.id for c in result.communities], hits=len(legs["community"]))
             with trace.step("fusion") as d:
-                fused = self._fuse(legs)
+                fused = self._keep_head(head, self._fuse(legs))
                 d.update(legs={k: len(v) for k, v in legs.items()}, candidates=len(fused))
             with trace.step("evidence") as d:
                 result.chunks, collapsed = self._load(con, q, fused, top_k)
@@ -276,29 +289,58 @@ class RetrievalEngine:
             top = np.arange(len(sims))
         return [q.scope.ids[i] for i in top[np.lexsort((top, -sims[top]))] if sims[i] > 0]
 
-    def _ppr(self, q: _Query, links: list[LinkedEntity], dense: list[str]) -> list[str]:
-        """Personalized PageRank from the seeds. Without seeds there is nothing to walk from and the leg stays empty."""
-        if not links:
-            return []
+    def _ppr(self, q: _Query, links: list[LinkedEntity], head: list[str]) -> list[str]:
+        """Personalized PageRank from the linked entities and the first-hop chunks. ppr_passage_weight is the weight of all
+        those chunks together, where the entities together have 1."""
         graph = self.graph.projection(q.groups)
         # Hub penalty: an entity named in many chunks says little about which chunk matters.
         seeds = {x.entity.id: x.score / max(1, len(graph.entity_chunks(x.entity.id))) for x in links}
-        total = sum(seeds.values())
-        seeds = {e: w / total for e, w in seeds.items()}
-        passages: dict[str, float] = {}
-        weight = self.settings.ppr_passage_weight
-        if dense and weight > 0:
-            sims = np.array([q.similarity(c) for c in dense])
-            spread = float(sims.max() - sims.min())
-            scaled = (sims - sims.min()) / spread if spread > 0 else np.ones(len(sims))
-            known = set(graph.chunk_ids)
-            passages = {c: weight * float(s) for c, s in zip(dense, scaled, strict=True) if s > 0 and c in known}
-        total = 1 + sum(passages.values())
-        _, scores = graph.ppr(
-            {e: w / total for e, w in seeds.items()}, {c: w / total for c, w in passages.items()}, self.settings.ppr_damping
+        known = set(graph.chunk_ids)
+        passages = {c: 1 / rank for rank, c in enumerate(head, 1) if c in known}
+        parts = [(seeds, 1.0), (passages, self.settings.ppr_passage_weight)]
+        whole = sum(weight for part, weight in parts if part)
+        if not whole:
+            return []
+        entity_reset, chunk_reset = (
+            {k: v * weight / whole / sum(part.values()) for k, v in part.items()} if weight else {} for part, weight in parts
         )
+        _, scores = graph.ppr(entity_reset, chunk_reset, self.settings.ppr_damping)
         ranked = sorted(((s, c) for c, s in scores.items() if s > 0 and c in q.scope.visible), key=lambda x: (-x[0], x[1]))
         return [c for _, c in ranked[:LEG_LIMIT]]
+
+    def _bridge(self, con: sqlite3.Connection, q: _Query, links: list[LinkedEntity], head: list[str]) -> list[str]:
+        """Second hop: from a first-hop chunk, over an entity it mentions, to a chunk that has what the first one lacks.
+
+        "Who runs the company that makes X?" finds a chunk about X, which names the company but not who runs it. Among the
+        other chunks that mention the company, the one with the missing words is the likely second hop. Score = share of
+        the missing question words it holds, rare words counting more, times the rarity of the entity. An entity that the
+        question names is no bridge: the keyword leg already searched for it."""
+        graph, total = self.graph.projection(q.groups), len(q.scope.visible)
+        if q.scope.chunk_entities is None:
+            mentions: dict[str, list[str]] = {}
+            for e in graph.entity_ids:
+                for c in graph.entity_chunks(e):
+                    mentions.setdefault(c, []).append(e)
+            q.scope.chunk_entities = mentions
+        sql = "SELECT chunk_id FROM chunks_fts WHERE chunks_fts MATCH ?"
+        # Counted over visible chunks only, so that hidden documents cannot influence the weights.
+        holders = [{r[0] for r in con.execute(sql, (fts_query([t]),))} & q.scope.visible for t in q.terms]
+        words = [(h, log(1 + total / len(h))) for h in holders if h]
+        named = {x.entity.id for x in links}
+        scores: dict[str, float] = {}
+        for source in head:
+            missing = [(h, w) for h, w in words if source not in h]
+            most = sum(w for _, w in missing)
+            for e in q.scope.chunk_entities.get(source, ()):
+                if e in named:
+                    continue
+                targets = graph.entity_chunks(e)
+                rarity = log(1 + total / len(targets)) / log(1 + total)
+                for c in targets:
+                    score = sum(w for h, w in missing if c in h) / most * rarity if most and c not in head else 0
+                    if score > scores.get(c, 0):
+                        scores[c] = score
+        return sorted(scores, key=lambda c: (-scores[c], -q.similarity(c), c))[:BRIDGE_LIMIT]
 
     def _paths(self, q: _Query, links: list[LinkedEntity], scorer: EdgeScorer) -> list[GraphPath]:
         entities = self.graph.entities(q.groups)
@@ -317,10 +359,16 @@ class RetrievalEngine:
             for p in found
         ]  # fmt: skip
 
-    def _path_chunks(self, q: _Query, paths: list[GraphPath]) -> list[str]:
-        """The best evidence chunk of every edge comes first, so one well-supported edge cannot crowd out the others."""
+    def _path_chunks(self, q: _Query, links: list[LinkedEntity], paths: list[GraphPath]) -> list[str]:
+        """Evidence of paths that join two entities of the question. A path that leads outward from one entity is a guess
+        about what was asked, so it is shown but does not rank chunks. The best evidence chunk of every edge comes first,
+        so one well-supported edge cannot crowd out the others."""
+        named = {x.entity.id for x in links}
         per_edge = [
-            sorted({e.chunk_id for e in a.evidence}, key=lambda c: (-q.similarity(c), c)) for p in paths for a in p.assertions
+            sorted({e.chunk_id for e in a.evidence}, key=lambda c: (-q.similarity(c), c))
+            for p in paths
+            if {p.entity_ids[0], p.entity_ids[-1]} <= named
+            for a in p.assertions
         ]
         return _round_robin(per_edge)
 
@@ -365,6 +413,15 @@ class RetrievalEngine:
                 scores[chunk_id] = scores.get(chunk_id, 0.0) + self.weights[leg] / (self.settings.rrf_k + rank)
                 sources.setdefault(chunk_id, {})[leg] = rank
         return [(c, scores[c], sources[c]) for c in sorted(scores, key=lambda c: (-scores[c], c))]
+
+    @staticmethod
+    def _keep_head(head: list[str], fused: list[tuple[str, float, dict[str, int]]]) -> list[tuple[str, float, dict[str, int]]]:
+        """First-hop hits stay in front. Their scores are raised where needed, so that the order and the scores agree."""
+        by_id = {f[0]: f for f in fused}
+        out = [by_id[c] for c in head] + [f for f in fused if f[0] not in head]
+        for i in range(min(len(head), len(out) - 1) - 1, -1, -1):
+            out[i] = (out[i][0], max(out[i][1], out[i + 1][1]), out[i][2])
+        return out
 
     def _load(
         self, con: sqlite3.Connection, q: _Query, fused: list[tuple[str, float, dict[str, int]]], top_k: int

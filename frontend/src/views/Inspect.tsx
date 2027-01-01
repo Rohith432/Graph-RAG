@@ -9,18 +9,19 @@ import { ConflictItem, EntityLink } from "./Ask";
 
 const TABS = [
   { id: "pipeline", label: "Last question" },
-  { id: "cache", label: "Saved results" },
-  { id: "usage", label: "Token usage" },
+  { id: "cache", label: "Saved results", admin: true },
+  { id: "usage", label: "Token usage", admin: true }, // totals cover every user's documents
   { id: "conflicts", label: "Conflicts" },
   { id: "communities", label: "Communities" },
-] as const;
+];
 
 export function Inspect({ meta, sub, last }: { meta: Meta; sub: string | null; last: QueryResponse | null }) {
-  const tab = TABS.find((t) => t.id === sub) ?? TABS[0];
+  const tabs = TABS.filter((t) => meta.principal.is_admin || !t.admin);
+  const tab = tabs.find((t) => t.id === sub) ?? tabs[0]!;
   return (
     <div className="inspect">
       <nav className="subnav" aria-label="Inspect">
-        {TABS.map((t) => (
+        {tabs.map((t) => (
           <a key={t.id} href={`#/inspect/${t.id}`} aria-current={t.id === tab.id ? "page" : undefined}>
             {t.label}
           </a>

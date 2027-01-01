@@ -438,7 +438,7 @@ def test_group_isolation_on_every_endpoint(site):
     assert "Canary" in site("b", "POST", "/api/query", json=question).text
     visible = [
         "/api/documents", "/api/jobs", "/api/graph", f"/api/graph/neighborhood/{alpha}", "/api/entities", f"/api/entities/{alpha}",
-        "/api/conflicts", "/api/communities", "/api/meta", "/api/cache/stats", "/api/usage",
+        "/api/conflicts", "/api/communities", "/api/meta",
     ]  # fmt: skip
     for path in visible:
         response = site("a", "GET", path)
@@ -501,7 +501,8 @@ def test_cache_usage_meta_and_audit(site, caplog):
     entries = site("admin", "GET", "/api/cache/entries?stage=answer").json()["entries"]
     assert len(entries) == 1 and "value" not in entries[0]
     assert site("admin", "DELETE", "/api/cache?stage=answer").json() == {"removed": 1}
-    assert {"totals", "by_task", "by_model", "recent"} <= set(site("a", "GET", "/api/usage").json())
+    assert {"totals", "by_task", "by_model", "recent"} <= set(site("admin", "GET", "/api/usage").json())
+    assert all(site("b", "GET", p).status_code == 403 for p in ("/api/usage", "/api/cache/stats"))
     meta = site("admin", "GET", "/api/meta").json()
     assert meta["principal"] == {"name": LOCAL_ADMIN, "groups": ["default"], "is_admin": True}
     assert meta["sends_text_to_cloud"] is False and len(meta["relations"]) == 22

@@ -12,7 +12,7 @@ from graphrag.config import Settings
 from graphrag.db import Database, bump_index_version, now
 from graphrag.embeddings import HashingEmbedder
 from graphrag.models import Assertion, Community, Entity, Evidence, Principal
-from graphrag.retrieval.engine import RetrievalEngine
+from graphrag.retrieval.engine import HEAD, RetrievalEngine, _Query
 from graphrag.retrieval.linking import NameIndex
 from graphrag.retrieval.paths import EdgeScorer, _search
 from graphrag.retrieval.router import route
@@ -202,8 +202,8 @@ def links(text, engine, groups=DEFAULT.groups, limit=5):
         ("keyword", ["keyword"]),
         ("vector", ["vector"]),
         ("hybrid", ["keyword", "vector"]),
-        ("local", ["entity_linking", "keyword", "vector", "graph_ppr"]),
-        ("multi_hop", ["entity_linking", "keyword", "vector", "graph_ppr", "paths"]),
+        ("local", ["entity_linking", "keyword", "vector", "graph_ppr", "bridge"]),
+        ("multi_hop", ["entity_linking", "keyword", "vector", "graph_ppr", "bridge", "paths"]),
         ("global", ["entity_linking", "keyword", "vector", "communities"]),
     ],
 )
@@ -211,8 +211,7 @@ def test_modes_run_their_legs(engine, mode, expected):
     r = engine.retrieve("Who is the chief executive of Orion Labs?", DEFAULT, mode)
     assert r.mode == mode
     assert set(stages(r)) == {*expected, "router", "fusion", "evidence"}
-    # multi_hop was asked for explicitly: path evidence next to the answer may outrank it on a one-hop question
-    assert "c2" in ids(r)[: 2 if mode == "multi_hop" else 1]
+    assert ids(r)[0] == "c2"
     assert all(s.ms >= 0 for s in r.trace)
     assert [c.score for c in r.chunks] == sorted((c.score for c in r.chunks), reverse=True)
     assert (r.top_dense_score is None) == (mode == "keyword")
@@ -266,7 +265,7 @@ def test_top_k_and_invalid_mode(engine):
         engine.retrieve("x", DEFAULT, "magic")
 
 
-@pytest.mark.parametrize("leg", ["keyword", "vector", "graph", "path"])
+@pytest.mark.parametrize("leg", ["keyword", "vector", "graph", "bridge", "path"])
 def test_leg_ablation(tmp_path, leg):
     engine = build(tmp_path, leg_weights={leg: 0})
     r = engine.retrieve("How are Jane Smith and Lumen connected?", DEFAULT, "multi_hop")
@@ -277,15 +276,50 @@ def test_leg_ablation(tmp_path, leg):
 
 
 def test_ppr_resets(tmp_path):
-    engine = build(tmp_path, settings={"ppr_passage_weight": 0.05})
+    engine = build(tmp_path, settings={"ppr_passage_weight": 0.5})
+    head = ids(engine.retrieve("Orion Labs in Lisbon", DEFAULT, "hybrid"))[:HEAD]
     engine.retrieve("Orion Labs in Lisbon", DEFAULT, "local")
     entity, chunk = engine.graph.projection(DEFAULT.groups).last_reset
     assert sum(entity.values()) + sum(chunk.values()) == pytest.approx(1)
     assert entity["lisbon"] == pytest.approx(3 * entity["orion"])  # 1 chunk against 3
-    assert max(chunk.values()) < max(entity.values())
+    assert set(chunk) == set(head)
+    assert sum(chunk.values()) == pytest.approx(0.5 * sum(entity.values()))
     plain = build(tmp_path / "b", settings={"ppr_passage_weight": 0})
     plain.retrieve("Orion Labs in Lisbon", DEFAULT, "local")
     assert plain.graph.projection(DEFAULT.groups).last_reset[1] == {}
+
+
+def bridge(engine, question, head, linked=(), groups=DEFAULT.groups):
+    q = _Query(question, engine.embedder, engine._scope(engine.db.index_version(), groups), groups)
+    found = [x for x in links(question, engine, groups) if x.entity.id in linked]
+    with engine.db.connect() as con:
+        return engine._bridge(con, q, found, head)
+
+
+def test_bridge_finds_the_missing_words_through_a_shared_entity(engine):
+    question = "When was the developer of the Lumen engine acquired?"
+    assert bridge(engine, question, ["c4"]) == ["c1"]  # c4 names Pixel Forge, c1 says who acquired it
+    assert bridge(engine, "Which Lumen engine?", ["c4"]) == []  # nothing is missing
+    assert bridge(engine, "Which Lumen mangoes?", ["c4"]) == []  # c5 has the missing word but no shared entity
+    assert bridge(engine, "When was Pixel Forge acquired?", ["c4"], {"pixel"}) == []  # named by the question
+    assert set(bridge(engine, question, ["c4"], groups=BOTH.groups)) == {"c1", "s1"}
+
+
+@pytest.mark.parametrize("mode", ["local", "multi_hop", "global", "auto"])
+def test_graph_legs_never_move_the_first_hop_hits(engine, mode):
+    for question in ("How is Jane Smith connected to Lumen?", "Who runs the company that acquired Pixel Forge?", "Main themes?"):
+        r = engine.retrieve(question, DEFAULT, mode)
+        assert ids(r)[:HEAD] == ids(engine.retrieve(question, DEFAULT, "hybrid"))[:HEAD]
+        assert [c.score for c in r.chunks] == sorted((c.score for c in r.chunks), reverse=True)
+
+
+def test_only_paths_between_named_entities_rank_chunks(engine):
+    joined = engine.retrieve("How is Jane Smith connected to Lumen?", DEFAULT, "multi_hop")
+    outward = engine.retrieve("Who runs the company that acquired Pixel Forge?", DEFAULT, "multi_hop")
+    assert joined.paths
+    assert outward.paths
+    assert any("path" in c.sources for c in joined.chunks)
+    assert not any("path" in c.sources for c in outward.chunks)
 
 
 # ---------- linking ----------

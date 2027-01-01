@@ -1,4 +1,5 @@
-"""Subprocess runner for soffice and tesseract: argv only, minimal environment, no network, killed as a group."""
+"""Subprocess runner for soffice, tesseract and the parsing child: argv only, minimal environment, no network, resource
+limits, killed as a group."""
 
 from __future__ import annotations
 
@@ -15,7 +16,7 @@ from ..interfaces import IngestError
 _WRAPPER = str(Path(__file__).with_name("_sandbox_exec.py"))
 # New user, network and PID namespaces; --kill-child takes every descendant down with unshare.
 _UNSHARE = ["unshare", "-rnpf", "--kill-child"]
-_CONFINED = [*_UNSHARE, "--mount", sys.executable, "-I", _WRAPPER]
+_LIMITED = [sys.executable, "-I", _WRAPPER]
 
 
 def _env(workdir: str) -> dict[str, str]:
@@ -42,7 +43,7 @@ def _probe(kind: str) -> bool:
     with tempfile.TemporaryDirectory() as tmp:
         argv = [*_UNSHARE, "true"]
         if kind == "full":
-            argv = [*_CONFINED, tmp, "--", "true"]
+            argv = [*_UNSHARE, "--mount", *_LIMITED, "confine", tmp, "1024", "10", "--", "true"]
         try:
             return _spawn(argv, tmp, 20) == 0
         except (OSError, subprocess.SubprocessError):
@@ -54,18 +55,23 @@ def available() -> bool:
     return _probe("full")
 
 
-def run(argv: list[str], workdir: str, timeout: float, *, require_sandbox: bool = False) -> None:
+def run(
+    argv: list[str], workdir: str, timeout: float, *, require_sandbox: bool = False, memory_mb: int = 4096, cpu_s: int = 120,
+    readable: tuple[str, ...] = (), failure: str = "The file could not be converted; it may be corrupt or unsupported.",
+) -> None:  # fmt: skip
+    """`readable` lists directories the program needs besides the system ones. Resource limits apply even without a sandbox."""
+    limits = [workdir, str(memory_mb), str(cpu_s)]
     if available():
-        argv = [*_CONFINED, workdir, "--", *argv]
+        argv = [*_UNSHARE, "--mount", *_LIMITED, "confine", *limits, *readable, "--", *argv]
     elif require_sandbox:
         raise IngestError("This format needs a sandboxed converter, which is not available on this system.")
-    elif _probe("net"):
-        argv = [*_UNSHARE, *argv]
+    else:
+        argv = [*(_UNSHARE if _probe("net") else []), *_LIMITED, "limits", *limits, "--", *argv]
     try:
         code = _spawn(argv, workdir, timeout)
     except subprocess.TimeoutExpired:
-        raise IngestError("Converting the file took too long.") from None
+        raise IngestError("Processing the file took too long.") from None
     except OSError:
         raise IngestError("A required converter is not installed.") from None
     if code != 0:
-        raise IngestError("The file could not be converted; it may be corrupt or unsupported.")
+        raise IngestError(failure)

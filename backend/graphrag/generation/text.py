@@ -45,7 +45,9 @@ def stem(word: str) -> str:
         return word[:-3] + "y"
     for suffix in ("ing", "ed", "es", "s", "e"):
         if word.endswith(suffix) and len(word) - len(suffix) >= 3 and not word.endswith("ss"):
-            return word[: -len(suffix)]
+            word = word[: -len(suffix)]
+            # "transferred" and "transfer" are one word, "called" and "call" too.
+            return word[:-1] if suffix in ("ing", "ed") and re.search(r"([b-df-hj-km-np-rtv-z])\1$", word) else word
     return word
 
 
@@ -71,6 +73,52 @@ class Question:
     intents: frozenset[str] = field(default_factory=frozenset)  # relations the wording asks about
     linked_ids: frozenset[str] = field(default_factory=frozenset)
     links: tuple[LinkedEntity, ...] = ()
+    at: str | None = None  # the time asked about: "2024" or "2024-03"
+    tense: str | None = None  # "now", "past" (asks for a former state) or None when the wording fits both
+    dated_event: bool = False  # "in 2024" rather than "since 2024" or "as of 2024"
+
+    @property
+    def forms(self) -> set[str]:
+        """Every known spelling of the things the question names, squashed."""
+        known = {f for x in self.links for f in (x.matched_text, x.entity.name, *x.entity.aliases)}
+        return {f for f in map(squash, {*self.names, *known}) if f.strip()}
+
+
+def foreign_names(sentence: str, forms: set[str]) -> bool:
+    """Does the sentence name something of two or more words that the question does not?"""
+    return any(
+        len(m.group().split()) > 1 and not re.search(r"\d", m.group()) and not any(f.strip() in squash(m.group()) for f in forms)
+        for m in _NAME.finditer(sentence)
+    )
+
+
+_MONTHS = {m: f"{i:02}" for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split(), 1)}
+_MONTH = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*"
+_PERIOD = re.compile(
+    rf"\b(?:(in|during|since|as of|by|until|before|after|from|on)\s+)?(?:the\s+)?(?:(?:early|mid|late|end of|start of)[\s-]+)?"
+    rf"(?:\d{{1,2}}\s+)?(?:({_MONTH})\.?\s+(?:\d{{1,2}},?\s+)?)?\b((?:1[5-9]|20)\d\d)\b",
+    re.I,
+)
+_CURRENT = frozenset(
+    "now today current currently present presently early late former formerly previou previously once time".split()
+)
+_HONORIFIC = frozenset("dr mr mrs ms prof professor sir dame".split())
+
+
+def _time(text: str) -> tuple[str | None, str | None, bool, str]:
+    """(time asked about, tense, event in that period, the text without the time expression)"""
+    past = re.search(r"\b(?:former(?:ly)?|previous(?:ly)?|used to|once|original(?:ly)?|old)\b", text, re.I)
+    was = re.search(r"\b(?:was|were|did|had)\b", text, re.I)
+    tense = "past" if past else None if was else "now"
+    m = next((m for m in _PERIOD.finditer(text) if m.group(1)), None)
+    if m is None:
+        return None, tense, False, text
+    rest = text[: m.start()] + " " + text[m.end() :]
+    word = m.group(1).lower()
+    if word == "before":
+        return None, "past", False, rest
+    month = _MONTHS.get((m.group(2) or "")[:3].lower())
+    return m.group(3) + (f"-{month}" if month else ""), tense, word in ("in", "during", "on"), rest
 
 
 def _expects(q: str) -> str | None:
@@ -86,7 +134,9 @@ def _expects(q: str) -> str | None:
     return None
 
 
-def read_question(text: str, links: list[LinkedEntity]) -> Question:
+def read_question(full: str, links: list[LinkedEntity]) -> Question:
+    at, tense, event, text = _time(full)
+    text = re.sub(r"\bin order to \w+", " ", text)  # a purpose, not a condition on the answer
     names = [m.group(1) for m in re.finditer(r"[\"“]([^\"”]{2,80})[\"”]", text)]
     for m in _NAME.finditer(text):
         words = re.sub(r"['’]s\b", "", m.group()).rstrip(".'-").split()
@@ -95,22 +145,28 @@ def read_question(text: str, links: list[LinkedEntity]) -> Question:
             while words and (words[0].lower() in STOP or (len(words) == 1 and words[0][1:].islower())):
                 words = words[1:]
         # "CEO of Helios" names Helios; "CEO" is the relation asked for.
-        while words and (words[0].lower() in STOP or intents_of(words[0])):
+        while words and (words[0].lower().rstrip(".") in STOP | _HONORIFIC or intents_of(words[0])):
             words = words[1:]
+        words = [w for w in words if not re.fullmatch(r"(?:1[5-9]|20)\d\d", w)]  # a year is a time, not a name
         if words:
             names.append(" ".join(words))
     # Linked by similarity only is not proof that the question's name exists in the corpus.
     firm = [link for link in links if link.method != "embedding"]
     names = list(dict.fromkeys(names))
     in_names = {t for n in names for t in terms(n)} | {t for link in firm for t in terms(link.matched_text)}
+    # An event has to be dated in the evidence; "as of 2024" only selects among facts.
+    timed = {t for t in terms(full) - terms(text) if t[:3] not in _MONTHS} if event else set()
     return Question(
-        text=text,
+        text=full,
         expects=_expects(text),
         names=tuple(names),
-        attributes=frozenset(t for t in terms(text) - in_names if t not in GENERIC),
+        attributes=frozenset(t for t in (terms(text) | timed) - in_names if t not in GENERIC and t not in _CURRENT),
         intents=intents_of(text),
         linked_ids=frozenset(link.entity.id for link in firm),
         links=tuple(firm),
+        at=at,
+        tense=tense,
+        dated_event=event,
     )
 
 
