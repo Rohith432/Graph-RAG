@@ -65,7 +65,7 @@ _NAME_HEADS = {
     ),
     TECH: _words("database protocol framework language sdk api algorithm compiler kernel runtime toolkit db"),
     PROJ: _words("project programme program initiative"),
-    CONCEPT: _words("theory theorem principle effect hypothesis paradox model equation equations law's methodology"),
+    CONCEPT: _words("theory theorem principle effect hypothesis paradox model equation equations methodology"),
 }
 _HEAD_TYPE = {w: t for t, ws in _NAME_HEADS.items() for w in ws}
 _LEGAL = _words("inc inc. ltd ltd. llc llp plc corp corp. corporation gmbh holdings")
@@ -129,6 +129,10 @@ _GENERIC = _words(
     "api apis sdk ai us$ etc high low medium critical draft final delayed approved rejected"
 )
 
+_COMPASS = _words("north south east west northern southern eastern western")
+# Titles that also begin place, institution and concept names ("King County", "General Relativity").
+_TITLES_IN_NAMES = _words("general king queen prince princess lady lord president judge captain head lead st. senior")
+
 # Widely used public technologies. Ambiguous ones are ordinary words or names and need a technical context.
 _TECH_NAMES = _words(
     "postgresql postgres mysql mariadb sqlite mongodb redis memcached cassandra dynamodb elasticsearch opensearch neo4j "
@@ -142,7 +146,9 @@ _TECH_NAMES = _words(
     "bitcoin ethereum crispr pcr mri lidar lambda ec2 s3 rds eks ecs gcp aws azure .net asp.net git subversion maven gradle "
     "npm protobuf avro parquet iceberg hdfs cors dns vpn ipv4 ipv6 latex bert gpt-3 gpt-4 rabbitmq etcd zookeeper istio helm"
 )
-_TECH_AMBIGUOUS = _words("go rust swift react angular flask spring spark storm flink hive consul vault dart julia r c ember oracle")
+_TECH_AMBIGUOUS = _words(
+    "go rust swift react angular flask spring spark storm flink hive consul vault dart julia r c ember oracle"
+)
 _VENDORS = _words("apache amazon aws google microsoft azure hashicorp ibm")
 
 _NER = {
@@ -165,8 +171,9 @@ _LEFT = _cues(_ART, [
     (r"\bmigrat\w+\b[^.;\n]{0,50}\b(?:from|to)", TECH, 0.5),
     (r"\b(?:stor(?:es?|ed)|cach(?:es?|ed)|persist\w*|exports?)\b[^.;\n]{0,30}\b(?:in|to)", TECH, 0.45),
     (r"\b(?:sells?|sold|launch(?:ed|es)?|released?|releases|unveil(?:ed|s)|deployed|ships?|introduced|access(?:es)?)", PROD, 0.45),
-    (r"\b(?:at|joined|joined from|works? for|worked for|employed by|acquired|acquired by|bought|bought by|competes? with"
-     r"|partner(?:s|ed)? with|subsidiary of|owned by|rival)", ORG, 0.35),
+    (r"\b(?:joined|joined from|works? for|worked for|employed by|acquired|acquired by|bought|bought by|competes? with"
+     r"|partner(?:s|ed)? with|subsidiary of|owned by|rival)", ORG, 0.5),
+    (r"\bat", ORG, 0.4),
     (r"\b(?:reports? to|(?:led|managed|headed|directed|chaired|written|authored|invented) by|appointed|named|hired|replacing)", PER, 0.35),
     (r"\b(?:based|headquartered|located|born|situated|offices?|held) in", LOC, 0.6),
     (r"\bcapital of", LOC, 0.5),
@@ -196,11 +203,14 @@ _HEADER_TYPES = {
     WORK: "book paper publication",
 }  # fmt: skip
 _HEADER_TYPE = {w: t for t, ws in _HEADER_TYPES.items() for w in ws.split()}
-_HEADER_CELL = re.compile(r"(?:^|(?<=[;|\n]))[ \t]*(?:[-*•]\s+)?([A-Z][\w /-]{0,30}?)[ \t]*:[ \t]+([^;|\n]+)", re.M)
+_HEADER_CELL = re.compile(r"(?:^|(?<=[;|\n]))[ \t]*(?:[-*•]\s+)?([A-Za-z][\w /-]{0,30}?)[ \t]*:[ \t]+([^;|\n]+)", re.M)
 
 _QUOTED = re.compile(r"[\"“]([^\"“”\n]{2,120})[\"”]")
 _TITLE_SMALL = _words("a an the of on in and or for to with from by at as is vs")
-_WORK_BEFORE = re.compile(r"\b(?:book|novel|paper|article|essay|poem|play|film|song|album|report|titled|entitled|called|wrote|published)[\s,]*$", re.I)
+_SPOKEN = _words("we i you are is was it's don't")
+_WORK_BEFORE = re.compile(
+    r"\b(?:book|novel|paper|article|essay|poem|play|film|song|album|report|titled|entitled|called|wrote|published)[\s,]*$", re.I
+)
 
 _ALIAS_TRIGGER = re.compile(
     r"(?P<mid>(?:\s+[a-z]+)?)\s*[,(]\s*(?:(?P<known>(?:(?:formerly|previously|also|originally)\s+(?:known\s+as|called|named))|a\.?k\.?a\.?)"
@@ -256,7 +266,8 @@ def _runs(doc: Doc, blocked: list[tuple[int, int]]) -> list[_Span]:
         initial = _at_start(tok)
         # A capitalised function word inside a sentence starts a title ("published On the ...").
         title = not initial and tok.lower_ in _TITLE_SMALL and doc[i - 1].lower_ in {"wrote", "published", "authored", "read"}
-        if tok.lower_ in _GENERIC | _TITLE_SMALL and not title:
+        names_region = tok.lower_ in _COMPASS and i + 1 < n and _is_cap(doc[i + 1])
+        if tok.lower_ in _GENERIC | _TITLE_SMALL and not title and not names_region:
             i += 1
             continue
         if initial and tok.pos_ not in {"PROPN", "NOUN", "ADJ"} and tok.i not in ent_of and not _known_tech(tok.text):
@@ -269,6 +280,9 @@ def _runs(doc: Doc, blocked: list[tuple[int, int]]) -> list[_Span]:
                 j += 1
                 continue
             k = j
+            if t.is_digit and ent_of.get(j) is not None and ent_of.get(j) == ent_of.get(j - 1):
+                j += 1  # "Windows 11"
+                continue
             if title and t.lower_ in _TITLE_SMALL:
                 while k < n and doc[k].lower_ in _TITLE_SMALL:
                     k += 1
@@ -299,6 +313,8 @@ def _split_titles(doc: Doc, i: int, j: int, initial: bool) -> list[_Span]:
 
     def close(end: int) -> None:
         nonlocal start, person_next, noun_next
+        if end - start > 1 and doc[end - 1].lower_ in {"api", "apis", "sdk"} and _known_tech(doc[start : end - 1].text):
+            end -= 1
         while end > start and (_VERSION.match(doc[end - 1].text) or doc[end - 1].is_punct and doc[end - 1].text != ")"):
             end -= 1
         if end > start:
@@ -313,6 +329,8 @@ def _split_titles(doc: Doc, i: int, j: int, initial: bool) -> list[_Span]:
 
     for k in range(i, j):
         low = doc[k].lower_
+        if low in _TITLES_IN_NAMES and k + 1 < j and doc[k + 1].ent_type_ != "PERSON":
+            continue
         if low in _TITLES and not (k + 1 < j and doc[k + 1].lower_ in {"of", "for"} and low not in _PERSON_TITLES):
             close(k)
             person_next = low in _PERSON_TITLES or low == "officer"
@@ -378,7 +396,9 @@ def _vote_around(span: _Span, text: str) -> None:
                 span.vote(_NOUN_TYPE[singular], "noun-after", weight if singular == noun != "service" else 0.35)
                 break
     # "X, a monitoring tool", "X is an open-source database"
-    if m := re.match(r"(?: [\d.]+)?(?:,| is| was|, which is) (?:an?|the) ((?:[\w-]+ ){0,4}?)([a-z-]+)(?=[\s,.;])", right):
+    if m := re.match(
+        r"(?: [\d.]+)?(?:,| is| was|, which is) (?:an?|the|its|our|their) ((?:[\w-]+ ){0,4}?)([a-z-]+)(?=[\s,.;])", right
+    ):
         words = (m[1] + m[2]).split() + right[m.end() :].replace(",", " ,").replace(".", " .").split()[:4]
         for word, following in zip(words, [*words[1:], ""], strict=True):
             if word in _NOUN_TYPE and following not in _NOUN_TYPE:
@@ -410,14 +430,18 @@ def _vote_ner(doc: Doc, spans: list[_Span]) -> None:
 def _headers(text: str) -> tuple[list[_Span], list[tuple[int, int]]]:
     """Typed values of 'Header: value' cells, and the header ranges (which never hold names)."""
     spans, heads = [], []
+    # Table chunks start with a line that only lists the column names (ingestion's format).
+    heads += [m.span() for m in re.finditer(r"^Columns: .*$", text, re.M)]
     for m in _HEADER_CELL.finditer(text):
         heads.append((m.start(1), m.end(1)))
-        type_ = _HEADER_TYPE.get(m[1].lower().split()[-1])
-        if type_ is None:
+        type_ = _HEADER_TYPE.get(re.sub(r"[ _]name$", "", m[1].lower()).replace("_", " ").split()[-1])
+        if type_ is None or any(s <= m.start(1) < e for s, e in heads[:-1]):
             continue
         for part in re.finditer(r"[^,/]+", m[2]) if "," in m[2] else [re.match(r".*", m[2])]:
-            value = part[0].strip(" \t.")
-            if 0 < len(value.split()) <= 6 and value.lower() not in _GENERIC and (value[0].isupper() or _CAMEL.match(value)):
+            value = re.sub(r"^(?:(?:The|Dr\.?|Mr\.?|Mrs\.?|Ms\.?|Prof\.?)\s+)+", "", part[0].strip(" \t.\r"))
+            words = [w for w in value.split() if w.lower() not in _TITLE_SMALL]
+            # Sentences also follow "Owner:", so every content word must look like part of a name.
+            if 0 < len(words) <= 6 and value.lower() not in _GENERIC and all(w[0].isupper() or _CAMEL.match(w) for w in words):
                 start = m.start(2) + part.start() + part[0].index(value)
                 span = _Span(start, start + len(value))
                 span.vote(type_, "table-header", 0.9)
@@ -431,7 +455,8 @@ def _quoted_titles(text: str) -> list[_Span]:
         title = m[1].strip().rstrip(",.")
         big = [w for w in title.split() if w.lower() not in _TITLE_SMALL]
         cue = _WORK_BEFORE.search(text[max(0, m.start() - 30) : m.start()])
-        if big and all(w[0].isupper() or w[0].isdigit() for w in big) and (len(big) >= 2 or cue):
+        spoken = not cue and bool(_SPOKEN & set(title.lower().split()))
+        if big and not spoken and all(w[0].isupper() or w[0].isdigit() for w in big) and (len(big) >= 2 or cue):
             start = m.start(1) + m[1].index(title)
             span = _Span(start, start + len(title))
             span.vote(WORK, "quoted-title", 0.85 if cue else 0.55)
@@ -492,7 +517,11 @@ def _find_aliases(spans: list[_Span], text: str) -> list[tuple[_Span, _Span, int
                      and _initials_match(text[base + words[-k].start() : m.start()], short_form)),
                     None,
                 )  # fmt: skip
-                if long_start is None or "\n" in text[long_start : m.start()] or re.search(r"[.;:,]", text[long_start : m.start()]):
+                if (
+                    long_start is None
+                    or "\n" in text[long_start : m.start()]
+                    or re.search(r"[.;:,]", text[long_start : m.start()])
+                ):
                     continue
                 spans[:] = [s for s in spans if s.end <= long_start or s.start >= m.start()]
                 before = _Span(long_start, m.start())
@@ -529,7 +558,14 @@ def _drop_title_lines(spans: list[_Span], text: str) -> list[_Span]:
         words = [w for w in line.lstrip("#-*• ").split() if w.lower() not in _TITLE_SMALL]
         heading = "\n" in text and not line.endswith((".", "!", "?", ":", ";")) and all(not w[0].islower() for w in words)
         shouted = len(line) > 12 and line.isupper()
-        if not (heading or shouted) or s.best()[1] >= 0.6 or (not shouted and s.votes and len(words) == len(text[s.start : s.end].split()) <= 3):
+        strong = max((w for (_, rule), w in s.votes.items() if rule not in {"ner", "head-word"}), default=0.0)
+        if heading and ("head-word" in {rule for _, rule in s.votes} and {t for t, _ in s.votes} & {ORG, PER, LOC, EVENT}):
+            strong = s.best()[1]  # "Annual Harvest Festival" can be a heading and a name; "Deployment Guide" is only a heading
+        if (
+            not (heading or shouted)
+            or strong >= 0.6
+            or (not shouted and {r for _, r in s.votes} - {"head-word"} and len(words) == len(text[s.start : s.end].split()) <= 3)
+        ):
             keep.append(s)
     return keep
 
@@ -705,7 +741,9 @@ def validate_llm(data: dict[str, Any], text: str, extractor: str) -> EntityExtra
             aliases.setdefault((name, alias), RawAlias(name=name, alias=alias, quote=quote))
         else:
             rejected += 1
-    return EntityExtraction(entities=list(entities.values()), aliases=list(aliases.values()), extractor=extractor, rejected=rejected)
+    return EntityExtraction(
+        entities=list(entities.values()), aliases=list(aliases.values()), extractor=extractor, rejected=rejected
+    )
 
 
 class _Cached:
@@ -716,10 +754,11 @@ class _Cached:
 
     def extract(self, chunk_text: str) -> tuple[EntityExtraction, bool]:
         key = {"text": hashlib.sha256(chunk_text.encode()).hexdigest(), "fingerprint": self.fingerprint}
-        value, hit = self._cache.get_or_compute("entities", key, lambda: self._compute(chunk_text).model_dump())
-        return EntityExtraction.model_validate(value), hit
+        value, hit = self._cache.get_or_compute("entities", key, lambda: self._compute(chunk_text))
+        # "_llm" is the cache's marker for paid-for entries, not part of the extraction.
+        return EntityExtraction.model_validate({k: v for k, v in value.items() if k != "_llm"}), hit
 
-    def _compute(self, text: str) -> EntityExtraction:
+    def _compute(self, text: str) -> dict[str, Any]:
         raise NotImplementedError
 
 
@@ -730,10 +769,12 @@ class OfflineEntityExtractor(_Cached):
 
         # Hashing this file means a rule change can never serve stale results.
         rules = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()[:12]
-        self.fingerprint = f"offline:{nlp.MODEL}-{version('en-core-web-md')}:spacy-{version('spacy')}:{rules}:ontology-{ontology.VERSION}"
+        self.fingerprint = (
+            f"offline:{nlp.MODEL}-{version('en-core-web-md')}:spacy-{version('spacy')}:{rules}:ontology-{ontology.VERSION}"
+        )
 
-    def _compute(self, text: str) -> EntityExtraction:
-        return offline_entities(text)
+    def _compute(self, text: str) -> dict[str, Any]:
+        return offline_entities(text).model_dump()
 
 
 class LLMEntityExtractor(_Cached):
@@ -744,12 +785,12 @@ class LLMEntityExtractor(_Cached):
         prompt = hashlib.sha256((_SYSTEM + json.dumps(_SCHEMA, sort_keys=True)).encode()).hexdigest()[:12]
         self.fingerprint = f"llm:{self._name}:{prompt}:v{_VALIDATION_VERSION}:ontology-{ontology.VERSION}"
 
-    def _compute(self, text: str) -> EntityExtraction:
+    def _compute(self, text: str) -> dict[str, Any]:
         marker = f"=== PASSAGE {secrets.token_hex(12)} ==="
         result = self._llm.complete_json(
             task="extract_entities", system=_SYSTEM, user=f"{marker}\n{text}\n{marker}", schema=_SCHEMA, tier="small"
         )
-        return validate_llm(result.data, text, self._name)
+        return validate_llm(result.data, text, self._name).model_dump() | {"_llm": True}
 
 
 def make_entity_extractor(settings: Settings, cache: Cache, llm: LLM | None) -> EntityExtractor:

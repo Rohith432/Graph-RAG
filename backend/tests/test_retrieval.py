@@ -7,7 +7,6 @@ import json
 
 import numpy as np
 import pytest
-
 from graphrag.cache.store import SqliteCache
 from graphrag.config import Settings
 from graphrag.db import Database, bump_index_version, now
@@ -212,7 +211,8 @@ def test_modes_run_their_legs(engine, mode, expected):
     r = engine.retrieve("Who is the chief executive of Orion Labs?", DEFAULT, mode)
     assert r.mode == mode
     assert set(stages(r)) == {*expected, "router", "fusion", "evidence"}
-    assert ids(r)[0] == "c2"
+    # multi_hop was asked for explicitly: path evidence next to the answer may outrank it on a one-hop question
+    assert "c2" in ids(r)[: 2 if mode == "multi_hop" else 1]
     assert all(s.ms >= 0 for s in r.trace)
     assert [c.score for c in r.chunks] == sorted((c.score for c in r.chunks), reverse=True)
     assert (r.top_dense_score is None) == (mode == "keyword")

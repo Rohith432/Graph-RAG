@@ -61,7 +61,9 @@ class Sources:
             return None
         pattern = r"\s+".join(map(re.escape, words))
         # Whole words only: "art" must not be confirmed by "party".
-        pattern = (r"(?<!\w)" if re.match(r"\w", words[0]) else "") + pattern + (r"(?!\w)" if re.search(r"\w$", words[-1]) else "")
+        pattern = (
+            (r"(?<!\w)" if re.match(r"\w", words[0]) else "") + pattern + (r"(?!\w)" if re.search(r"\w$", words[-1]) else "")
+        )
         for text in [source.text] if source.text is not None else source.quotes:
             found = re.search(pattern, text)
             if found:
@@ -99,7 +101,9 @@ def pack(result: RetrievalResult, sources: Sources, budget: int) -> tuple[list[B
             block = blocks.get(e.chunk_id)
             present = block is not None and e.quote in block.parts
             # 30 per new block for its header line; the statement line of the assertion costs about as much as its names.
-            price = (0 if present else tokens(e.quote)) + (0 if block else 30) + tokens(a.subject + a.raw_predicate + a.object) + 10
+            price = (
+                (0 if present else tokens(e.quote)) + (0 if block else 30) + tokens(a.subject + a.raw_predicate + a.object) + 10
+            )
             if price > left:
                 continue
             left -= price

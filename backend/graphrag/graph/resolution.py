@@ -189,7 +189,9 @@ def _spelling_only(a: str, b: str) -> bool:
     """Same words, each at most one edit apart in a long word with the same first letter (not north/south, iran/iraq)."""
     x, y = a.split(), b.split()
     return len(x) == len(y) and all(
-        p == q or (min(len(p), len(q)) >= 6 and p[0] == q[0] and Levenshtein.distance(p, q) <= 1)
+        p == q
+        or (min(len(p), len(q)) >= 4 and (p + "s" == q or q + "s" == p))
+        or (min(len(p), len(q)) >= 6 and p[0] == q[0] and Levenshtein.distance(p, q) <= 1)
         for p, q in zip(x, y, strict=True)
     )
 

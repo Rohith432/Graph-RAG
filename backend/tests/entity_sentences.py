@@ -21,12 +21,14 @@ DEV = [
     "The [[Nimbus|PROJECT]] project was led by [[Tomasz Zielinski|PERSON]] and replaced an older [[MySQL|TECHNOLOGY]] database.",
     "[[DataForge|PRODUCT]] uses [[GraphQL|TECHNOLOGY]]; its dashboard is built with [[React|TECHNOLOGY]].",
     "Customers access [[Kestrel Cloud|PRODUCT]] through a [[REST|TECHNOLOGY]] API written in [[Python|TECHNOLOGY]].",
-    "[[Simple Object Access Protocol|TECHNOLOGY]] ([[SOAP|TECHNOLOGY]]) was widely used before JSON services.".replace("JSON", "[[JSON|TECHNOLOGY]]"),
+    "[[Simple Object Access Protocol|TECHNOLOGY]] ([[SOAP|TECHNOLOGY]]) was widely used before JSON services.".replace(
+        "JSON", "[[JSON|TECHNOLOGY]]"
+    ),
     # science
     "[[Marie Curie|PERSON]] was born in [[Warsaw|LOCATION]] and worked at the [[University of Paris|ORGANIZATION]].",
     "The [[Hubble Space Telescope|PRODUCT]] was launched by [[NASA|ORGANIZATION]] in 1990.",
     "Researchers at the [[Max Planck Institute|ORGANIZATION]] in [[Heidelberg|LOCATION]] presented the results at the [[Neural Computation Conference|EVENT]].",
-    "[[Rosalind Achterberg|PERSON]]'s paper \"[[Patterns of Coastal Erosion|WORK]]\" describes sediment transport along the [[North Sea|LOCATION]].",
+    '[[Rosalind Achterberg|PERSON]]\'s paper "[[Patterns of Coastal Erosion|WORK]]" describes sediment transport along the [[North Sea|LOCATION]].',
     "[[CRISPR|TECHNOLOGY]] was adapted for gene editing by [[Jennifer Doudna|PERSON]] and [[Emmanuelle Charpentier|PERSON]].",
     "The [[Tern Island Observatory|ORGANIZATION]] studies [[General Relativity|CONCEPT]] with pulsar timing.",
     # history
@@ -68,7 +70,7 @@ HELD_OUT = [
     "[[Niels Bohr|PERSON]] was born in [[Copenhagen|LOCATION]] and founded the [[Institute for Theoretical Physics|ORGANIZATION]].",
     "The [[James Webb Space Telescope|PRODUCT]] was built by [[Northrop Grumman|ORGANIZATION]] for [[NASA|ORGANIZATION]].",
     "A team from [[Stanford University|ORGANIZATION]] spoke at the [[Arctic Climate Symposium|EVENT]] in [[Oslo|LOCATION]].",
-    "[[Kofi Mensah|PERSON]]'s book \"[[Rivers of the Sahel|WORK]]\" covers the [[Niger River|LOCATION]].",
+    '[[Kofi Mensah|PERSON]]\'s book "[[Rivers of the Sahel|WORK]]" covers the [[Niger River|LOCATION]].',
     "[[AlphaFold|TECHNOLOGY]], created by [[DeepMind|ORGANIZATION]], predicts protein structures.",
     "The [[Large Hadron Collider|PRODUCT]] at [[CERN|ORGANIZATION]] confirmed the [[Higgs boson|CONCEPT]].",
     # history

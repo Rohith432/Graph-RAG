@@ -72,8 +72,9 @@ describe("labels", () => {
 
 describe("trace mapping", () => {
   it.each([
+    ["router", "question"],
     ["entity_linking", "entities"],
-    ["ppr", "retrieval"],
+    ["graph_ppr", "retrieval"],
     ["bm25", "retrieval"],
     ["query_embedding", "retrieval"],
     ["graph_paths", "structure"],

@@ -23,7 +23,7 @@ DATE = re.compile(
 _NUMBER_WORDS = "one two three four five six seven eight nine ten eleven twelve twenty thirty forty fifty hundred thousand million billion dozen"
 NUMBER = re.compile(r"\d|\b(?:" + _NUMBER_WORDS.replace(" ", "|") + r")\b", re.I)
 _PLACE = re.compile(r"\b(?:in|at|near|from|to|into|of)\s+(?:the\s+)?[A-Z]")
-_NAME = re.compile(r"(?:[A-Z][\w&.'-]*|[A-Za-z]*\d[\w.-]*)(?:\s+(?:(?:of|the|and|for|de|van|von)\s+)?(?:[A-Z][\w&.'-]*|\d[\w.-]*))*")
+_NAME = re.compile(r"(?:[A-Z][\w&.'-]*|[A-Za-z]*\d[\w.-]*)(?:\s+(?:(?:of|de|van|von)\s+)?(?:[A-Z][\w&.'-]*|\d[\w.-]*))*")
 
 
 def sentences(text: str, kind: str = "text") -> list[str]:
@@ -50,7 +50,11 @@ def stem(word: str) -> str:
 
 
 def terms(text: str) -> set[str]:
-    return {stem(w) for w in re.findall(r"\w+(?:['’]s)?", text) if w.lower().removesuffix("'s") not in STOP and (len(w) > 1 or w.isdigit())}
+    return {
+        stem(w)
+        for w in re.findall(r"\w+(?:['’]s)?", text)
+        if w.lower().removesuffix("'s") not in STOP and (len(w) > 1 or w.isdigit())
+    }
 
 
 def squash(text: str) -> str:
@@ -90,7 +94,8 @@ def read_question(text: str, links: list[LinkedEntity]) -> Question:
         if m.start() == 0 or re.search(r"[.?!]\s+$", text[: m.start()]):
             while words and (words[0].lower() in STOP or (len(words) == 1 and words[0][1:].islower())):
                 words = words[1:]
-        while words and words[0].lower() in STOP:
+        # "CEO of Helios" names Helios; "CEO" is the relation asked for.
+        while words and (words[0].lower() in STOP or intents_of(words[0])):
             words = words[1:]
         if words:
             names.append(" ".join(words))

@@ -5,25 +5,38 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import os
 import re
 import sqlite3
 import time
+import unicodedata
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from pathlib import Path
-from typing import Any, NamedTuple, TypeVar
+from typing import Any, BinaryIO, NamedTuple, TypeVar
 from uuid import uuid4
 
 from . import ontology
 from .config import Settings
 from .db import Database, bump_index_version, now
 from .interfaces import (
-    LLM, Cache, Embedder, EntityExtractor, Generator, GraphStore, IngestError, Parser, RelationExtractor, Retriever,
+    LLM,
+    Cache,
+    Embedder,
+    EntityExtractor,
+    Generator,
+    GraphStore,
+    IngestError,
+    Parser,
+    RelationExtractor,
+    Retriever,
 )  # fmt: skip
-from .jobs import Interrupted, Job, Progress, Status
-from .models import Chunk, ParsedDocument, Principal, QueryResponse, TraceStep, Usage
+from .jobs import Interrupted, Job, JobRunner, JobStore, Progress, Status
+from .llm import collect_usage
+from .models import Answer, Chunk, ParsedDocument, Principal, QueryResponse, RetrievalResult, TraceStep
 from .security.audit import describe
+from .security.principals import LOCAL_ADMIN
 
 log = logging.getLogger(__name__)
 T = TypeVar("T")
@@ -50,7 +63,9 @@ class _Run:
         self.progress = progress
         self.timings: dict[str, float] = {}
         self.hits: dict[str, int] = {}
-        self.counts: dict[str, Any] = {}
+        self.counts: dict[str, int] = {}
+        self.graph: dict[str, Any] = {}
+        self.removed_hashes: set[str] = set()
 
     @contextmanager
     def stage(self, name: str, report: bool = True) -> Iterator[None]:
@@ -64,12 +79,20 @@ class _Run:
         self.progress(stage, _STARTS[stage] + (_ENDS[stage] - _STARTS[stage]) * done / max(total, 1))
 
     def detail(self) -> dict[str, Any]:
-        return {"timings_ms": self.timings, "cache_hits": self.hits, "counts": self.counts}
+        return {"timings_ms": self.timings, "cache_hits": self.hits, "counts": self.counts, "graph": self.graph}
 
 
 def sha256_file(path: Path) -> str:
     with open(path, "rb") as file:
         return hashlib.file_digest(file, "sha256").hexdigest()
+
+
+def clean_filename(filename: str) -> str:
+    """Display name only; it is never used as a path."""
+    name = unicodedata.normalize("NFC", re.split(r"[/\\]", filename)[-1])
+    name = "".join(c for c in name if unicodedata.category(c)[0] != "C").strip()
+    stem, suffix = os.path.splitext(name)
+    return (stem[: 200 - len(suffix[:20])] + suffix[:20]) or "unnamed"
 
 
 class Pipeline:
@@ -87,8 +110,42 @@ class Pipeline:
         self.graph = graph
         self.retriever = retriever
         self.generator = generator
+        self.jobs = JobStore(db)
         self.files = Path(settings.data_dir) / "files"  # named by job id; the original name is metadata only
         self.files.mkdir(mode=0o700, parents=True, exist_ok=True)
+
+    # ---------- files coming in ----------
+    def receive(self, source: BinaryIO, filename: str, principal: str, access_group: str) -> Job:
+        """Store one file under a generated name and check it. The job is 'failed', or 'running' and not yet queued."""
+        name = clean_filename(filename)
+        job = self.jobs.create("ingest", principal, access_group, filename=name, status="running", stage="validate")
+        path, part = self.files / job.id, self.files / f"{job.id}.part"
+        limit = self.settings.max_upload_mb * 1024 * 1024
+        error = "The file could not be stored"
+        try:
+            size = 0
+            with os.fdopen(os.open(part, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as target:
+                while block := source.read(1024 * 1024):
+                    size += len(block)
+                    if size > limit:
+                        raise IngestError(f"The file is larger than {self.settings.max_upload_mb} MB")
+                    target.write(block)
+            self.parser.validate(part, name)
+            part.rename(path)
+            return job
+        except IngestError as exc:
+            error = str(exc)
+        except Exception as exc:
+            log.error("upload failed: %s", describe(exc))
+        part.unlink(missing_ok=True)
+        self.jobs.update(job.id, status="failed", error=error, stage=None)
+        return job.model_copy(update={"status": "failed", "error": error, "stage": None})
+
+    def ingest_path(self, path: Path, access_group: str = "default", principal: str = LOCAL_ADMIN) -> Job:
+        """Copy and ingest a local file in the calling thread. Look at the returned job's status."""
+        with open(path, "rb") as source:
+            job = self.receive(source, Path(path).name, principal, access_group)
+        return job if job.status == "failed" else JobRunner(self.jobs, self.run).run(job)
 
     # ---------- jobs ----------
     def run(self, job: Job, progress: Progress) -> tuple[Status, str | None, dict[str, Any]]:
@@ -162,22 +219,25 @@ class Pipeline:
         run.progress("store", _STARTS["store"])  # no progress writes below: they would wait for this transaction
         with self.db.write() as con:
             con.execute("PRAGMA secure_delete=ON")
-            if previous and not con.execute("SELECT 1 FROM documents WHERE id=?", (document_id,)).fetchone():
-                self._purge(document_id, {digest}, {chunk.sha256 for chunk in chunks})
-                raise IngestError("The document was deleted while it was being processed")
-            with run.stage("store", report=False):
-                self._store_document(con, document_id, job, filename, media_type, digest, path, parsed, warnings, previous)
-                gone, fresh = self._store_chunks(con, document_id, chunks, raw)
-                run.counts |= {"chunks_added": len(fresh), "chunks_removed": len(gone)}
-            with run.stage("index", report=False):
-                self._index(con, gone, [chunk for chunk in chunks if chunk.id in fresh], chunks, vectors)
-            with run.stage("graph", report=False):
-                run.counts["graph"] = self.graph.rebuild(con, {document_id})
-            self._write_meta(con)
+            deleted = previous and not con.execute("SELECT 1 FROM documents WHERE id=?", (document_id,)).fetchone()
+            if not deleted:
+                with run.stage("store", report=False):
+                    self._store_document(con, document_id, job, filename, media_type, digest, path, parsed, warnings, previous)
+                    gone, fresh = self._store_chunks(con, document_id, chunks, raw)
+                    run.counts |= {"chunks_added": len(fresh), "chunks_removed": len(gone)}
+                    run.removed_hashes = set(gone.values())
+                with run.stage("index", report=False):
+                    self._index(con, [chunk for chunk in chunks if chunk.id in fresh], chunks, vectors)
+                with run.stage("graph", report=False):
+                    run.graph = self.graph.rebuild(con, {document_id})
+                self._write_meta(con)
+        if deleted:  # by a request that ran during the slow stages: what they cached must go too
+            self._purge(document_id, {digest}, {chunk.sha256 for chunk in chunks})
+            raise IngestError("The document was deleted while it was being processed")
         if previous:
             if previous["stored_path"] != path.name:
                 (self.files / previous["stored_path"]).unlink(missing_ok=True)
-            self._purge(document_id, {previous["sha256"]}, set(gone.values()))
+            self._purge(document_id, {previous["sha256"]}, run.removed_hashes)
         else:
             self._purge(None, set(), set())
         return "done", document_id, run.detail()
@@ -193,8 +253,12 @@ class Pipeline:
             chunks = dict(con.execute("SELECT id, sha256 FROM chunks WHERE document_id=?", (job.document_id,)).fetchall())
             self._drop_fts(con, chunks)
             con.execute("DELETE FROM documents WHERE id=?", (job.document_id,))  # chunks and their derived rows cascade
-            con.execute("DELETE FROM jobs WHERE document_id=? AND id<>? AND status NOT IN ('queued','running')", (job.document_id, job.id))
-            run.counts |= {"chunks_removed": len(chunks), "graph": self.graph.rebuild(con, {job.document_id})}
+            con.execute(
+                "DELETE FROM jobs WHERE document_id=? AND id<>? AND status NOT IN ('queued','running')", (job.document_id, job.id)
+            )
+            con.execute("UPDATE jobs SET filename=NULL WHERE id=?", (job.id,))
+            run.counts["chunks_removed"] = len(chunks)
+            run.graph = self.graph.rebuild(con, {job.document_id})
             self._write_meta(con)
         (self.files / document["stored_path"]).unlink(missing_ok=True)
         self._purge(job.document_id, {document["sha256"]}, set(chunks.values()))
@@ -208,6 +272,27 @@ class Pipeline:
         self._purge(None, set(), set())
         return counts
 
+    def validate(self) -> list[str]:
+        """Problems between the tables and files this module writes; [] when sound."""
+        checks = {
+            "chunks missing from the keyword index": "SELECT COUNT(*) FROM chunks WHERE id NOT IN (SELECT chunk_id FROM chunks_fts)",
+            "keyword index rows without a chunk": "SELECT COUNT(*) FROM chunks_fts WHERE chunk_id NOT IN (SELECT id FROM chunks)",
+            "chunks without a vector of the current embedder (reindex their documents)":
+                "SELECT COUNT(*) FROM chunks WHERE id NOT IN (SELECT chunk_id FROM chunk_vectors WHERE model=?)",
+            "chunks without a stored extraction": "SELECT COUNT(*) FROM chunks WHERE id NOT IN (SELECT chunk_id FROM raw_extractions)",
+        }  # fmt: skip
+        problems = []
+        with self.db.connect() as con:
+            for label, sql in checks.items():
+                count = con.execute(sql, (self.embedder.name,) if "?" in sql else ()).fetchone()[0]
+                if count:
+                    problems.append(f"{count} {label}")
+            for row in con.execute("SELECT id, stored_path, sha256 FROM documents"):
+                path = self.files / row["stored_path"]
+                if not path.is_file() or sha256_file(path) != row["sha256"]:
+                    problems.append(f"document {row['id']}: the stored file is missing or changed")
+        return problems
+
     def sweep_files(self) -> int:
         """Remove stored files that no document and no waiting job refers to (left by a crash)."""
         with self.db.connect() as con:
@@ -217,6 +302,55 @@ class Pipeline:
         for path in orphans:
             path.unlink()
         return len(orphans)
+
+    # ---------- questions ----------
+    def query(
+        self, question: str, principal: Principal, mode: str = "auto", top_k: int | None = None, use_cache: bool = True
+    ) -> QueryResponse:
+        """Retrieve, answer, and remember exact repeats for the same reader and index version."""
+        started = time.perf_counter()
+        version = self.db.index_version()
+        key = {
+            "question": " ".join(unicodedata.normalize("NFC", question).split()), "mode": mode,
+            "top_k": top_k or self.settings.top_k, "index_version": version,
+            "generator": self.generator.name, "embedder": self.embedder.name,
+            "settings": {name: getattr(self.settings, name) for name in _RETRIEVAL_SETTINGS},
+        }  # fmt: skip
+        if use_cache and (stored := self.cache.get("answer", key, scope=principal.scope_key)):
+            trace = [
+                step.model_copy(update={"ms": 0.0, "cache_hit": True, "detail": {**step.detail, "computed_ms": step.ms}})
+                for step in map(TraceStep.model_validate, stored["trace"])
+            ]
+            elapsed = (time.perf_counter() - started) * 1000
+            return QueryResponse(
+                answer=Answer.model_validate(stored["answer"]), retrieval=RetrievalResult.model_validate(stored["retrieval"]),
+                trace=[TraceStep(stage="answer_cache", ms=elapsed, cache_hit=True), *trace],
+                answer_cache_hit=True, total_ms=elapsed,
+            )  # fmt: skip
+        with collect_usage() as usage:
+            result = self.retriever.retrieve(question, principal, mode, top_k, use_cache)
+            generating = time.perf_counter()
+            answer = self.generator.answer(result, principal)
+            generated_ms = (time.perf_counter() - generating) * 1000
+        trace = [
+            *result.trace,
+            TraceStep(stage="context", ms=0.0, detail={
+                "chunks": len(result.chunks), "assertions": len(result.assertions), "paths": len(result.paths),
+                "communities": len(result.communities), "timed_with": "generation"}),
+            TraceStep(stage="generation", ms=generated_ms, cache_hit=False, detail={
+                "generator": answer.generator, "claims": len(answer.claims), "abstained": answer.abstained}),
+            TraceStep(stage="citations", ms=0.0, detail={
+                "citations": len(answer.citations), "dropped_claims": answer.dropped_claims, "timed_with": "generation"}),
+        ]  # fmt: skip
+        if use_cache and self.db.index_version() == version:
+            value = {
+                "answer": answer.model_dump(mode="json"), "retrieval": result.model_dump(mode="json"),
+                "trace": [step.model_dump(mode="json") for step in trace], "_llm": bool(usage),
+            }  # fmt: skip
+            self.cache.put("answer", key, value, scope=principal.scope_key, ttl=self.settings.answer_ttl_s)
+        return QueryResponse(
+            answer=answer, retrieval=result, trace=trace, usage=usage, total_ms=(time.perf_counter() - started) * 1000
+        )
 
     # ---------- ingest helpers ----------
     def _extract(self, run: _Run, stage: str, extract: Callable[..., tuple[T, bool]], *columns: list) -> list[T]:
@@ -273,7 +407,7 @@ class Pipeline:
         )
         return gone, fresh
 
-    def _index(self, con: sqlite3.Connection, gone: dict[str, str], fresh: list[Chunk], chunks: list[Chunk], vectors: list[bytes]):
+    def _index(self, con: sqlite3.Connection, fresh: list[Chunk], chunks: list[Chunk], vectors: list[bytes]):
         con.executemany("INSERT INTO chunks_fts(text, chunk_id) VALUES(?,?)", [(chunk.text, chunk.id) for chunk in fresh])
         con.executemany(
             "INSERT OR REPLACE INTO chunk_vectors VALUES(?,?,?,?)",
@@ -284,7 +418,9 @@ class Pipeline:
     def _drop_fts(con: sqlite3.Connection, chunk_ids: dict[str, str]) -> None:
         if chunk_ids:
             con.execute("INSERT INTO chunks_fts(chunks_fts, rank) VALUES('secure-delete', 1)")  # erase terms, not just hide them
-            con.execute("DELETE FROM chunks_fts WHERE chunk_id IN (SELECT value FROM json_each(?))", (json.dumps(list(chunk_ids)),))
+            con.execute(
+                "DELETE FROM chunks_fts WHERE chunk_id IN (SELECT value FROM json_each(?))", (json.dumps(list(chunk_ids)),)
+            )
 
     def _write_meta(self, con: sqlite3.Connection) -> None:
         bump_index_version(con)
@@ -308,7 +444,9 @@ class Pipeline:
                     for digest in hashes:
                         if not con.execute(f"SELECT 1 FROM {table} WHERE sha256=? LIMIT 1", (digest,)).fetchone():
                             self.cache.invalidate(f"sha:{digest}")
-                con.execute("PRAGMA wal_checkpoint(TRUNCATE)")  # the log still holds the removed pages
+            for path in (self.settings.db_path, self.settings.cache_path):  # the write-ahead logs still hold removed text
+                with closing(sqlite3.connect(path, timeout=1)) as con:
+                    con.execute("PRAGMA wal_checkpoint(TRUNCATE)")
         except sqlite3.Error as exc:
             log.error("cache cleanup failed: %s", describe(exc))
 

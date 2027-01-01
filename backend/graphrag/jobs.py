@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 
 from .db import Database, now
 from .interfaces import IngestError
+from .llm import LLMError
 from .security.audit import describe
 
 log = logging.getLogger(__name__)
@@ -121,6 +122,12 @@ class JobRunner:
         self._wake.set()
         return job
 
+    def enqueue(self, job: Job) -> Job:
+        """Hand over a job whose file has been received."""
+        self.store.update(job.id, status="queued", stage=None)
+        self._wake.set()
+        return self.store.get(job.id) or job
+
     def run(self, job: Job) -> Job:
         """Execute one job in the calling thread and record the outcome."""
         shown = (None, -1.0)
@@ -138,7 +145,7 @@ class JobRunner:
             self.store.update(job.id, status=status, document_id=document_id, detail=detail, stage=None, progress=1.0)
         except Interrupted:
             self.store.update(job.id, status="queued", stage=None, progress=0.0)
-        except IngestError as exc:
+        except (IngestError, LLMError) as exc:  # both are written to be shown
             self.store.update(job.id, status="failed", error=str(exc))
         except Exception as exc:
             log.error("job %s failed: %s", job.id, describe(exc))

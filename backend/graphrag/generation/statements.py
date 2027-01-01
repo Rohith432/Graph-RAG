@@ -67,13 +67,23 @@ def statement(a: Assertion, *, object_first: bool = False) -> str:
     return text + (" (since superseded)" if a.status == "superseded" else "")
 
 
+# The active verb's doer is the object here: in HAS_CEO(Acme, Ann), "who leads Acme?" asks for the object.
+INVERTED = frozenset({"HAS_CEO", "SUCCEEDED_BY", "SUBSIDIARY_OF"})
+
+
 def asked_side(question: str, name: str) -> str | None:
-    """'subject' or 'object': the role the named entity plays in the relation the question asks about, when clear."""
+    """'subject' (doer) or 'object' of the question's verb: the role of the named entity, when the wording is clear."""
     n = re.escape(name)
-    if re.search(rf"\bby (?:the )?{n}\b", question, re.I) or re.search(rf"\b(?:did|does|has|have)\s+(?:the )?{n}\b", question, re.I):
+    if re.search(rf"\bby (?:the )?{n}\b", question, re.I) or re.search(
+        rf"\b(?:did|does|has|have)\s+(?:the )?{n}\b", question, re.I
+    ):
         return "subject"
-    if re.search(rf"\b(?:was|were|is|are)\s+(?:the )?{n}\s+\w+", question, re.I) and re.search(r"\b\w+(?:ed|t|en) by\b", question, re.I):
+    if re.search(rf"\b(?:was|were|is|are)\s+(?:the )?{n}\s+\w+", question, re.I) and re.search(
+        r"\b\w+(?:ed|t|en) by\b", question, re.I
+    ):
         return "object"
-    if re.search(rf"\b(?:who|what|which(?: \w+)?)\s+\w+\s+(?:the )?{n}\b", question, re.I):
+    if re.search(
+        rf"\b(?:who|what|which(?: \w+)?)\s+(?!(?:is|are|was|were|do|does|did|has|have)\b)\w+\s+(?:the )?{n}\b", question, re.I
+    ):
         return "object"
     return None

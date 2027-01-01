@@ -77,6 +77,7 @@ def docx_bytes():
     for r, row in enumerate([["Name", "Role"], ["Grace", "Engineer"]]):
         for c, value in enumerate(row):
             table.cell(r, c).text = value
+    d.add_paragraph("End.")  # LibreOffice loses a table that ends the body when writing the legacy format
     return saved(d)
 
 

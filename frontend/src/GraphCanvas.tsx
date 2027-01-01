@@ -51,7 +51,7 @@ function stylesheet(theme: Theme): cytoscape.StylesheetJson {
         "text-outline-width": 2,
       },
     },
-    { selector: "node[points]", style: { shape: "polygon", "shape-polygon-points": "data(points)" as unknown as number[] } },
+    { selector: "node[points]", style: { shape: "polygon", "shape-polygon-points": "data(points)" as never } },
     {
       selector: "edge",
       style: {
@@ -121,7 +121,7 @@ export function GraphCanvas({ nodes, edges, selected, groups, theme, onSelect, r
         const at = anchor && kept ? cy.getElementById(anchor).position() : undefined;
         cy.add({
           group: "nodes",
-          data: { id: n.id, name: n.name, type: n.type, community: n.community_id, size: Math.min(46, 14 + 6 * Math.sqrt(n.degree)), ...(points && { points: points.join(" ") }) },
+          data: { id: n.id, name: n.name, label: n.name, colour: NO_GROUP.light, type: n.type, community: n.community_id, size: Math.min(46, 14 + 6 * Math.sqrt(n.degree)), ...(points && { points: points.join(" ") }) },
           ...(at && { position: { x: at.x + Math.random() * 60 - 30, y: at.y + Math.random() * 60 - 30 } }),
         });
       }
@@ -150,7 +150,7 @@ export function GraphCanvas({ nodes, edges, selected, groups, theme, onSelect, r
     cy.elements().removeClass("faded chosen");
     const el = selected ? cy.getElementById(selected) : cy.collection();
     if (el.empty()) return;
-    const near = el.isNode() ? el.closedNeighborhood() : el.union(el.connectedNodes());
+    const near: cytoscape.CollectionReturnValue = el.group() === "nodes" ? el.closedNeighborhood() : el.union(cy.edges(`[id = ${JSON.stringify(selected)}]`).connectedNodes());
     cy.elements().not(near).addClass("faded");
     el.addClass("chosen");
     const view = cy.extent();

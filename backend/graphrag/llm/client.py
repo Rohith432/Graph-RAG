@@ -80,7 +80,9 @@ class HttpLLM:
                 return LLMResult(data=data, usage=total, retries=retries + attempt)
             if reply.status == "truncated":
                 limit *= 2
-            prompt = f"{user}\n\nYour previous reply was rejected: {problem}. Reply with JSON that matches the schema, nothing else."
+            prompt = (
+                f"{user}\n\nYour previous reply was rejected: {problem}. Reply with JSON that matches the schema, nothing else."
+            )
         raise LLMError(f"{self.provider} returned invalid JSON twice ({problem}).")
 
     def _send(self, model: str, path: str, headers: dict[str, str], body: dict[str, Any]) -> tuple[Reply, int]:

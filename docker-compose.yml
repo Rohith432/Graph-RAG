@@ -1,0 +1,20 @@
+# docker compose up --build, then open the address printed by: docker compose logs app
+services:
+  app:
+    build: .
+    ports:
+      # Keep 127.0.0.1: without it Docker publishes the port to the whole network.
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      GRAPHRAG_PORT: "8000"
+      GRAPHRAG_DATA_DIR: /app/data
+      GRAPHRAG_MODEL_DIR: /app/models
+    volumes:
+      - data:/app/data
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  data:

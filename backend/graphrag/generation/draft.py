@@ -59,7 +59,7 @@ class Draft:
 
     def render(self, claim: Claim) -> str:
         note = " (inferred by combining sources, not stated in one place)" if claim.kind == "inferred" else ""
-        end = claim.text[-1] if claim.text[-1] in ".!?" else "."
+        end = claim.text[-1] if claim.text[-1] in ".!?" else "" if claim.text[-1] == "”" else "."
         return f"{claim.text.rstrip('.!?')}{note} {''.join(f'[{n}]' for n in claim.citations)}{end}"
 
     def abstain(self, reason: str) -> Answer:
@@ -115,6 +115,8 @@ def weak_evidence(result: RetrievalResult, settings: Settings) -> str | None:
     questions lower cosine), so both have to be weak when both exist."""
     if not (result.chunks or result.assertions or result.paths or result.communities):
         return "Nothing relevant was found."
+    if result.mode == "global" and result.communities:
+        return None  # "What are the main themes?" shares no words with any passage
     signals = [
         value < limit
         for value, limit in ((result.top_dense_score, settings.abstain_dense), (result.term_coverage, settings.abstain_coverage))

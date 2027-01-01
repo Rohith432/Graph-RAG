@@ -58,6 +58,8 @@ VERBS: dict[str, list[tuple[str, str, str]]] = {
     "contribute": [("PARTICIPATED_IN", _S, "to")],
 }  # fmt: skip
 
+INTRANSITIVE = {verb for verb, options in VERBS.items() if all(_O not in option for option in options)}
+LEMMA_FIXES = {"headquartered": "headquarter", "cofounded": "cofound", "cofounding": "cofound"}
 DATED_VERBS = {"found": "FOUNDED_ON", "cofound": "FOUNDED_ON", "establish": "FOUNDED_ON", "incorporate": "FOUNDED_ON",
                "set up": "FOUNDED_ON", "form": "FOUNDED_ON", "bear": "BORN_ON"}  # fmt: skip
 SYMMETRIC_VERBS = {"partner", "collaborate", "ally", "team up", "compete"}
@@ -69,12 +71,39 @@ ENDING = {"leave", "quit", "resign", "retire", "depart", "step down", "step", "s
 APPOINT = {"appoint", "name", "hire", "elect", "choose", "select", "promote", "recruit", "make", "install"}
 AS_ROLE = APPOINT | {"serve", "work", "act", "join", "start", "continue", "return", "resign", "step", "step down", "retire",
                      "leave", "succeed", "replace", "take over", "begin", "employ"}  # fmt: skip
-INCEPTIVE = APPOINT | {"join", "become", "adopt", "migrate", "switch", "begin", "start", "partner", "succeed", "replace", "take over"}
+INCEPTIVE = APPOINT | {
+    "join",
+    "become",
+    "adopt",
+    "migrate",
+    "switch",
+    "begin",
+    "start",
+    "partner",
+    "succeed",
+    "replace",
+    "take over",
+}
 INCEPTIVE_RELATIONS = {"ACQUIRED", "FOUNDED", "DEVELOPS", "AUTHORED", "SUCCEEDED_BY"}
 # Verbs whose that-clause may be taken as asserted by the document.
 REPORTING = {"say", "report", "announce", "confirm", "state", "note", "explain", "show", "add", "reveal", "know", "find", "mention",
              "disclose", "document", "tell", "describe", "recall", "learn", "discover"}  # fmt: skip
-NOT_OTHER = REPORTING | {"be", "have", "do", "get", "go", "come", "let", "seem", "become", "remain", "believe", "think", "claim", "deny"}
+NOT_OTHER = REPORTING | {
+    "be",
+    "have",
+    "do",
+    "get",
+    "go",
+    "come",
+    "let",
+    "seem",
+    "become",
+    "remain",
+    "believe",
+    "think",
+    "claim",
+    "deny",
+}
 OTHER_PREPS = {"with", "against", "into", "to", "for", "from", "at", "in", "on", "by"}
 CONDITION_MARKS = {"if", "unless", "whether", "lest", "provided", "supposing"}
 TIME_MARKS = {"when", "once", "until", "before", "after"}

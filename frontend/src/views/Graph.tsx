@@ -6,7 +6,7 @@ import { graphLink } from "../route";
 import { count, humanize, percent, place, relationLabel, sentence } from "../text";
 import type { Theme } from "../theme";
 import { GROUP_COLOURS } from "../types";
-import { AssertionFacts, EvidenceItem, Loading, Problem, Statement, TypeMark, useOpenPassage } from "../ui";
+import { AssertionFacts, EvidenceItem, Loading, Problem, Statement, StatusTag, TypeMark, useOpenPassage } from "../ui";
 import { EntityLink } from "./Ask";
 
 const LIMIT = 300;
@@ -321,7 +321,7 @@ function GraphList({ view }: { view: GraphView }) {
             <a href={graphLink({ edge: e.id })}>
               {name.get(e.source)} <span className="rel">{relationLabel(e.relation)}</span> {name.get(e.target)}
             </a>
-            {e.status === "disputed" && <span className="tag tag-dispute">Sources disagree</span>}
+            <StatusTag status={e.status} />
           </li>
         ))}
       </ul>

@@ -8,7 +8,10 @@ import { Dialog, Loading, type PassageRef, Problem, Quote } from "./ui";
 export function Highlighted({ text, quote }: { text: string; quote?: string }) {
   const mark = useRef<HTMLElement>(null);
   const hit = quote ? findQuote(text, quote) : null;
-  useEffect(() => mark.current?.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" }), [text, quote]);
+  // Braces matter: newer browsers return a promise here, which React would try to call as a cleanup.
+  useEffect(() => {
+    mark.current?.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
+  }, [text, quote]);
   if (!hit) return <>{text}</>;
   return (
     <>

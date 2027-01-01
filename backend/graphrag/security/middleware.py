@@ -27,10 +27,10 @@ SECURITY_HEADERS = {
 
 
 class Guard:
-    def __init__(self, app, principals: Principals, port: int, max_upload_mb: int):
+    def __init__(self, app, principals: Principals, ports: list[int], max_upload_mb: int):
         self.app = app
         self.principals = principals
-        self.hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
+        self.hosts = {f"{name}:{port}" for name in ("127.0.0.1", "localhost") for port in ports}
         self.origins = {f"http://{host}" for host in self.hosts}
         self.max_upload_bytes = (MAX_FILES * max_upload_mb + 1) * 1024 * 1024
 
@@ -75,7 +75,7 @@ class Guard:
 
     def _refuse(self, scope, limit: int) -> tuple[int, str] | None:
         headers = Headers(scope=scope)
-        if [host.lower() for host in headers.getlist("host")] not in [[host] for host in self.hosts]:
+        if len(hosts := headers.getlist("host")) != 1 or hosts[0].lower() not in self.hosts:
             return 400, "Unknown host"
         if scope["method"] not in ("GET", "HEAD", "OPTIONS"):
             if any(origin not in self.origins for origin in headers.getlist("origin")):
