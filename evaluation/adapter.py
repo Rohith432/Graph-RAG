@@ -91,7 +91,9 @@ class System:
 
     def chunks(self) -> dict[str, tuple[str, str]]:
         """chunk id -> (gold document id, text)"""
-        return {r["id"]: (self.documents[r["document_id"]], r["text"]) for r in self._rows("SELECT id, document_id, text FROM chunks")}
+        return {
+            r["id"]: (self.documents[r["document_id"]], r["text"]) for r in self._rows("SELECT id, document_id, text FROM chunks")
+        }
 
     def mentions(self) -> list[dict[str, Any]]:
         """id, document (gold id), entity, surface, type, name, aliases"""

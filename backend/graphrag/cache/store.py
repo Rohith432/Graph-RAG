@@ -195,9 +195,14 @@ class SqliteCache:
             self._store(stage, self._key(stage, key, scope), scope, canonical_json(value), value, deps, ttl, 0.0, self._epoch)
 
     def invalidate(self, dep: str) -> int:
-        """Drop every entry, in any scope, that declared this dependency."""
+        """Drop every entry, in any scope, that declared this dependency. "sha:<hash>" also drops that text's vectors."""
         with self._lock:
             self._epoch += 1
+            if dep.startswith("sha:"):
+                with self._transaction():
+                    vectors = self._con.execute("DELETE FROM vectors WHERE hash=?", (dep[4:],)).rowcount
+                if vectors:
+                    self._drop_memory()
             keys = [row[0] for row in self._con.execute("SELECT key FROM deps WHERE dep=?", (dep,))]
             return self._delete_entries(keys)
 

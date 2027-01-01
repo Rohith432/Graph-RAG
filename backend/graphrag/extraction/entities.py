@@ -754,7 +754,7 @@ class _Cached:
 
     def extract(self, chunk_text: str) -> tuple[EntityExtraction, bool]:
         key = {"text": hashlib.sha256(chunk_text.encode()).hexdigest(), "fingerprint": self.fingerprint}
-        value, hit = self._cache.get_or_compute("entities", key, lambda: self._compute(chunk_text))
+        value, hit = self._cache.get_or_compute("entities", key, lambda: self._compute(chunk_text), deps=[f"sha:{key['text']}"])
         # "_llm" is the cache's marker for paid-for entries, not part of the extraction.
         return EntityExtraction.model_validate({k: v for k, v in value.items() if k != "_llm"}), hit
 

@@ -12,6 +12,7 @@ import shutil
 import zipfile
 from datetime import datetime
 from pathlib import Path
+from xml.sax.saxutils import escape  # noqa: S406 - escapes our own text, parses nothing
 
 import numpy as np
 from docx import Document
@@ -24,7 +25,6 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
-from xml.sax.saxutils import escape  # noqa: S406 - escapes our own text, parses nothing
 
 from .corpus_text import SOURCES, documents
 
@@ -56,7 +56,7 @@ def _tables_and_text(lines: list[str]):
 
 def _stable_zip(data: bytes, out: Path) -> None:
     """Rewrite an Office file with fixed entry dates and order."""
-    stamp = rb"\1" + EPOCH.strftime("%Y-%m-%dT%H:%M:%SZ").encode() + rb"\2"
+    stamp = rb"\g<1>" + EPOCH.strftime("%Y-%m-%dT%H:%M:%SZ").encode() + rb"\g<2>"
     with zipfile.ZipFile(io.BytesIO(data)) as old, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as new:
         for name in sorted(old.namelist()):
             content = old.read(name)

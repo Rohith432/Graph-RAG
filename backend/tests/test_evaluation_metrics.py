@@ -45,6 +45,16 @@ def test_quote_in_table_rows_and_ocr():
     assert not m.quote_in("The Trust has not taken a share", "", ocr=True)
 
 
+def test_quote_in_csv_and_json():
+    row = 'Array,Meridian,"Skerry Sound, north",24,,done'
+    assert m.quote_in(row, "site: Array; operator: Meridian; location: Skerry Sound, north; units: 24; status: done")
+    assert not m.quote_in(row, "site: Array; operator: Corvane; location: Skerry Sound, north; units: 24; status: done")
+    fragment = '"name": "Kelpie",\n  "vendor": "Fennimore Labs",\n  "requires": ["SpindleDB"]'
+    assert m.quote_in(fragment, "components name: Kelpie components vendor: Fennimore Labs components requires: SpindleDB")
+    assert not m.quote_in(fragment, "name: Loomgrid vendor: Fennimore Labs requires: SpindleDB")
+    assert not m.quote_in("one, two, three, four", "one x two x three x four")  # prose needs the exact words
+
+
 def test_pairwise_and_b_cubed():
     gold = {1: "A", 2: "A", 3: "A", 4: "B", 5: "B"}
     predicted = {1: "x", 2: "x", 3: "y", 4: "y", 5: "y"}

@@ -258,3 +258,11 @@ def test_auto_falls_back_on_missing_or_altered_files(cache, tmp_path):
 def test_openai_needs_a_key(cache):
     with pytest.raises(ValueError):
         make_embedder(Settings(embedder="openai", OPENAI_API_KEY=None), cache)
+
+
+def test_invalidating_a_text_hash_drops_its_vectors(tmp_path):
+    cache = SqliteCache(tmp_path / "c.db")
+    cache.put_vectors("m", {"aa": np.ones(4, np.float32), "bb": np.ones(4, np.float32)})
+    assert set(cache.get_many_vectors("m", ["aa", "bb"])) == {"aa", "bb"}
+    cache.invalidate("sha:aa")
+    assert set(cache.get_many_vectors("m", ["aa", "bb"])) == {"bb"}

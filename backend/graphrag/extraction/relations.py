@@ -1123,7 +1123,9 @@ class _Extractor:
             "entities": hashlib.sha256(json.dumps(listed).encode()).hexdigest(),
             "fingerprint": self.fingerprint,
         }
-        value, hit = self._cache.get_or_compute("relations", key, lambda: self._compute(chunk_text, entities.entities))
+        value, hit = self._cache.get_or_compute(
+            "relations", key, lambda: self._compute(chunk_text, entities.entities), deps=[f"sha:{key['text']}"]
+        )
         return RelationExtraction.model_validate({k: v for k, v in value.items() if k != "_llm"}), hit
 
 

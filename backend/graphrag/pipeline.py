@@ -436,7 +436,8 @@ class Pipeline:
     def _purge(self, document_id: str | None, file_hashes: set[str], chunk_hashes: set[str]) -> None:
         """Drop cached content that no stored document has any more. Answers depend on the index version: all are stale."""
         try:
-            self.cache.clear("answer")
+            for stage in ("answer", "retrieval"):
+                self.cache.clear(stage)
             if document_id:
                 self.cache.invalidate(f"doc:{document_id}")
             with self.db.connect() as con:

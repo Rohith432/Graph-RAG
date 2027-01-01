@@ -39,7 +39,7 @@ def source_text(source: str) -> str:
     for block in soup.find_all(["p", "h1", "h2", "tr", "blockquote", "div", "title", "footer", "nav"]):
         block.append("\n")
     for cell in soup.find_all(["td", "th"]):
-        cell.append(" ")
+        cell.append(" | ")
     return soup.get_text()
 
 

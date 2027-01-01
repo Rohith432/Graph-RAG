@@ -8,8 +8,8 @@ from typing import Any
 
 from . import metrics as m
 from .adapter import TOP_K, Reply, System
-from .corpus_text import documents, normalise, read_jsonl
 from .corpus_text import GOLD as GOLD_DIR
+from .corpus_text import documents, normalise, read_jsonl
 
 ALL_GROUPS = ["default", "restricted"]
 SYMMETRIC = {"PARTNERS_WITH", "COMPETES_WITH"}
@@ -34,7 +34,9 @@ def _implied(source: Any, relation: str, target: Any) -> set[tuple]:
     return {_triple(*edge) for edge in rules.get(relation, [])}
 
 
-def _entities(system_rows: list[dict], gold_rows: list[dict], *, partial: bool, typed: bool) -> tuple[dict[str, str], tuple[int, int, int]]:
+def _entities(
+    system_rows: list[dict], gold_rows: list[dict], *, partial: bool, typed: bool
+) -> tuple[dict[str, str], tuple[int, int, int]]:
     """Match the graph entities mentioned in one document one-to-one with its gold entities."""
     names = {g["entity"]: [g["name"], *g["aliases"]] for g in gold_rows}
     types, optional = {g["entity"]: g["type"] for g in gold_rows}, {g["entity"] for g in gold_rows if g["optional"]}
@@ -99,7 +101,9 @@ def score_graph(system: System, split: str) -> dict[str, Any]:
             edges: dict[str, set] = defaultdict(set)
             for a in assertions:
                 if any(system.documents[e.document_id] == doc_id for e in a.evidence):
-                    literals = [g["literal"] for g in gold_relations[doc_id] if g["literal"] and a.object.startswith(g["literal"])]
+                    literals = [
+                        g["literal"] for g in gold_relations[doc_id] if g["literal"] and a.object.startswith(g["literal"])
+                    ]
                     target = (literals or [a.object])[0] if a.literal else end(a.object_id, a.object)
                     edges[a.polarity].add((end(a.subject_id, a.subject), a.relation, target))
             counts[f"relation_{label}"].append(_relations(list(edges["positive"]), gold_relations[doc_id], typed=typed))
@@ -187,13 +191,19 @@ def score_retrieval(q: dict[str, Any], reply: Reply, evidence: Evidence) -> dict
 
 def score_path(q: dict[str, Any], reply: Reply, names: dict[str, list[str]]) -> dict[str, float]:
     """Edges of the best returned path against the gold path, with direction and relation type."""
+
     def edge(a: Any) -> tuple:
         target = a.object if a.literal else m.resolve(a.object, names) or a.object
         return (*_triple(m.resolve(a.subject, names) or a.subject, a.relation, target), a.polarity)
 
     gold = {(*_triple(e["source"], e["relation"], e["target"] or e["literal"]), e["polarity"]) for e in q["path"]}
     score = m.path_prf([{edge(a) for a in path.assertions} for path in reply.retrieval.paths], gold)
-    return {"path_precision": score.precision, "path_recall": score.recall, "path_f1": score.f1, "path_exact": float(score.f1 == 1)}
+    return {
+        "path_precision": score.precision,
+        "path_recall": score.recall,
+        "path_f1": score.f1,
+        "path_exact": float(score.f1 == 1),
+    }
 
 
 def score_answer(q: dict[str, Any], reply: Reply, system: System, evidence: Evidence) -> dict[str, float]:

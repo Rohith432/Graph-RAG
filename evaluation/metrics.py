@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import math
 import re
 from collections import Counter, defaultdict
@@ -38,15 +39,27 @@ def contains(text: str, phrase: str) -> bool:
     return bool(phrase) and f" {phrase} " in f" {normalise(text)} "
 
 
+def _cells(quote: str) -> list[str]:
+    """Values of a table row, CSV row or JSON fragment; [] for prose."""
+    if "|" in quote:
+        cells = quote.split("|")
+    elif re.search(r'"\w+": ["\[]', quote):
+        cells = re.findall(r'"([^"]*)"', re.sub(r'"[^"]*"\s*:', " ", quote))
+    elif len(re.findall(r",(?=\S)", quote)) >= 3:
+        cells = next(csv.reader([quote]))
+    else:
+        return []
+    return [cell for cell in map(normalise, cells) if cell]
+
+
 def quote_in(quote: str, text: str, *, ocr: bool = False) -> bool:
-    """True if the chunk text holds the gold span. Table rows may be rendered with other separators or headers."""
+    """True if the chunk text holds the gold span. Structured rows match when their values follow each other in order,
+    with room for a column or key name in between, because parsers render tables and JSON differently."""
     if contains(text, quote):
         return True
-    if "|" in quote:
-        cells = [normalise(cell) for cell in quote.strip("| ").split("|")]
-        between = r"\b.{0,40}?\b"  # room for a column name between two cells
-        if re.search(r"\b" + between.join(map(re.escape, filter(None, cells))) + r"\b", normalise(text)):
-            return True
+    if cells := _cells(quote):
+        between = r"\b.{0,40}?\b"
+        return bool(re.search(r"\b" + between.join(map(re.escape, cells)) + r"\b", normalise(text)))
     if ocr:
         a, b = normalise(quote), normalise(text)
         return len(b) >= len(a) and fuzz.partial_ratio(a, b) >= FUZZY_QUOTE
@@ -101,7 +114,9 @@ def _groups(assignment: Mapping[Hashable, Hashable]) -> dict[Hashable, set]:
 def pairwise(predicted: Mapping[Hashable, Hashable], gold: Mapping[Hashable, Hashable]) -> PRF:
     """Over pairs of mentions placed together. Both arguments map the same mentions to a cluster."""
     joint = Counter((predicted[item], gold[item]) for item in gold)
-    pairs = [sum(math.comb(n, 2) for n in c.values()) for c in (joint, Counter(predicted[i] for i in gold), Counter(gold.values()))]
+    pairs = [
+        sum(math.comb(n, 2) for n in c.values()) for c in (joint, Counter(predicted[i] for i in gold), Counter(gold.values()))
+    ]
     return prf(*pairs)
 
 
@@ -203,7 +218,9 @@ def answer_containment(answer: str, gold: Sequence[Sequence[str]]) -> float:
     """Share of the required items of which any alias occurs. Bare yes/no only counts as the first word."""
     text = _plain(answer)
     first = normalise(text).split(" ")[0]
-    found = sum(any(first == normalise(a) if normalise(a) in ("yes", "no") else contains(text, a) for a in aliases) for aliases in gold)
+    found = sum(
+        any(first == normalise(a) if normalise(a) in ("yes", "no") else contains(text, a) for a in aliases) for aliases in gold
+    )
     return _ratio(found, len(gold))
 
 
@@ -232,10 +249,15 @@ def citation_validity(citations: Sequence[tuple[str, str]], chunks: Mapping[str,
     return _ratio(sum(bool(quote) and quote in chunks.get(chunk, "") for chunk, quote in citations), len(citations))
 
 
-def citation_prf(quotes: Sequence[tuple[str, str]], evidence: Sequence[Mapping[str, Any]], ocr_documents: Iterable[str] = ()) -> PRF:
+def citation_prf(
+    quotes: Sequence[tuple[str, str]], evidence: Sequence[Mapping[str, Any]], ocr_documents: Iterable[str] = ()
+) -> PRF:
     """(document, quote) citations against gold spans: precision over citations, recall over gold facts."""
+
     def supports(document: str, quote: str) -> set[int]:
-        near = {row["fact"] for row in evidence if row["document"] == document and row["quote"] and spans_overlap(quote, row["quote"])}
+        near = {
+            row["fact"] for row in evidence if row["document"] == document and row["quote"] and spans_overlap(quote, row["quote"])
+        }
         return near | facts_in(document, quote, evidence, ocr_documents)
 
     found = [supports(document, quote) for document, quote in quotes]
