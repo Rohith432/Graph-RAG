@@ -1,0 +1,128 @@
+[
+ {
+  "title": "HippoRAG (abstract page)",
+  "url": "https://arxiv.org/abs/2405.14831",
+  "authors_or_org": "Jiménez Gutiérrez et al.",
+  "date": "2024",
+  "type": "paper",
+  "read_level": "abstract-only",
+  "summary": "KG plus Personalized PageRank retrieval for multi-hop QA."
+ },
+ {
+  "title": "HippoRAG 2 (arXiv 2502.14802v2)",
+  "url": "https://arxiv.org/html/2502.14802v2",
+  "authors_or_org": "OSU NLP Group et al.",
+  "date": "2025",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "Passage nodes, triple seeding, PPR settings, ablations."
+ },
+ {
+  "title": "HippoRAG.py",
+  "url": "https://raw.githubusercontent.com/OSU-NLP-Group/HippoRAG/main/src/hipporag/HippoRAG.py",
+  "authors_or_org": "OSU-NLP-Group",
+  "date": "accessed 2027-01-01",
+  "type": "code",
+  "read_level": "primary-read",
+  "summary": "Seed weighting and PPR call (relevant functions read)."
+ },
+ {
+  "title": "HippoRAG config_utils.py",
+  "url": "https://raw.githubusercontent.com/OSU-NLP-Group/HippoRAG/main/src/hipporag/utils/config_utils.py",
+  "authors_or_org": "OSU-NLP-Group",
+  "date": "accessed 2027-01-01",
+  "type": "code",
+  "read_level": "primary-read",
+  "summary": "Default parameters (relevant fields read)."
+ },
+ {
+  "title": "From Local to Global: GraphRAG (v2)",
+  "url": "https://arxiv.org/html/2404.16130v2",
+  "authors_or_org": "Edge et al., Microsoft",
+  "date": "2024",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "Map-reduce global search (first 100k characters)."
+ },
+ {
+  "title": "GraphRAG local search docs",
+  "url": "https://microsoft.github.io/graphrag/query/local_search/",
+  "authors_or_org": "Microsoft",
+  "date": "accessed 2027-01-01",
+  "type": "docs",
+  "read_level": "primary-read",
+  "summary": "Local search flow."
+ },
+ {
+  "title": "GraphRAG defaults.py",
+  "url": "https://raw.githubusercontent.com/microsoft/graphrag/main/packages/graphrag/graphrag/config/defaults.py",
+  "authors_or_org": "Microsoft",
+  "date": "accessed 2027-01-01",
+  "type": "code",
+  "read_level": "primary-read",
+  "summary": "Local and global search defaults (those classes read)."
+ },
+ {
+  "title": "Reciprocal Rank Fusion",
+  "url": "https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf",
+  "authors_or_org": "Cormack, Clarke, Buettcher",
+  "date": "2009",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "RRF formula and k=60."
+ },
+ {
+  "title": "ALCE: Enabling LLMs to Generate Text with Citations",
+  "url": "https://arxiv.org/html/2305.14627",
+  "authors_or_org": "Gao et al.",
+  "date": "2023",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "Citation precision and recall."
+ },
+ {
+  "title": "Ragas faithfulness",
+  "url": "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/",
+  "authors_or_org": "Ragas",
+  "date": "accessed 2027-01-01",
+  "type": "docs",
+  "read_level": "primary-read",
+  "summary": "Faithfulness formula."
+ },
+ {
+  "title": "How Significant Are the Real Performance Gains? (GraphRAG evaluation)",
+  "url": "https://arxiv.org/html/2506.06331v1",
+  "authors_or_org": "authors not recorded",
+  "date": "2025",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "Judge position, length and trial biases."
+ },
+ {
+  "title": "A Comparison of Statistical Significance Tests for IR Evaluation",
+  "url": "https://ciir-publications.cs.umass.edu/getpdf.php?id=744",
+  "authors_or_org": "Smucker, Allan, Carterette",
+  "date": "2007",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "Randomization test recommended; Wilcoxon and sign discouraged."
+ },
+ {
+  "title": "Sufficient Context",
+  "url": "https://arxiv.org/abs/2411.06037",
+  "authors_or_org": "authors not recorded",
+  "date": "2024",
+  "type": "paper",
+  "read_level": "abstract-only",
+  "summary": "Abstention behaviour under insufficient context."
+ },
+ {
+  "title": "A Practitioner's Guide to Evaluating Entity Resolution Results",
+  "url": "https://arxiv.org/pdf/1509.04238",
+  "authors_or_org": "authors not recorded",
+  "date": "2015",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "Pairwise P/R/F1 and caveats; no B-cubed formulas."
+ }
+]

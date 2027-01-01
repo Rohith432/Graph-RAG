@@ -1,0 +1,914 @@
+[
+ {
+  "title": "CVE-2025-69872",
+  "url": "https://access.redhat.com/security/cve/CVE-2025-69872",
+  "date": "read 2027-01-01",
+  "by": "Red Hat"
+ },
+ {
+  "title": "Extract, Define, Canonicalize",
+  "url": "https://aclanthology.org/2024.emnlp-main.548.pdf",
+  "date": "2024-11",
+  "by": "Zhang and Soh"
+ },
+ {
+  "title": "Context caching",
+  "url": "https://ai.google.dev/gemini-api/docs/caching",
+  "date": "stored copy 2026-11-02",
+  "by": "Google"
+ },
+ {
+  "title": "Gemini 3.8 Flash",
+  "url": "https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash",
+  "date": "stored copy 2026-11-02",
+  "by": "Google"
+ },
+ {
+  "title": "HippoRAG (abstract page)",
+  "url": "https://arxiv.org/abs/2405.14831",
+  "date": "2024",
+  "by": "Jim\u00e9nez Guti\u00e9rrez et al."
+ },
+ {
+  "title": "Sufficient Context",
+  "url": "https://arxiv.org/abs/2411.06037",
+  "date": "2024",
+  "by": "authors not recorded"
+ },
+ {
+  "title": "From RAG to Memory (HippoRAG 2)",
+  "url": "https://arxiv.org/abs/2502.14802",
+  "date": "2025-02-20",
+  "by": "Guti\u00e9rrez et al."
+ },
+ {
+  "title": "ALCE: Enabling LLMs to Generate Text with Citations",
+  "url": "https://arxiv.org/html/2305.14627",
+  "date": "2023",
+  "by": "Gao et al."
+ },
+ {
+  "title": "Entity Matching using Large Language Models",
+  "url": "https://arxiv.org/html/2310.11244v4",
+  "date": "not checked",
+  "by": "Peeters, Steiner, Bizer"
+ },
+ {
+  "title": "Defending Against Indirect Prompt Injection Attacks With Spotlighting",
+  "url": "https://arxiv.org/html/2403.14720v1",
+  "date": "2024-03",
+  "by": "Hines et al., Microsoft"
+ },
+ {
+  "title": "From Local to Global: A GraphRAG Approach to Query-Focused Summarization",
+  "url": "https://arxiv.org/html/2404.16130",
+  "date": "2024-04",
+  "by": "not captured in this read"
+ },
+ {
+  "title": "From Local to Global: GraphRAG (v2)",
+  "url": "https://arxiv.org/html/2404.16130v2",
+  "date": "2024",
+  "by": "Edge et al., Microsoft"
+ },
+ {
+  "title": "HippoRAG",
+  "url": "https://arxiv.org/html/2405.14831",
+  "date": "2024-05",
+  "by": "not captured in this read"
+ },
+ {
+  "title": "LightRAG",
+  "url": "https://arxiv.org/html/2410.05779",
+  "date": "2024-10",
+  "by": "not captured in this read"
+ },
+ {
+  "title": "Zep: A Temporal Knowledge Graph Architecture for Agent Memory",
+  "url": "https://arxiv.org/html/2501.13956v1",
+  "date": "2025-01",
+  "by": "Zep (Rasmussen et al.)"
+ },
+ {
+  "title": "GraphRAG under Fire",
+  "url": "https://arxiv.org/html/2501.14050v4",
+  "date": "2025",
+  "by": "arXiv 2501.14050 authors"
+ },
+ {
+  "title": "vCache: Verified Semantic Prompt Caching",
+  "url": "https://arxiv.org/html/2502.03771v5",
+  "date": "arXiv 2502.03771v5; stored copy 2026-11-02",
+  "by": "vCache authors"
+ },
+ {
+  "title": "RAG vs. GraphRAG: A Systematic Evaluation and Key Insights",
+  "url": "https://arxiv.org/html/2502.11371v3",
+  "date": "2025-02",
+  "by": "not captured in this read"
+ },
+ {
+  "title": "From RAG to Memory (HippoRAG 2)",
+  "url": "https://arxiv.org/html/2502.14802",
+  "date": "2025-02",
+  "by": "not captured in this read"
+ },
+ {
+  "title": "HippoRAG 2 (arXiv 2502.14802v2)",
+  "url": "https://arxiv.org/html/2502.14802v2",
+  "date": "2025",
+  "by": "OSU NLP Group et al."
+ },
+ {
+  "title": "When to use Graphs in RAG (GraphRAG-Bench)",
+  "url": "https://arxiv.org/html/2506.05690v3",
+  "date": "2025-06",
+  "by": "not captured in this read"
+ },
+ {
+  "title": "How Significant Are the Real Performance Gains? (GraphRAG evaluation)",
+  "url": "https://arxiv.org/html/2506.06331v1",
+  "date": "2025",
+  "by": "authors not recorded"
+ },
+ {
+  "title": "How Significant Are the Real Performance Gains? An Unbiased Evaluation Framework for GraphRAG",
+  "url": "https://arxiv.org/html/2506.06331v2",
+  "date": "2025-06",
+  "by": "not captured in this read"
+ },
+ {
+  "title": "Denoising Knowledge Graphs for Retrieval Augmented Generation (DEG-RAG)",
+  "url": "https://arxiv.org/html/2510.14271",
+  "date": "2025-10",
+  "by": "not captured in this read"
+ },
+ {
+  "title": "Democratizing GraphRAG: Linear, CPU-Only Graph Retrieval for Multi-Hop QA (SPRIG)",
+  "url": "https://arxiv.org/html/2602.23372",
+  "date": "2026-02",
+  "by": "not captured in this read"
+ },
+ {
+  "title": "A Practitioner's Guide to Evaluating Entity Resolution Results",
+  "url": "https://arxiv.org/pdf/1509.04238",
+  "date": "2015",
+  "by": "authors not recorded"
+ },
+ {
+  "title": "Exposing Privacy Risks in Graph Retrieval-Augmented Generation",
+  "url": "https://arxiv.org/pdf/2508.17222",
+  "date": "2025-08",
+  "by": "arXiv 2508.17222 authors"
+ },
+ {
+  "title": "The Attacker Moves Second: Stronger Adaptive Attacks Bypass Defenses Against LLM Jailbreaks and Prompt Injections",
+  "url": "https://arxiv.org/pdf/2510.09023",
+  "date": "2025-10",
+  "by": "arXiv 2510.09023 (multi-institution)"
+ },
+ {
+  "title": "Is GraphRAG Needed? From Basic RAG to Graph-/Agentic Solutions with Context Optimization",
+  "url": "https://arxiv.org/pdf/2606.25656",
+  "date": "2026-06",
+  "by": "not captured in this read"
+ },
+ {
+  "title": "Entity Resolution in Practice: Lessons from a Self-Serve Pipeline",
+  "url": "https://arxiv.org/pdf/2607.26298",
+  "date": "2026-07",
+  "by": "not captured"
+ },
+ {
+  "title": "When Is Graph Structure Worth Its Cost? (EffiRAG)",
+  "url": "https://arxiv.org/pdf/2609.18099",
+  "date": "2026-09",
+  "by": "not captured in this read"
+ },
+ {
+  "title": "File Upload Cheat Sheet",
+  "url": "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html",
+  "date": "undated",
+  "by": "OWASP"
+ },
+ {
+  "title": "A Comparison of Statistical Significance Tests for IR Evaluation",
+  "url": "https://ciir-publications.cs.umass.edu/getpdf.php?id=744",
+  "date": "2007",
+  "by": "Smucker, Allan, Carterette"
+ },
+ {
+  "title": "Agent Platform generative AI pricing",
+  "url": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing",
+  "date": "stored copy 2026-10-27",
+  "by": "Google Cloud"
+ },
+ {
+  "title": "Reciprocal Rank Fusion",
+  "url": "https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf",
+  "date": "2009",
+  "by": "Cormack, Clarke, Buettcher"
+ },
+ {
+  "title": "Batch API",
+  "url": "https://developers.openai.com/api/docs/guides/batch",
+  "date": "stored copy 2027-01-01",
+  "by": "OpenAI"
+ },
+ {
+  "title": "Prompt caching",
+  "url": "https://developers.openai.com/api/docs/guides/prompt-caching",
+  "date": "stored copy 2026-12-30",
+  "by": "OpenAI"
+ },
+ {
+  "title": "text-embedding-3-small",
+  "url": "https://developers.openai.com/api/docs/models/text-embedding-3-small",
+  "date": "stored copy 2026-12-19",
+  "by": "OpenAI"
+ },
+ {
+  "title": "Pricing",
+  "url": "https://developers.openai.com/api/docs/pricing",
+  "date": "stored copy 2027-01-01",
+  "by": "OpenAI"
+ },
+ {
+  "title": "ArangoDB Community Edition docs",
+  "url": "https://docs.arango.ai/arangodb/stable/features/community-edition/",
+  "date": "not stated",
+  "by": "Arango"
+ },
+ {
+  "title": "About push protection",
+  "url": "https://docs.github.com/en/code-security/secret-scanning/introduction/about-push-protection",
+  "date": "accessed 2027-01-01",
+  "by": "GitHub"
+ },
+ {
+  "title": "Prompt caching: usage and pricing",
+  "url": "https://docs.grok.com/developers/advanced-api-usage/prompt-caching/usage-and-pricing",
+  "date": "stored copy 2026-12-31",
+  "by": "xAI"
+ },
+ {
+  "title": "Models",
+  "url": "https://docs.grok.com/developers/models",
+  "date": "stored copy 2027-01-01",
+  "by": "xAI"
+ },
+ {
+  "title": "Pricing",
+  "url": "https://docs.grok.com/developers/pricing",
+  "date": "stored copy 2027-01-01",
+  "by": "xAI"
+ },
+ {
+  "title": "Ladybug concurrency documentation",
+  "url": "https://docs.ladybugdb.com/concurrency",
+  "date": "not stated",
+  "by": "LadybugDB"
+ },
+ {
+  "title": "Ragas faithfulness",
+  "url": "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/",
+  "date": "accessed 2027-01-01",
+  "by": "Ragas"
+ },
+ {
+  "title": "Background Tasks",
+  "url": "https://fastapi.tiangolo.com/tutorial/background-tasks/",
+  "date": "accessed 2027-01-01",
+  "by": "FastAPI"
+ },
+ {
+  "title": "Server-Sent Events",
+  "url": "https://fastapi.tiangolo.com/tutorial/server-sent-events/",
+  "date": "accessed 2027-01-01",
+  "by": "FastAPI"
+ },
+ {
+  "title": "LLM01 Prompt Injection",
+  "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+  "date": "2025",
+  "by": "OWASP GenAI Security Project"
+ },
+ {
+  "title": "FalkorDB repository",
+  "url": "https://github.com/FalkorDB/FalkorDB",
+  "date": "not stated",
+  "by": "FalkorDB"
+ },
+ {
+  "title": "FalkorDBLite repository",
+  "url": "https://github.com/FalkorDB/falkordblite",
+  "date": "not stated",
+  "by": "FalkorDB"
+ },
+ {
+  "title": "LadybugDB/ladybug repository",
+  "url": "https://github.com/LadybugDB/ladybug",
+  "date": "not stated",
+  "by": "LadybugDB Developers"
+ },
+ {
+  "title": "Ladybug releases",
+  "url": "https://github.com/LadybugDB/ladybug/releases",
+  "date": "2026",
+  "by": "LadybugDB Developers"
+ },
+ {
+  "title": "arangodb/arangodb repository",
+  "url": "https://github.com/arangodb/arangodb",
+  "date": "not stated",
+  "by": "ArangoDB"
+ },
+ {
+  "title": "WordLlama repository",
+  "url": "https://github.com/dleemiller/WordLlama",
+  "date": "accessed 2027-01-01",
+  "by": "D. Lee Miller"
+ },
+ {
+  "title": "en_core_web_md 3.8.0 wheel",
+  "url": "https://github.com/explosion/spacy-models/releases/download/en_core_web_md-3.8.0/en_core_web_md-3.8.0-py3-none-any.whl",
+  "date": "accessed 2027-01-01",
+  "by": "Explosion"
+ },
+ {
+  "title": "gitleaks repository",
+  "url": "https://github.com/gitleaks/gitleaks",
+  "date": "accessed 2027-01-01",
+  "by": "gitleaks"
+ },
+ {
+  "title": "kuzudb/kuzu repository",
+  "url": "https://github.com/kuzudb/kuzu",
+  "date": "2025-10-10",
+  "by": "Kuzu Inc."
+ },
+ {
+  "title": "memgraph/memgraph repository",
+  "url": "https://github.com/memgraph/memgraph",
+  "date": "not stated",
+  "by": "Memgraph"
+ },
+ {
+  "title": "incremental_index.py",
+  "url": "https://github.com/microsoft/graphrag/blob/main/packages/graphrag/graphrag/index/update/incremental_index.py",
+  "date": "main branch, read 2027-01-01",
+  "by": "Microsoft"
+ },
+ {
+  "title": "MCP TypeScript SDK DNS rebinding advisory GHSA-w48q-cv73-mx4w",
+  "url": "https://github.com/modelcontextprotocol/typescript-sdk/security/advisories/GHSA-w48q-cv73-mx4w",
+  "date": "2025-12-02",
+  "by": "modelcontextprotocol"
+ },
+ {
+  "title": "defusedxml README",
+  "url": "https://github.com/tiran/defusedxml",
+  "date": "undated",
+  "by": "Christian Heimes"
+ },
+ {
+  "title": "GraphRAG default dataflow",
+  "url": "https://microsoft.github.io/graphrag/index/default_dataflow/",
+  "date": "not stated",
+  "by": "Microsoft"
+ },
+ {
+  "title": "DRIFT search docs",
+  "url": "https://microsoft.github.io/graphrag/query/drift_search/",
+  "date": "accessed 2027-01-01",
+  "by": "Microsoft"
+ },
+ {
+  "title": "GraphRAG local search docs",
+  "url": "https://microsoft.github.io/graphrag/query/local_search/",
+  "date": "accessed 2027-01-01",
+  "by": "Microsoft"
+ },
+ {
+  "title": "Neo4j licensing",
+  "url": "https://neo4j.com/licensing/",
+  "date": "not stated",
+  "by": "Neo4j"
+ },
+ {
+  "title": "Prompt caching",
+  "url": "https://openrouter.ai/docs/guides/best-practices/prompt-caching",
+  "date": "stored copy 2026-11-04",
+  "by": "OpenRouter"
+ },
+ {
+  "title": "Response caching",
+  "url": "https://openrouter.ai/docs/guides/features/response-caching",
+  "date": "stored copy 2026-11-04",
+  "by": "OpenRouter"
+ },
+ {
+  "title": "PYSEC-2026-2447",
+  "url": "https://osv.dev/vulnerability/PYSEC-2026-2447",
+  "date": "stored copy 2026-12-29",
+  "by": "OSV"
+ },
+ {
+  "title": "Models overview",
+  "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+  "date": "read 2027-01-01",
+  "by": "Anthropic"
+ },
+ {
+  "title": "Pricing",
+  "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+  "date": "read 2027-01-01",
+  "by": "Anthropic"
+ },
+ {
+  "title": "Prompt caching",
+  "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+  "date": "read 2027-01-01",
+  "by": "Anthropic"
+ },
+ {
+  "title": "PyMuPDF PyPI metadata",
+  "url": "https://pypi.org/pypi/PyMuPDF/json",
+  "date": "accessed 2027-01-01",
+  "by": "PyPI"
+ },
+ {
+  "title": "PyPI metadata: chromadb 1.5.9",
+  "url": "https://pypi.org/pypi/chromadb/json",
+  "date": "2026-05-05",
+  "by": "PyPI / package maintainers"
+ },
+ {
+  "title": "defusedxml PyPI metadata",
+  "url": "https://pypi.org/pypi/defusedxml/json",
+  "date": "accessed 2027-01-01",
+  "by": "PyPI"
+ },
+ {
+  "title": "docling PyPI metadata",
+  "url": "https://pypi.org/pypi/docling/json",
+  "date": "accessed 2027-01-01",
+  "by": "PyPI"
+ },
+ {
+  "title": "PyPI metadata: duckdb 2.0.1",
+  "url": "https://pypi.org/pypi/duckdb/json",
+  "date": "2026-11-20",
+  "by": "PyPI / package maintainers"
+ },
+ {
+  "title": "PyPI metadata: faiss-cpu 1.16.1",
+  "url": "https://pypi.org/pypi/faiss-cpu/json",
+  "date": "2026-12-04",
+  "by": "PyPI / package maintainers"
+ },
+ {
+  "title": "PyPI metadata: falkordb 1.8.2",
+  "url": "https://pypi.org/pypi/falkordb/json",
+  "date": "2026-11-11",
+  "by": "PyPI / package maintainers"
+ },
+ {
+  "title": "PyPI metadata: falkordblite 1.0.0",
+  "url": "https://pypi.org/pypi/falkordblite/json",
+  "date": "2026-12-26",
+  "by": "PyPI / package maintainers"
+ },
+ {
+  "title": "fastapi PyPI metadata",
+  "url": "https://pypi.org/pypi/fastapi/json",
+  "date": "accessed 2027-01-01",
+  "by": "PyPI"
+ },
+ {
+  "title": "PyPI metadata: gqlalchemy 1.10.0",
+  "url": "https://pypi.org/pypi/gqlalchemy/json",
+  "date": "2026-07-22",
+  "by": "PyPI / package maintainers"
+ },
+ {
+  "title": "PyPI metadata: graphrag",
+  "url": "https://pypi.org/pypi/graphrag/json",
+  "date": "accessed 2027-01-01",
+  "by": "PyPI"
+ },
+ {
+  "title": "graspologic-native PyPI metadata",
+  "url": "https://pypi.org/pypi/graspologic-native/json",
+  "date": "accessed 2027-01-01",
+  "by": "PyPI"
+ },
+ {
+  "title": "PyPI metadata: graspologic 3.4.4",
+  "url": "https://pypi.org/pypi/graspologic/json",
+  "date": "2025-09-08",
+  "by": "PyPI / package maintainers"
+ },
+ {
+  "title": "PyPI metadata: hipporag",
+  "url": "https://pypi.org/pypi/hipporag/json",
+  "date": "accessed 2027-01-01",
+  "by": "PyPI"
+ },
+ {
+  "title": "hypothesis PyPI metadata",
+  "url": "https://pypi.org/pypi/hypothesis/json",
+  "date": "accessed 2027-01-01",
+  "by": "PyPI"
+ },
+ {
+  "title": "igraph PyPI metadata",
+  "url": "https://pypi.org/pypi/igraph/json",
+  "date": "accessed 2027-01-01",
+  "by": "PyPI"
+ },
+ {
+  "title": "PyPI metadata: kuzu 0.11.3",
+  "url": "https://pypi.org/pypi/kuzu/json",
+  "date": "2025-10-10",
+  "by": "PyPI / package maintainers"
+ },
+ {
+  "title": "PyPI metadata: ladybug 0.24.1",
+  "url": "https://pypi.org/pypi/ladybug/json",
+  "date": "2026-12-23",
+  "by": "PyPI / package maintainers"
+ },
+ {
+  "title": "leidenalg PyPI metadata",
+  "url": "https://pypi.org/pypi/leidenalg/json",
+  "date": "accessed 2027-01-01",
+  "by": "PyPI"
+ },
+ {
+  "title": "PyPI metadata: lightrag-hku",
+  "url": "https://pypi.org/pypi/lightrag-hku/json",
+  "date": "accessed 2027-01-01",
+  "by": "PyPI"
+ },
+ {
+  "title": "PyPI metadata: llama-index-core",
+  "url": "https://pypi.org/pypi/llama-index-core/json",
+  "date": "accessed 2027-01-01",
+  "by": "PyPI"
+ },
+ {
+  "title": "markitdown PyPI metadata",
+  "url": "https://pypi.org/pypi/markitdown/json",
+  "date": "accessed 2027-01-01",
+  "by": "PyPI"
+ },
+ {
+  "title": "PyPI metadata: neo4j-graphrag",
+  "url": "https://pypi.org/pypi/neo4j-graphrag/json",
+  "date": "accessed 2027-01-01",
+  "by": "PyPI"
+ },
+ {
+  "title": "PyPI metadata: neo4j 6.4.1",
+  "url": "https://pypi.org/pypi/neo4j/json",
+  "date": "2026-10-15",
+  "by": "PyPI / package maintainers"
+ },
+ {
+  "title": "networkx PyPI metadata",
+  "url": "https://pypi.org/pypi/networkx/json",
+  "date": "accessed 2027-01-01",
+  "by": "PyPI"
+ },
+ {
+  "title": "openpyxl PyPI metadata",
+  "url": "https://pypi.org/pypi/openpyxl/json",
+  "date": "accessed 2027-01-01",
+  "by": "PyPI"
+ },
+ {
+  "title": "pdfplumber PyPI metadata",
+  "url": "https://pypi.org/pypi/pdfplumber/json",
+  "date": "accessed 2027-01-01",
+  "by": "PyPI"
+ },
+ {
+  "title": "PyPI metadata: pgvector 0.5.1",
+  "url": "https://pypi.org/pypi/pgvector/json",
+  "date": "2026-10-09",
+  "by": "PyPI / package maintainers"
+ },
+ {
+  "title": "pypdf PyPI metadata",
+  "url": "https://pypi.org/pypi/pypdf/json",
+  "date": "accessed 2027-01-01",
+  "by": "PyPI"
+ },
+ {
+  "title": "pypdfium2 PyPI metadata",
+  "url": "https://pypi.org/pypi/pypdfium2/json",
+  "date": "accessed 2027-01-01",
+  "by": "PyPI"
+ },
+ {
+  "title": "PyPI metadata: python-arango 8.4.0",
+  "url": "https://pypi.org/pypi/python-arango/json",
+  "date": "2026-12-28",
+  "by": "PyPI / package maintainers"
+ },
+ {
+  "title": "python-docx PyPI metadata",
+  "url": "https://pypi.org/pypi/python-docx/json",
+  "date": "accessed 2027-01-01",
+  "by": "PyPI"
+ },
+ {
+  "title": "python-pptx PyPI metadata",
+  "url": "https://pypi.org/pypi/python-pptx/json",
+  "date": "accessed 2027-01-01",
+  "by": "PyPI"
+ },
+ {
+  "title": "PyPI metadata: qdrant-client 1.21.0",
+  "url": "https://pypi.org/pypi/qdrant-client/json",
+  "date": "2026-12-21",
+  "by": "PyPI / package maintainers"
+ },
+ {
+  "title": "PyPI metadata: real_ladybug 0.15.3",
+  "url": "https://pypi.org/pypi/real_ladybug/json",
+  "date": "2026-04-01",
+  "by": "PyPI / package maintainers"
+ },
+ {
+  "title": "schemathesis PyPI metadata",
+  "url": "https://pypi.org/pypi/schemathesis/json",
+  "date": "accessed 2027-01-01",
+  "by": "PyPI"
+ },
+ {
+  "title": "wordllama PyPI metadata",
+  "url": "https://pypi.org/pypi/wordllama/json",
+  "date": "accessed 2027-01-01",
+  "by": "PyPI"
+ },
+ {
+  "title": "LightRAG README",
+  "url": "https://raw.githubusercontent.com/HKUDS/LightRAG/main/README.md",
+  "date": "accessed 2027-01-01",
+  "by": "HKUDS"
+ },
+ {
+  "title": "LightRAG API Server",
+  "url": "https://raw.githubusercontent.com/HKUDS/LightRAG/main/docs/LightRAG-API-Server.md",
+  "date": "accessed 2027-01-01",
+  "by": "HKUDS"
+ },
+ {
+  "title": "LightRAG Programming with Core",
+  "url": "https://raw.githubusercontent.com/HKUDS/LightRAG/main/docs/ProgramingWithCore.md",
+  "date": "accessed 2027-01-01",
+  "by": "HKUDS"
+ },
+ {
+  "title": "Bighorn README",
+  "url": "https://raw.githubusercontent.com/Kineviz/bighorn/master/README.md",
+  "date": "not stated",
+  "by": "Kineviz"
+ },
+ {
+  "title": "HippoRAG LICENSE",
+  "url": "https://raw.githubusercontent.com/OSU-NLP-Group/HippoRAG/main/LICENSE",
+  "date": "accessed 2027-01-01",
+  "by": "OSU NLP Group"
+ },
+ {
+  "title": "HippoRAG README",
+  "url": "https://raw.githubusercontent.com/OSU-NLP-Group/HippoRAG/main/README.md",
+  "date": "accessed 2027-01-01",
+  "by": "OSU NLP Group"
+ },
+ {
+  "title": "HippoRAG setup.py",
+  "url": "https://raw.githubusercontent.com/OSU-NLP-Group/HippoRAG/main/setup.py",
+  "date": "accessed 2027-01-01",
+  "by": "OSU NLP Group"
+ },
+ {
+  "title": "HippoRAG.py",
+  "url": "https://raw.githubusercontent.com/OSU-NLP-Group/HippoRAG/main/src/hipporag/HippoRAG.py",
+  "date": "accessed 2027-01-01",
+  "by": "OSU-NLP-Group"
+ },
+ {
+  "title": "HippoRAG config_utils.py",
+  "url": "https://raw.githubusercontent.com/OSU-NLP-Group/HippoRAG/main/src/hipporag/utils/config_utils.py",
+  "date": "accessed 2027-01-01",
+  "by": "OSU-NLP-Group"
+ },
+ {
+  "title": "ArangoDB LICENSE (devel)",
+  "url": "https://raw.githubusercontent.com/arangodb/arangodb/devel/LICENSE",
+  "date": "2024-03",
+  "by": "ArangoDB, Inc."
+ },
+ {
+  "title": "graphiti_core dedup_helpers.py",
+  "url": "https://raw.githubusercontent.com/getzep/graphiti/main/graphiti_core/utils/maintenance/dedup_helpers.py",
+  "date": "main branch, read 2027-01-01",
+  "by": "Zep / getzep"
+ },
+ {
+  "title": "GraphRAG README",
+  "url": "https://raw.githubusercontent.com/microsoft/graphrag/main/README.md",
+  "date": "accessed 2027-01-01",
+  "by": "Microsoft"
+ },
+ {
+  "title": "Indexing methods",
+  "url": "https://raw.githubusercontent.com/microsoft/graphrag/main/docs/index/methods.md",
+  "date": "accessed 2027-01-01",
+  "by": "Microsoft"
+ },
+ {
+  "title": "Output tables",
+  "url": "https://raw.githubusercontent.com/microsoft/graphrag/main/docs/index/outputs.md",
+  "date": "accessed 2027-01-01",
+  "by": "Microsoft"
+ },
+ {
+  "title": "Query engine overview",
+  "url": "https://raw.githubusercontent.com/microsoft/graphrag/main/docs/query/overview.md",
+  "date": "accessed 2027-01-01",
+  "by": "Microsoft"
+ },
+ {
+  "title": "GraphRAG defaults.py",
+  "url": "https://raw.githubusercontent.com/microsoft/graphrag/main/packages/graphrag/graphrag/config/defaults.py",
+  "date": "accessed 2027-01-01",
+  "by": "Microsoft"
+ },
+ {
+  "title": "update/communities.py",
+  "url": "https://raw.githubusercontent.com/microsoft/graphrag/main/packages/graphrag/graphrag/index/update/communities.py",
+  "date": "accessed 2027-01-01",
+  "by": "Microsoft"
+ },
+ {
+  "title": "update/incremental_index.py",
+  "url": "https://raw.githubusercontent.com/microsoft/graphrag/main/packages/graphrag/graphrag/index/update/incremental_index.py",
+  "date": "accessed 2027-01-01",
+  "by": "Microsoft"
+ },
+ {
+  "title": "workflows/load_update_documents.py",
+  "url": "https://raw.githubusercontent.com/microsoft/graphrag/main/packages/graphrag/graphrag/index/workflows/load_update_documents.py",
+  "date": "accessed 2027-01-01",
+  "by": "Microsoft"
+ },
+ {
+  "title": "neo4j-graphrag README",
+  "url": "https://raw.githubusercontent.com/neo4j/neo4j-graphrag-python/main/README.md",
+  "date": "accessed 2027-01-01",
+  "by": "Neo4j"
+ },
+ {
+  "title": "neo4j-graphrag KG builder guide",
+  "url": "https://raw.githubusercontent.com/neo4j/neo4j-graphrag-python/main/docs/source/user_guide_kg_builder.rst",
+  "date": "accessed 2027-01-01",
+  "by": "Neo4j"
+ },
+ {
+  "title": "neo4j-graphrag RAG user guide",
+  "url": "https://raw.githubusercontent.com/neo4j/neo4j-graphrag-python/main/docs/source/user_guide_rag.rst",
+  "date": "accessed 2027-01-01",
+  "by": "Neo4j"
+ },
+ {
+  "title": "Property Graph Index guide",
+  "url": "https://raw.githubusercontent.com/run-llama/llama_index/main/docs/src/content/docs/framework/module_guides/indexing/lpg_index_guide.md",
+  "date": "accessed 2027-01-01",
+  "by": "LlamaIndex"
+ },
+ {
+  "title": "property_graph/base.py",
+  "url": "https://raw.githubusercontent.com/run-llama/llama_index/main/llama-index-core/llama_index/core/indices/property_graph/base.py",
+  "date": "accessed 2027-01-01",
+  "by": "LlamaIndex"
+ },
+ {
+  "title": "@clay-design-system/embeddings npm metadata",
+  "url": "https://registry.npmjs.org/@clay-design-system/embeddings",
+  "date": "accessed 2027-01-01",
+  "by": "npm"
+ },
+ {
+  "title": "@maycombhq/embed-model npm metadata",
+  "url": "https://registry.npmjs.org/@maycombhq/embed-model",
+  "date": "accessed 2027-01-01",
+  "by": "npm"
+ },
+ {
+  "title": "context-fern-model npm metadata",
+  "url": "https://registry.npmjs.org/context-fern-model",
+  "date": "accessed 2027-01-01",
+  "by": "npm"
+ },
+ {
+  "title": "cytoscape npm metadata",
+  "url": "https://registry.npmjs.org/cytoscape",
+  "date": "accessed 2027-01-01",
+  "by": "npm"
+ },
+ {
+  "title": "kontexta-reranker-model npm metadata",
+  "url": "https://registry.npmjs.org/kontexta-reranker-model",
+  "date": "accessed 2027-01-01",
+  "by": "npm"
+ },
+ {
+  "title": "react npm metadata",
+  "url": "https://registry.npmjs.org/react",
+  "date": "accessed 2027-01-01",
+  "by": "npm"
+ },
+ {
+  "title": "react-force-graph-2d npm metadata",
+  "url": "https://registry.npmjs.org/react-force-graph-2d",
+  "date": "accessed 2027-01-01",
+  "by": "npm"
+ },
+ {
+  "title": "sigma npm metadata",
+  "url": "https://registry.npmjs.org/sigma",
+  "date": "accessed 2027-01-01",
+  "by": "npm"
+ },
+ {
+  "title": "typescript npm metadata",
+  "url": "https://registry.npmjs.org/typescript",
+  "date": "accessed 2027-01-01",
+  "by": "npm"
+ },
+ {
+  "title": "typescript-eslint npm metadata",
+  "url": "https://registry.npmjs.org/typescript-eslint",
+  "date": "accessed 2027-01-01",
+  "by": "npm"
+ },
+ {
+  "title": "vis-network npm metadata",
+  "url": "https://registry.npmjs.org/vis-network",
+  "date": "accessed 2027-01-01",
+  "by": "npm"
+ },
+ {
+  "title": "vite npm metadata",
+  "url": "https://registry.npmjs.org/vite",
+  "date": "accessed 2027-01-01",
+  "by": "npm"
+ },
+ {
+  "title": "Rule-based matching",
+  "url": "https://spacy.io/usage/rule-based-matching",
+  "date": "not stated",
+  "by": "Explosion"
+ },
+ {
+  "title": "How we built our multi-agent research system",
+  "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+  "date": "accessed 2027-01-01",
+  "by": "Anthropic"
+ },
+ {
+  "title": "LibreOffice Security Advisories",
+  "url": "https://www.libreoffice.org/security/",
+  "date": "2026",
+  "by": "The Document Foundation"
+ },
+ {
+  "title": "LazyGraphRAG: setting a new standard for quality and cost",
+  "url": "https://www.microsoft.com/en-us/research/blog/lazygraphrag-setting-a-new-standard-for-quality-and-cost/",
+  "date": "2024-11-25",
+  "by": "Microsoft Research"
+ },
+ {
+  "title": "Write-Ahead Logging",
+  "url": "https://www.sqlite.org/wal.html",
+  "date": "accessed 2027-01-01",
+  "by": "SQLite"
+ },
+ {
+  "title": "PROV-DM: The PROV Data Model",
+  "url": "https://www.w3.org/TR/prov-dm/",
+  "date": "2013-04-30",
+  "by": "W3C"
+ },
+ {
+  "title": "RDF 1.2 Concepts",
+  "url": "https://www.w3.org/TR/rdf12-concepts/",
+  "date": "2026-11-16",
+  "by": "W3C"
+ }
+]

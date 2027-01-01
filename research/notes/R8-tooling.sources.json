@@ -1,0 +1,344 @@
+[
+ {
+  "title": "Server-Sent Events",
+  "url": "https://fastapi.tiangolo.com/tutorial/server-sent-events/",
+  "authors_or_org": "FastAPI",
+  "date": "accessed 2027-01-01",
+  "type": "docs",
+  "read_level": "primary-read",
+  "summary": "Native SSE since 0.135, keep-alive, Last-Event-ID."
+ },
+ {
+  "title": "Background Tasks",
+  "url": "https://fastapi.tiangolo.com/tutorial/background-tasks/",
+  "authors_or_org": "FastAPI",
+  "date": "accessed 2027-01-01",
+  "type": "docs",
+  "read_level": "primary-read",
+  "summary": "Caveat for heavy computation."
+ },
+ {
+  "title": "Write-Ahead Logging",
+  "url": "https://www.sqlite.org/wal.html",
+  "authors_or_org": "SQLite",
+  "date": "accessed 2027-01-01",
+  "type": "docs",
+  "read_level": "primary-read",
+  "summary": "Concurrency, checkpoints, WAL-reset bug."
+ },
+ {
+  "title": "How we built our multi-agent research system",
+  "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+  "authors_or_org": "Anthropic",
+  "date": "accessed 2027-01-01",
+  "type": "engineering blog",
+  "read_level": "primary-read",
+  "summary": "Delegation, file outputs, token cost, fit."
+ },
+ {
+  "title": "gitleaks repository",
+  "url": "https://github.com/gitleaks/gitleaks",
+  "authors_or_org": "gitleaks",
+  "date": "accessed 2027-01-01",
+  "type": "repo",
+  "read_level": "primary-read",
+  "summary": "MIT; feature complete, security patches only."
+ },
+ {
+  "title": "WordLlama repository",
+  "url": "https://github.com/dleemiller/WordLlama",
+  "authors_or_org": "D. Lee Miller",
+  "date": "accessed 2027-01-01",
+  "type": "repo",
+  "read_level": "primary-read",
+  "summary": "MIT code; weights from Llama codebooks."
+ },
+ {
+  "title": "About push protection",
+  "url": "https://docs.github.com/en/code-security/secret-scanning/introduction/about-push-protection",
+  "authors_or_org": "GitHub",
+  "date": "accessed 2027-01-01",
+  "type": "docs",
+  "read_level": "primary-read",
+  "summary": "User push protection default on for public repos."
+ },
+ {
+  "title": "pypdf PyPI metadata",
+  "url": "https://pypi.org/pypi/pypdf/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "title": "pdfplumber PyPI metadata",
+  "url": "https://pypi.org/pypi/pdfplumber/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "title": "pypdfium2 PyPI metadata",
+  "url": "https://pypi.org/pypi/pypdfium2/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "title": "PyMuPDF PyPI metadata",
+  "url": "https://pypi.org/pypi/PyMuPDF/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "title": "python-docx PyPI metadata",
+  "url": "https://pypi.org/pypi/python-docx/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "title": "python-pptx PyPI metadata",
+  "url": "https://pypi.org/pypi/python-pptx/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "title": "openpyxl PyPI metadata",
+  "url": "https://pypi.org/pypi/openpyxl/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "title": "defusedxml PyPI metadata",
+  "url": "https://pypi.org/pypi/defusedxml/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "title": "markitdown PyPI metadata",
+  "url": "https://pypi.org/pypi/markitdown/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "title": "docling PyPI metadata",
+  "url": "https://pypi.org/pypi/docling/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "title": "fastapi PyPI metadata",
+  "url": "https://pypi.org/pypi/fastapi/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "title": "graspologic-native PyPI metadata",
+  "url": "https://pypi.org/pypi/graspologic-native/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "title": "igraph PyPI metadata",
+  "url": "https://pypi.org/pypi/igraph/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "title": "leidenalg PyPI metadata",
+  "url": "https://pypi.org/pypi/leidenalg/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "title": "networkx PyPI metadata",
+  "url": "https://pypi.org/pypi/networkx/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "title": "wordllama PyPI metadata",
+  "url": "https://pypi.org/pypi/wordllama/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "title": "schemathesis PyPI metadata",
+  "url": "https://pypi.org/pypi/schemathesis/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "title": "hypothesis PyPI metadata",
+  "url": "https://pypi.org/pypi/hypothesis/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "title": "cytoscape npm metadata",
+  "url": "https://registry.npmjs.org/cytoscape",
+  "authors_or_org": "npm",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version, licence, package contents."
+ },
+ {
+  "title": "sigma npm metadata",
+  "url": "https://registry.npmjs.org/sigma",
+  "authors_or_org": "npm",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version, licence, package contents."
+ },
+ {
+  "title": "react-force-graph-2d npm metadata",
+  "url": "https://registry.npmjs.org/react-force-graph-2d",
+  "authors_or_org": "npm",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version, licence, package contents."
+ },
+ {
+  "title": "vis-network npm metadata",
+  "url": "https://registry.npmjs.org/vis-network",
+  "authors_or_org": "npm",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version, licence, package contents."
+ },
+ {
+  "title": "typescript npm metadata",
+  "url": "https://registry.npmjs.org/typescript",
+  "authors_or_org": "npm",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version, licence, package contents."
+ },
+ {
+  "title": "typescript-eslint npm metadata",
+  "url": "https://registry.npmjs.org/typescript-eslint",
+  "authors_or_org": "npm",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version, licence, package contents."
+ },
+ {
+  "title": "vite npm metadata",
+  "url": "https://registry.npmjs.org/vite",
+  "authors_or_org": "npm",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version, licence, package contents."
+ },
+ {
+  "title": "react npm metadata",
+  "url": "https://registry.npmjs.org/react",
+  "authors_or_org": "npm",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version, licence, package contents."
+ },
+ {
+  "title": "context-fern-model npm metadata",
+  "url": "https://registry.npmjs.org/context-fern-model",
+  "authors_or_org": "npm",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version, licence, package contents."
+ },
+ {
+  "title": "@clay-design-system/embeddings npm metadata",
+  "url": "https://registry.npmjs.org/@clay-design-system/embeddings",
+  "authors_or_org": "npm",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version, licence, package contents."
+ },
+ {
+  "title": "kontexta-reranker-model npm metadata",
+  "url": "https://registry.npmjs.org/kontexta-reranker-model",
+  "authors_or_org": "npm",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version, licence, package contents."
+ },
+ {
+  "title": "@maycombhq/embed-model npm metadata",
+  "url": "https://registry.npmjs.org/@maycombhq/embed-model",
+  "authors_or_org": "npm",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version, licence, package contents."
+ },
+ {
+  "title": "en_core_web_md 3.8.0 wheel",
+  "url": "https://github.com/explosion/spacy-models/releases/download/en_core_web_md-3.8.0/en_core_web_md-3.8.0-py3-none-any.whl",
+  "authors_or_org": "Explosion",
+  "date": "accessed 2027-01-01",
+  "type": "model release",
+  "read_level": "primary-read",
+  "summary": "Installed and tested offline."
+ }
+]

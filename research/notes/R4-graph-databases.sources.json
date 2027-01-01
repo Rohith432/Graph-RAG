@@ -1,0 +1,272 @@
+[
+ {
+  "title": "kuzudb/kuzu repository",
+  "url": "https://github.com/kuzudb/kuzu",
+  "authors_or_org": "Kuzu Inc.",
+  "date": "2025-10-10",
+  "type": "repository",
+  "read_level": "primary-read",
+  "summary": "Archived notice, last release 0.11.3, MIT. Read from a stored copy."
+ },
+ {
+  "title": "LadybugDB/ladybug repository",
+  "url": "https://github.com/LadybugDB/ladybug",
+  "authors_or_org": "LadybugDB Developers",
+  "date": "not stated",
+  "type": "repository",
+  "read_level": "primary-read",
+  "summary": "Kuzu continuation; MIT; features; package name ladybug."
+ },
+ {
+  "title": "Ladybug releases",
+  "url": "https://github.com/LadybugDB/ladybug/releases",
+  "authors_or_org": "LadybugDB Developers",
+  "date": "2026",
+  "type": "release notes",
+  "read_level": "primary-read",
+  "summary": "Frequent 0.x releases; storage version change. Stored copy, latest shown 0.21.2."
+ },
+ {
+  "title": "Ladybug concurrency documentation",
+  "url": "https://docs.ladybugdb.com/concurrency",
+  "authors_or_org": "LadybugDB",
+  "date": "not stated",
+  "type": "documentation",
+  "read_level": "primary-read",
+  "summary": "Single read-write object or multiple read-only processes."
+ },
+ {
+  "title": "Bighorn README",
+  "url": "https://raw.githubusercontent.com/Kineviz/bighorn/master/README.md",
+  "authors_or_org": "Kineviz",
+  "date": "not stated",
+  "type": "repository",
+  "read_level": "primary-read",
+  "summary": "Kuzu fork; own status not described."
+ },
+ {
+  "title": "FalkorDBLite repository",
+  "url": "https://github.com/FalkorDB/falkordblite",
+  "authors_or_org": "FalkorDB",
+  "date": "not stated",
+  "type": "repository",
+  "read_level": "primary-read",
+  "summary": "Embedded server wrapper, Python 3.12+, persistence."
+ },
+ {
+  "title": "FalkorDB repository",
+  "url": "https://github.com/FalkorDB/FalkorDB",
+  "authors_or_org": "FalkorDB",
+  "date": "not stated",
+  "type": "repository (vendor)",
+  "read_level": "primary-read",
+  "summary": "SSPLv1, GraphBLAS; performance claims are vendor claims."
+ },
+ {
+  "title": "Neo4j licensing",
+  "url": "https://neo4j.com/licensing/",
+  "authors_or_org": "Neo4j",
+  "date": "not stated",
+  "type": "vendor page",
+  "read_level": "primary-read",
+  "summary": "Community Edition is GPLv3."
+ },
+ {
+  "title": "memgraph/memgraph repository",
+  "url": "https://github.com/memgraph/memgraph",
+  "authors_or_org": "Memgraph",
+  "date": "not stated",
+  "type": "repository (vendor)",
+  "read_level": "primary-read",
+  "summary": "BSL and MEL licences; in-memory."
+ },
+ {
+  "title": "arangodb/arangodb repository",
+  "url": "https://github.com/arangodb/arangodb",
+  "authors_or_org": "ArangoDB",
+  "date": "not stated",
+  "type": "repository",
+  "read_level": "primary-read",
+  "summary": "Community vs Enterprise wording; no licence detail."
+ },
+ {
+  "title": "ArangoDB LICENSE (devel)",
+  "url": "https://raw.githubusercontent.com/arangodb/arangodb/devel/LICENSE",
+  "authors_or_org": "ArangoDB, Inc.",
+  "date": "2024-03",
+  "type": "licence text",
+  "read_level": "primary-read",
+  "summary": "Business Source License 1.1."
+ },
+ {
+  "title": "ArangoDB Community Edition docs",
+  "url": "https://docs.arango.ai/arangodb/stable/features/community-edition/",
+  "authors_or_org": "Arango",
+  "date": "not stated",
+  "type": "documentation",
+  "read_level": "primary-read",
+  "summary": "Feature list only; no licence or size limit."
+ },
+ {
+  "title": "PyPI metadata: kuzu 0.11.3",
+  "url": "https://pypi.org/pypi/kuzu/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2025-10-10",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "title": "PyPI metadata: real_ladybug 0.15.3",
+  "url": "https://pypi.org/pypi/real_ladybug/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2026-04-01",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "title": "PyPI metadata: ladybug 0.24.1",
+  "url": "https://pypi.org/pypi/ladybug/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2026-12-23",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "title": "PyPI metadata: neo4j 6.4.1",
+  "url": "https://pypi.org/pypi/neo4j/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2026-10-15",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "title": "PyPI metadata: gqlalchemy 1.10.0",
+  "url": "https://pypi.org/pypi/gqlalchemy/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2026-07-22",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "title": "PyPI metadata: falkordblite 1.0.0",
+  "url": "https://pypi.org/pypi/falkordblite/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2026-12-26",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "title": "PyPI metadata: falkordb 1.8.2",
+  "url": "https://pypi.org/pypi/falkordb/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2026-11-11",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "title": "PyPI metadata: python-arango 8.4.0",
+  "url": "https://pypi.org/pypi/python-arango/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2026-12-28",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "title": "PyPI metadata: duckdb 2.0.1",
+  "url": "https://pypi.org/pypi/duckdb/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2026-11-20",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "title": "PyPI metadata: qdrant-client 1.21.0",
+  "url": "https://pypi.org/pypi/qdrant-client/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2026-12-21",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "title": "PyPI metadata: faiss-cpu 1.16.1",
+  "url": "https://pypi.org/pypi/faiss-cpu/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2026-12-04",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "title": "PyPI metadata: pgvector 0.5.1",
+  "url": "https://pypi.org/pypi/pgvector/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2026-10-09",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "title": "PyPI metadata: chromadb 1.5.9",
+  "url": "https://pypi.org/pypi/chromadb/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2026-05-05",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "title": "PyPI metadata: networkx 3.7",
+  "url": "https://pypi.org/pypi/networkx/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2026-09-21",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "title": "PyPI metadata: igraph 1.0.0",
+  "url": "https://pypi.org/pypi/igraph/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2025-10-23",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "title": "PyPI metadata: leidenalg 0.12.0",
+  "url": "https://pypi.org/pypi/leidenalg/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2026-05-24",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "title": "PyPI metadata: graspologic 3.4.4",
+  "url": "https://pypi.org/pypi/graspologic/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2025-09-08",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "title": "PyPI metadata: graspologic-native 1.3.1",
+  "url": "https://pypi.org/pypi/graspologic-native/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2026-06-14",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ }
+]

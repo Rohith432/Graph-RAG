@@ -1,0 +1,1562 @@
+[
+ {
+  "agent": "R1",
+  "title": "GraphRAG README",
+  "url": "https://raw.githubusercontent.com/microsoft/graphrag/main/README.md",
+  "authors_or_org": "Microsoft",
+  "date": "accessed 2027-01-01",
+  "type": "repo",
+  "read_level": "full",
+  "summary": "Maintenance mode notice and indexing cost warning."
+ },
+ {
+  "agent": "R1",
+  "title": "Indexing methods",
+  "url": "https://raw.githubusercontent.com/microsoft/graphrag/main/docs/index/methods.md",
+  "authors_or_org": "Microsoft",
+  "date": "accessed 2027-01-01",
+  "type": "docs",
+  "read_level": "full",
+  "summary": "Standard vs FastGraphRAG."
+ },
+ {
+  "agent": "R1",
+  "title": "Query engine overview",
+  "url": "https://raw.githubusercontent.com/microsoft/graphrag/main/docs/query/overview.md",
+  "authors_or_org": "Microsoft",
+  "date": "accessed 2027-01-01",
+  "type": "docs",
+  "read_level": "full",
+  "summary": "Local, global, DRIFT, basic."
+ },
+ {
+  "agent": "R1",
+  "title": "Output tables",
+  "url": "https://raw.githubusercontent.com/microsoft/graphrag/main/docs/index/outputs.md",
+  "authors_or_org": "Microsoft",
+  "date": "accessed 2027-01-01",
+  "type": "docs",
+  "read_level": "partial",
+  "summary": "text_unit_ids and document_id provenance; update columns."
+ },
+ {
+  "agent": "R1",
+  "title": "update/communities.py",
+  "url": "https://raw.githubusercontent.com/microsoft/graphrag/main/packages/graphrag/graphrag/index/update/communities.py",
+  "authors_or_org": "Microsoft",
+  "date": "accessed 2027-01-01",
+  "type": "code",
+  "read_level": "full",
+  "summary": "Delta communities are ID-offset and concatenated."
+ },
+ {
+  "agent": "R1",
+  "title": "update/incremental_index.py",
+  "url": "https://raw.githubusercontent.com/microsoft/graphrag/main/packages/graphrag/graphrag/index/update/incremental_index.py",
+  "authors_or_org": "Microsoft",
+  "date": "accessed 2027-01-01",
+  "type": "code",
+  "read_level": "partial",
+  "summary": "Title-based new/deleted diff."
+ },
+ {
+  "agent": "R1",
+  "title": "workflows/load_update_documents.py",
+  "url": "https://raw.githubusercontent.com/microsoft/graphrag/main/packages/graphrag/graphrag/index/workflows/load_update_documents.py",
+  "authors_or_org": "Microsoft",
+  "date": "accessed 2027-01-01",
+  "type": "code",
+  "read_level": "partial",
+  "summary": "Returns only new inputs."
+ },
+ {
+  "agent": "R1",
+  "title": "DRIFT search docs",
+  "url": "https://microsoft.github.io/graphrag/query/drift_search/",
+  "authors_or_org": "Microsoft",
+  "date": "accessed 2027-01-01",
+  "type": "docs",
+  "read_level": "summary via WebFetch",
+  "summary": "Primer, follow-up, output hierarchy."
+ },
+ {
+  "agent": "R1",
+  "title": "LazyGraphRAG: setting a new standard for quality and cost",
+  "url": "https://www.microsoft.com/en-us/research/blog/lazygraphrag-setting-a-new-standard-for-quality-and-cost/",
+  "authors_or_org": "Microsoft Research",
+  "date": "2024-11-25",
+  "type": "blog",
+  "read_level": "summary via WebFetch",
+  "summary": "Method and vendor cost claims."
+ },
+ {
+  "agent": "R1",
+  "title": "LightRAG README",
+  "url": "https://raw.githubusercontent.com/HKUDS/LightRAG/main/README.md",
+  "authors_or_org": "HKUDS",
+  "date": "accessed 2027-01-01",
+  "type": "repo",
+  "read_level": "partial",
+  "summary": "Modes, deletion, storage, citations."
+ },
+ {
+  "agent": "R1",
+  "title": "LightRAG Programming with Core",
+  "url": "https://raw.githubusercontent.com/HKUDS/LightRAG/main/docs/ProgramingWithCore.md",
+  "authors_or_org": "HKUDS",
+  "date": "accessed 2027-01-01",
+  "type": "docs",
+  "read_level": "partial",
+  "summary": "Caching and deletion rebuild."
+ },
+ {
+  "agent": "R1",
+  "title": "LightRAG API Server",
+  "url": "https://raw.githubusercontent.com/HKUDS/LightRAG/main/docs/LightRAG-API-Server.md",
+  "authors_or_org": "HKUDS",
+  "date": "accessed 2027-01-01",
+  "type": "docs",
+  "read_level": "partial",
+  "summary": "References, deletion preview, delete-then-upload."
+ },
+ {
+  "agent": "R1",
+  "title": "HippoRAG README",
+  "url": "https://raw.githubusercontent.com/OSU-NLP-Group/HippoRAG/main/README.md",
+  "authors_or_org": "OSU NLP Group",
+  "date": "accessed 2027-01-01",
+  "type": "repo",
+  "read_level": "partial",
+  "summary": "Method summary, index/delete tools, author claims."
+ },
+ {
+  "agent": "R1",
+  "title": "HippoRAG LICENSE",
+  "url": "https://raw.githubusercontent.com/OSU-NLP-Group/HippoRAG/main/LICENSE",
+  "authors_or_org": "OSU NLP Group",
+  "date": "accessed 2027-01-01",
+  "type": "licence",
+  "read_level": "head only",
+  "summary": "MIT."
+ },
+ {
+  "agent": "R1",
+  "title": "HippoRAG setup.py",
+  "url": "https://raw.githubusercontent.com/OSU-NLP-Group/HippoRAG/main/setup.py",
+  "authors_or_org": "OSU NLP Group",
+  "date": "accessed 2027-01-01",
+  "type": "code",
+  "read_level": "partial",
+  "summary": "2.0.0a5 dependencies."
+ },
+ {
+  "agent": "R1",
+  "title": "From RAG to Memory (HippoRAG 2)",
+  "url": "https://arxiv.org/abs/2502.14802",
+  "authors_or_org": "Guti\u00e9rrez et al.",
+  "date": "2025-02-20",
+  "type": "paper",
+  "read_level": "abstract-only",
+  "summary": "PPR-based retrieval; reported 7% gain."
+ },
+ {
+  "agent": "R1",
+  "title": "neo4j-graphrag README",
+  "url": "https://raw.githubusercontent.com/neo4j/neo4j-graphrag-python/main/README.md",
+  "authors_or_org": "Neo4j",
+  "date": "accessed 2027-01-01",
+  "type": "repo",
+  "read_level": "partial",
+  "summary": "Extras, providers, experimental namespace."
+ },
+ {
+  "agent": "R1",
+  "title": "neo4j-graphrag RAG user guide",
+  "url": "https://raw.githubusercontent.com/neo4j/neo4j-graphrag-python/main/docs/source/user_guide_rag.rst",
+  "authors_or_org": "Neo4j",
+  "date": "accessed 2027-01-01",
+  "type": "docs",
+  "read_level": "partial",
+  "summary": "Retriever types."
+ },
+ {
+  "agent": "R1",
+  "title": "neo4j-graphrag KG builder guide",
+  "url": "https://raw.githubusercontent.com/neo4j/neo4j-graphrag-python/main/docs/source/user_guide_kg_builder.rst",
+  "authors_or_org": "Neo4j",
+  "date": "accessed 2027-01-01",
+  "type": "docs",
+  "read_level": "partial",
+  "summary": "Lexical graph and entity resolvers."
+ },
+ {
+  "agent": "R1",
+  "title": "Property Graph Index guide",
+  "url": "https://raw.githubusercontent.com/run-llama/llama_index/main/docs/src/content/docs/framework/module_guides/indexing/lpg_index_guide.md",
+  "authors_or_org": "LlamaIndex",
+  "date": "accessed 2027-01-01",
+  "type": "docs",
+  "read_level": "partial",
+  "summary": "Extractors and retrievers."
+ },
+ {
+  "agent": "R1",
+  "title": "property_graph/base.py",
+  "url": "https://raw.githubusercontent.com/run-llama/llama_index/main/llama-index-core/llama_index/core/indices/property_graph/base.py",
+  "authors_or_org": "LlamaIndex",
+  "date": "accessed 2027-01-01",
+  "type": "code",
+  "read_level": "partial",
+  "summary": "Source ID stamping, node de-dup, ref_doc_info unimplemented."
+ },
+ {
+  "agent": "R1",
+  "title": "PyPI metadata: graphrag",
+  "url": "https://pypi.org/pypi/graphrag/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "package metadata",
+  "read_level": "selected fields",
+  "summary": "Latest version, licence, dependencies."
+ },
+ {
+  "agent": "R1",
+  "title": "PyPI metadata: lightrag-hku",
+  "url": "https://pypi.org/pypi/lightrag-hku/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "package metadata",
+  "read_level": "selected fields",
+  "summary": "Latest version, licence, dependencies."
+ },
+ {
+  "agent": "R1",
+  "title": "PyPI metadata: hipporag",
+  "url": "https://pypi.org/pypi/hipporag/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "package metadata",
+  "read_level": "selected fields",
+  "summary": "Latest version, licence, dependencies."
+ },
+ {
+  "agent": "R1",
+  "title": "PyPI metadata: neo4j-graphrag",
+  "url": "https://pypi.org/pypi/neo4j-graphrag/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "package metadata",
+  "read_level": "selected fields",
+  "summary": "Latest version, licence, dependencies."
+ },
+ {
+  "agent": "R1",
+  "title": "PyPI metadata: llama-index-core",
+  "url": "https://pypi.org/pypi/llama-index-core/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "package metadata",
+  "read_level": "selected fields",
+  "summary": "Latest version, licence, dependencies."
+ },
+ {
+  "agent": "R2",
+  "title": "From Local to Global: A GraphRAG Approach to Query-Focused Summarization",
+  "url": "https://arxiv.org/html/2404.16130",
+  "authors_or_org": "not captured in this read",
+  "date": "2024-04",
+  "type": "paper",
+  "read_level": "primary-read (partial, ~83% of HTML)",
+  "summary": "MS GraphRAG: LLM extraction, Leiden communities, map-reduce; judge-based global-question gains."
+ },
+ {
+  "agent": "R2",
+  "title": "LightRAG",
+  "url": "https://arxiv.org/html/2410.05779",
+  "authors_or_org": "not captured in this read",
+  "date": "2024-10",
+  "type": "paper",
+  "read_level": "primary-read (partial, ~89%)",
+  "summary": "Dual-level keyword retrieval over entity/relation index; incremental updates."
+ },
+ {
+  "agent": "R2",
+  "title": "HippoRAG",
+  "url": "https://arxiv.org/html/2405.14831",
+  "authors_or_org": "not captured in this read",
+  "date": "2024-05",
+  "type": "paper",
+  "read_level": "primary-read (partial)",
+  "summary": "OpenIE graph plus Personalized PageRank for multi-hop retrieval."
+ },
+ {
+  "agent": "R2",
+  "title": "From RAG to Memory (HippoRAG 2)",
+  "url": "https://arxiv.org/html/2502.14802",
+  "authors_or_org": "not captured in this read",
+  "date": "2025-02",
+  "type": "paper",
+  "read_level": "primary-read (partial)",
+  "summary": "Passage nodes, query-to-triple linking, LLM triple filter; compared with dense and graph baselines."
+ },
+ {
+  "agent": "R2",
+  "title": "RAG vs. GraphRAG: A Systematic Evaluation and Key Insights",
+  "url": "https://arxiv.org/html/2502.11371v3",
+  "authors_or_org": "not captured in this read",
+  "date": "2025-02",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "Task-by-task comparison; entity coverage gaps and judge position bias."
+ },
+ {
+  "agent": "R2",
+  "title": "How Significant Are the Real Performance Gains? An Unbiased Evaluation Framework for GraphRAG",
+  "url": "https://arxiv.org/html/2506.06331v2",
+  "authors_or_org": "not captured in this read",
+  "date": "2025-06",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "Quantifies position, length and trial bias of LLM judges."
+ },
+ {
+  "agent": "R2",
+  "title": "When to use Graphs in RAG (GraphRAG-Bench)",
+  "url": "https://arxiv.org/html/2506.05690v3",
+  "authors_or_org": "not captured in this read",
+  "date": "2025-06",
+  "type": "paper",
+  "read_level": "primary-read (partial, ~46%)",
+  "summary": "Four-level benchmark; graph helps complex tasks, not fact lookup."
+ },
+ {
+  "agent": "R2",
+  "title": "Denoising Knowledge Graphs for Retrieval Augmented Generation (DEG-RAG)",
+  "url": "https://arxiv.org/html/2510.14271",
+  "authors_or_org": "not captured in this read",
+  "date": "2025-10",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "Entity resolution and triple reflection shrink graphs about 40%."
+ },
+ {
+  "agent": "R2",
+  "title": "Democratizing GraphRAG: Linear, CPU-Only Graph Retrieval for Multi-Hop QA (SPRIG)",
+  "url": "https://arxiv.org/html/2602.23372",
+  "authors_or_org": "not captured in this read",
+  "date": "2026-02",
+  "type": "paper",
+  "read_level": "primary-read (partial, ~86%)",
+  "summary": "LLM-free NER graph with PageRank on CPU."
+ },
+ {
+  "agent": "R2",
+  "title": "When Is Graph Structure Worth Its Cost? (EffiRAG)",
+  "url": "https://arxiv.org/pdf/2609.18099",
+  "authors_or_org": "not captured in this read",
+  "date": "2026-09",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "Graph locates evidence, answers from source chunks; cost analysis."
+ },
+ {
+  "agent": "R2",
+  "title": "Is GraphRAG Needed? From Basic RAG to Graph-/Agentic Solutions with Context Optimization",
+  "url": "https://arxiv.org/pdf/2606.25656",
+  "authors_or_org": "not captured in this read",
+  "date": "2026-06",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "Nine setups on STaRK-Prime; simpler retrieval beat KG hybrid."
+ },
+ {
+  "agent": "R3",
+  "title": "Zep: A Temporal Knowledge Graph Architecture for Agent Memory",
+  "url": "https://arxiv.org/html/2501.13956v1",
+  "authors_or_org": "Zep (Rasmussen et al.)",
+  "date": "2025-01",
+  "type": "preprint",
+  "read_level": "primary-read",
+  "summary": "Bi-temporal edges, LLM entity resolution and contradiction invalidation, episode provenance."
+ },
+ {
+  "agent": "R3",
+  "title": "PROV-DM: The PROV Data Model",
+  "url": "https://www.w3.org/TR/prov-dm/",
+  "authors_or_org": "W3C",
+  "date": "2013-04-30",
+  "type": "standard",
+  "read_level": "primary-read (first 100k chars)",
+  "summary": "Entity/Activity/Agent; derivation, quotation, invalidation."
+ },
+ {
+  "agent": "R3",
+  "title": "RDF 1.2 Concepts",
+  "url": "https://www.w3.org/TR/rdf12-concepts/",
+  "authors_or_org": "W3C",
+  "date": "2026-11-16",
+  "type": "standard draft",
+  "read_level": "primary-read (first 100k chars)",
+  "summary": "Triple terms and reifiers; Candidate Recommendation Draft."
+ },
+ {
+  "agent": "R3",
+  "title": "Rule-based matching",
+  "url": "https://spacy.io/usage/rule-based-matching",
+  "authors_or_org": "Explosion",
+  "date": "not stated",
+  "type": "documentation",
+  "read_level": "primary-read",
+  "summary": "EntityRuler and DependencyMatcher."
+ },
+ {
+  "agent": "R3",
+  "title": "Extract, Define, Canonicalize",
+  "url": "https://aclanthology.org/2024.emnlp-main.548.pdf",
+  "authors_or_org": "Zhang and Soh",
+  "date": "2024-11",
+  "type": "paper (EMNLP)",
+  "read_level": "primary-read",
+  "summary": "LLM open extraction followed by schema canonicalisation."
+ },
+ {
+  "agent": "R3",
+  "title": "Entity Matching using Large Language Models",
+  "url": "https://arxiv.org/html/2310.11244v4",
+  "authors_or_org": "Peeters, Steiner, Bizer",
+  "date": "not checked",
+  "type": "preprint",
+  "read_level": "primary-read (first 100k chars)",
+  "summary": "LLM versus fine-tuned pairwise matchers."
+ },
+ {
+  "agent": "R3",
+  "title": "GraphRAG default dataflow",
+  "url": "https://microsoft.github.io/graphrag/index/default_dataflow/",
+  "authors_or_org": "Microsoft",
+  "date": "not stated",
+  "type": "documentation",
+  "read_level": "primary-read",
+  "summary": "Extraction, merge by title and type, summarisation, claims."
+ },
+ {
+  "agent": "R3",
+  "title": "Entity Resolution in Practice: Lessons from a Self-Serve Pipeline",
+  "url": "https://arxiv.org/pdf/2607.26298",
+  "authors_or_org": "not captured",
+  "date": "2026-07",
+  "type": "preprint",
+  "read_level": "primary-read",
+  "summary": "Blocking, transitive-closure collapse, verified merge, vetoes."
+ },
+ {
+  "agent": "R3",
+  "title": "graphiti_core dedup_helpers.py",
+  "url": "https://raw.githubusercontent.com/getzep/graphiti/main/graphiti_core/utils/maintenance/dedup_helpers.py",
+  "authors_or_org": "Zep / getzep",
+  "date": "main branch, read 2027-01-01",
+  "type": "source code",
+  "read_level": "primary-read",
+  "summary": "Exact and MinHash dedup with entropy gate and LLM fallback."
+ },
+ {
+  "agent": "R4",
+  "title": "kuzudb/kuzu repository",
+  "url": "https://github.com/kuzudb/kuzu",
+  "authors_or_org": "Kuzu Inc.",
+  "date": "2025-10-10",
+  "type": "repository",
+  "read_level": "primary-read",
+  "summary": "Archived notice, last release 0.11.3, MIT. Read from a stored copy."
+ },
+ {
+  "agent": "R4",
+  "title": "LadybugDB/ladybug repository",
+  "url": "https://github.com/LadybugDB/ladybug",
+  "authors_or_org": "LadybugDB Developers",
+  "date": "not stated",
+  "type": "repository",
+  "read_level": "primary-read",
+  "summary": "Kuzu continuation; MIT; features; package name ladybug."
+ },
+ {
+  "agent": "R4",
+  "title": "Ladybug releases",
+  "url": "https://github.com/LadybugDB/ladybug/releases",
+  "authors_or_org": "LadybugDB Developers",
+  "date": "2026",
+  "type": "release notes",
+  "read_level": "primary-read",
+  "summary": "Frequent 0.x releases; storage version change. Stored copy, latest shown 0.21.2."
+ },
+ {
+  "agent": "R4",
+  "title": "Ladybug concurrency documentation",
+  "url": "https://docs.ladybugdb.com/concurrency",
+  "authors_or_org": "LadybugDB",
+  "date": "not stated",
+  "type": "documentation",
+  "read_level": "primary-read",
+  "summary": "Single read-write object or multiple read-only processes."
+ },
+ {
+  "agent": "R4",
+  "title": "Bighorn README",
+  "url": "https://raw.githubusercontent.com/Kineviz/bighorn/master/README.md",
+  "authors_or_org": "Kineviz",
+  "date": "not stated",
+  "type": "repository",
+  "read_level": "primary-read",
+  "summary": "Kuzu fork; own status not described."
+ },
+ {
+  "agent": "R4",
+  "title": "FalkorDBLite repository",
+  "url": "https://github.com/FalkorDB/falkordblite",
+  "authors_or_org": "FalkorDB",
+  "date": "not stated",
+  "type": "repository",
+  "read_level": "primary-read",
+  "summary": "Embedded server wrapper, Python 3.12+, persistence."
+ },
+ {
+  "agent": "R4",
+  "title": "FalkorDB repository",
+  "url": "https://github.com/FalkorDB/FalkorDB",
+  "authors_or_org": "FalkorDB",
+  "date": "not stated",
+  "type": "repository (vendor)",
+  "read_level": "primary-read",
+  "summary": "SSPLv1, GraphBLAS; performance claims are vendor claims."
+ },
+ {
+  "agent": "R4",
+  "title": "Neo4j licensing",
+  "url": "https://neo4j.com/licensing/",
+  "authors_or_org": "Neo4j",
+  "date": "not stated",
+  "type": "vendor page",
+  "read_level": "primary-read",
+  "summary": "Community Edition is GPLv3."
+ },
+ {
+  "agent": "R4",
+  "title": "memgraph/memgraph repository",
+  "url": "https://github.com/memgraph/memgraph",
+  "authors_or_org": "Memgraph",
+  "date": "not stated",
+  "type": "repository (vendor)",
+  "read_level": "primary-read",
+  "summary": "BSL and MEL licences; in-memory."
+ },
+ {
+  "agent": "R4",
+  "title": "arangodb/arangodb repository",
+  "url": "https://github.com/arangodb/arangodb",
+  "authors_or_org": "ArangoDB",
+  "date": "not stated",
+  "type": "repository",
+  "read_level": "primary-read",
+  "summary": "Community vs Enterprise wording; no licence detail."
+ },
+ {
+  "agent": "R4",
+  "title": "ArangoDB LICENSE (devel)",
+  "url": "https://raw.githubusercontent.com/arangodb/arangodb/devel/LICENSE",
+  "authors_or_org": "ArangoDB, Inc.",
+  "date": "2024-03",
+  "type": "licence text",
+  "read_level": "primary-read",
+  "summary": "Business Source License 1.1."
+ },
+ {
+  "agent": "R4",
+  "title": "ArangoDB Community Edition docs",
+  "url": "https://docs.arango.ai/arangodb/stable/features/community-edition/",
+  "authors_or_org": "Arango",
+  "date": "not stated",
+  "type": "documentation",
+  "read_level": "primary-read",
+  "summary": "Feature list only; no licence or size limit."
+ },
+ {
+  "agent": "R4",
+  "title": "PyPI metadata: kuzu 0.11.3",
+  "url": "https://pypi.org/pypi/kuzu/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2025-10-10",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "agent": "R4",
+  "title": "PyPI metadata: real_ladybug 0.15.3",
+  "url": "https://pypi.org/pypi/real_ladybug/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2026-04-01",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "agent": "R4",
+  "title": "PyPI metadata: ladybug 0.24.1",
+  "url": "https://pypi.org/pypi/ladybug/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2026-12-23",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "agent": "R4",
+  "title": "PyPI metadata: neo4j 6.4.1",
+  "url": "https://pypi.org/pypi/neo4j/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2026-10-15",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "agent": "R4",
+  "title": "PyPI metadata: gqlalchemy 1.10.0",
+  "url": "https://pypi.org/pypi/gqlalchemy/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2026-07-22",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "agent": "R4",
+  "title": "PyPI metadata: falkordblite 1.0.0",
+  "url": "https://pypi.org/pypi/falkordblite/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2026-12-26",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "agent": "R4",
+  "title": "PyPI metadata: falkordb 1.8.2",
+  "url": "https://pypi.org/pypi/falkordb/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2026-11-11",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "agent": "R4",
+  "title": "PyPI metadata: python-arango 8.4.0",
+  "url": "https://pypi.org/pypi/python-arango/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2026-12-28",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "agent": "R4",
+  "title": "PyPI metadata: duckdb 2.0.1",
+  "url": "https://pypi.org/pypi/duckdb/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2026-11-20",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "agent": "R4",
+  "title": "PyPI metadata: qdrant-client 1.21.0",
+  "url": "https://pypi.org/pypi/qdrant-client/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2026-12-21",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "agent": "R4",
+  "title": "PyPI metadata: faiss-cpu 1.16.1",
+  "url": "https://pypi.org/pypi/faiss-cpu/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2026-12-04",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "agent": "R4",
+  "title": "PyPI metadata: pgvector 0.5.1",
+  "url": "https://pypi.org/pypi/pgvector/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2026-10-09",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "agent": "R4",
+  "title": "PyPI metadata: chromadb 1.5.9",
+  "url": "https://pypi.org/pypi/chromadb/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2026-05-05",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "agent": "R4",
+  "title": "PyPI metadata: networkx 3.7",
+  "url": "https://pypi.org/pypi/networkx/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2026-09-21",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "agent": "R4",
+  "title": "PyPI metadata: igraph 1.0.0",
+  "url": "https://pypi.org/pypi/igraph/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2025-10-23",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "agent": "R4",
+  "title": "PyPI metadata: leidenalg 0.12.0",
+  "url": "https://pypi.org/pypi/leidenalg/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2026-05-24",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "agent": "R4",
+  "title": "PyPI metadata: graspologic 3.4.4",
+  "url": "https://pypi.org/pypi/graspologic/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2025-09-08",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "agent": "R4",
+  "title": "PyPI metadata: graspologic-native 1.3.1",
+  "url": "https://pypi.org/pypi/graspologic-native/json",
+  "authors_or_org": "PyPI / package maintainers",
+  "date": "2026-06-14",
+  "type": "package metadata",
+  "read_level": "primary-read",
+  "summary": "Version, upload date, licence and Python requirement."
+ },
+ {
+  "agent": "R5",
+  "title": "HippoRAG (abstract page)",
+  "url": "https://arxiv.org/abs/2405.14831",
+  "authors_or_org": "Jim\u00e9nez Guti\u00e9rrez et al.",
+  "date": "2024",
+  "type": "paper",
+  "read_level": "abstract-only",
+  "summary": "KG plus Personalized PageRank retrieval for multi-hop QA."
+ },
+ {
+  "agent": "R5",
+  "title": "HippoRAG 2 (arXiv 2502.14802v2)",
+  "url": "https://arxiv.org/html/2502.14802v2",
+  "authors_or_org": "OSU NLP Group et al.",
+  "date": "2025",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "Passage nodes, triple seeding, PPR settings, ablations."
+ },
+ {
+  "agent": "R5",
+  "title": "HippoRAG.py",
+  "url": "https://raw.githubusercontent.com/OSU-NLP-Group/HippoRAG/main/src/hipporag/HippoRAG.py",
+  "authors_or_org": "OSU-NLP-Group",
+  "date": "accessed 2027-01-01",
+  "type": "code",
+  "read_level": "primary-read",
+  "summary": "Seed weighting and PPR call (relevant functions read)."
+ },
+ {
+  "agent": "R5",
+  "title": "HippoRAG config_utils.py",
+  "url": "https://raw.githubusercontent.com/OSU-NLP-Group/HippoRAG/main/src/hipporag/utils/config_utils.py",
+  "authors_or_org": "OSU-NLP-Group",
+  "date": "accessed 2027-01-01",
+  "type": "code",
+  "read_level": "primary-read",
+  "summary": "Default parameters (relevant fields read)."
+ },
+ {
+  "agent": "R5",
+  "title": "From Local to Global: GraphRAG (v2)",
+  "url": "https://arxiv.org/html/2404.16130v2",
+  "authors_or_org": "Edge et al., Microsoft",
+  "date": "2024",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "Map-reduce global search (first 100k characters)."
+ },
+ {
+  "agent": "R5",
+  "title": "GraphRAG local search docs",
+  "url": "https://microsoft.github.io/graphrag/query/local_search/",
+  "authors_or_org": "Microsoft",
+  "date": "accessed 2027-01-01",
+  "type": "docs",
+  "read_level": "primary-read",
+  "summary": "Local search flow."
+ },
+ {
+  "agent": "R5",
+  "title": "GraphRAG defaults.py",
+  "url": "https://raw.githubusercontent.com/microsoft/graphrag/main/packages/graphrag/graphrag/config/defaults.py",
+  "authors_or_org": "Microsoft",
+  "date": "accessed 2027-01-01",
+  "type": "code",
+  "read_level": "primary-read",
+  "summary": "Local and global search defaults (those classes read)."
+ },
+ {
+  "agent": "R5",
+  "title": "Reciprocal Rank Fusion",
+  "url": "https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf",
+  "authors_or_org": "Cormack, Clarke, Buettcher",
+  "date": "2009",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "RRF formula and k=60."
+ },
+ {
+  "agent": "R5",
+  "title": "ALCE: Enabling LLMs to Generate Text with Citations",
+  "url": "https://arxiv.org/html/2305.14627",
+  "authors_or_org": "Gao et al.",
+  "date": "2023",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "Citation precision and recall."
+ },
+ {
+  "agent": "R5",
+  "title": "Ragas faithfulness",
+  "url": "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/",
+  "authors_or_org": "Ragas",
+  "date": "accessed 2027-01-01",
+  "type": "docs",
+  "read_level": "primary-read",
+  "summary": "Faithfulness formula."
+ },
+ {
+  "agent": "R5",
+  "title": "How Significant Are the Real Performance Gains? (GraphRAG evaluation)",
+  "url": "https://arxiv.org/html/2506.06331v1",
+  "authors_or_org": "authors not recorded",
+  "date": "2025",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "Judge position, length and trial biases."
+ },
+ {
+  "agent": "R5",
+  "title": "A Comparison of Statistical Significance Tests for IR Evaluation",
+  "url": "https://ciir-publications.cs.umass.edu/getpdf.php?id=744",
+  "authors_or_org": "Smucker, Allan, Carterette",
+  "date": "2007",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "Randomization test recommended; Wilcoxon and sign discouraged."
+ },
+ {
+  "agent": "R5",
+  "title": "Sufficient Context",
+  "url": "https://arxiv.org/abs/2411.06037",
+  "authors_or_org": "authors not recorded",
+  "date": "2024",
+  "type": "paper",
+  "read_level": "abstract-only",
+  "summary": "Abstention behaviour under insufficient context."
+ },
+ {
+  "agent": "R5",
+  "title": "A Practitioner's Guide to Evaluating Entity Resolution Results",
+  "url": "https://arxiv.org/pdf/1509.04238",
+  "authors_or_org": "authors not recorded",
+  "date": "2015",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "Pairwise P/R/F1 and caveats; no B-cubed formulas."
+ },
+ {
+  "agent": "R6",
+  "title": "Prompt caching",
+  "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+  "authors_or_org": "Anthropic",
+  "date": "read 2027-01-01",
+  "type": "official docs",
+  "read_level": "primary-read",
+  "summary": "Minimums, TTLs, multipliers, usage fields, isolation (first 100k characters read)."
+ },
+ {
+  "agent": "R6",
+  "title": "Pricing",
+  "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+  "authors_or_org": "Anthropic",
+  "date": "read 2027-01-01",
+  "type": "official pricing",
+  "read_level": "primary-read",
+  "summary": "Model, cache and batch prices."
+ },
+ {
+  "agent": "R6",
+  "title": "Models overview",
+  "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+  "authors_or_org": "Anthropic",
+  "date": "read 2027-01-01",
+  "type": "official docs",
+  "read_level": "primary-read",
+  "summary": "API model ids and context windows."
+ },
+ {
+  "agent": "R6",
+  "title": "Prompt caching",
+  "url": "https://developers.openai.com/api/docs/guides/prompt-caching",
+  "authors_or_org": "OpenAI",
+  "date": "stored copy 2026-12-30",
+  "type": "official docs",
+  "read_level": "primary-read",
+  "summary": "GPT-5.6+ caching rules (first 100k characters read)."
+ },
+ {
+  "agent": "R6",
+  "title": "Pricing",
+  "url": "https://developers.openai.com/api/docs/pricing",
+  "authors_or_org": "OpenAI",
+  "date": "stored copy 2027-01-01",
+  "type": "official pricing",
+  "read_level": "primary-read",
+  "summary": "Model and batch prices."
+ },
+ {
+  "agent": "R6",
+  "title": "text-embedding-3-small",
+  "url": "https://developers.openai.com/api/docs/models/text-embedding-3-small",
+  "authors_or_org": "OpenAI",
+  "date": "stored copy 2026-12-19",
+  "type": "official docs",
+  "read_level": "primary-read",
+  "summary": "Embedding price $0.02/MTok."
+ },
+ {
+  "agent": "R6",
+  "title": "Batch API",
+  "url": "https://developers.openai.com/api/docs/guides/batch",
+  "authors_or_org": "OpenAI",
+  "date": "stored copy 2027-01-01",
+  "type": "official docs",
+  "read_level": "primary-read",
+  "summary": "Discount, window, limits."
+ },
+ {
+  "agent": "R6",
+  "title": "Context caching",
+  "url": "https://ai.google.dev/gemini-api/docs/caching",
+  "authors_or_org": "Google",
+  "date": "stored copy 2026-11-02",
+  "type": "official docs",
+  "read_level": "primary-read",
+  "summary": "Implicit caching minimums and usage field."
+ },
+ {
+  "agent": "R6",
+  "title": "Gemini 3.8 Flash",
+  "url": "https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash",
+  "authors_or_org": "Google",
+  "date": "stored copy 2026-11-02",
+  "type": "official docs",
+  "read_level": "primary-read",
+  "summary": "Model id and limits."
+ },
+ {
+  "agent": "R6",
+  "title": "Agent Platform generative AI pricing",
+  "url": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing",
+  "authors_or_org": "Google Cloud",
+  "date": "stored copy 2026-10-27",
+  "type": "official pricing",
+  "read_level": "primary-read",
+  "summary": "Gemini model, cached, batch, storage and embedding prices."
+ },
+ {
+  "agent": "R6",
+  "title": "Models",
+  "url": "https://docs.grok.com/developers/models",
+  "authors_or_org": "xAI",
+  "date": "stored copy 2027-01-01",
+  "type": "official docs",
+  "read_level": "primary-read",
+  "summary": "Model lineup."
+ },
+ {
+  "agent": "R6",
+  "title": "Pricing",
+  "url": "https://docs.grok.com/developers/pricing",
+  "authors_or_org": "xAI",
+  "date": "stored copy 2027-01-01",
+  "type": "official pricing",
+  "read_level": "primary-read",
+  "summary": "Token, cached, long-context prices and batch discount."
+ },
+ {
+  "agent": "R6",
+  "title": "Prompt caching: usage and pricing",
+  "url": "https://docs.grok.com/developers/advanced-api-usage/prompt-caching/usage-and-pricing",
+  "authors_or_org": "xAI",
+  "date": "stored copy 2026-12-31",
+  "type": "official docs",
+  "read_level": "primary-read",
+  "summary": "Usage fields and conversation id."
+ },
+ {
+  "agent": "R6",
+  "title": "Prompt caching",
+  "url": "https://openrouter.ai/docs/guides/best-practices/prompt-caching",
+  "authors_or_org": "OpenRouter",
+  "date": "stored copy 2026-11-04",
+  "type": "official docs",
+  "read_level": "primary-read",
+  "summary": "Sticky routing, per-provider rules (others' values are second-hand)."
+ },
+ {
+  "agent": "R6",
+  "title": "Response caching",
+  "url": "https://openrouter.ai/docs/guides/features/response-caching",
+  "authors_or_org": "OpenRouter",
+  "date": "stored copy 2026-11-04",
+  "type": "official docs",
+  "read_level": "primary-read",
+  "summary": "Opt-in exact response cache."
+ },
+ {
+  "agent": "R6",
+  "title": "vCache: Verified Semantic Prompt Caching",
+  "url": "https://arxiv.org/html/2502.03771v5",
+  "authors_or_org": "vCache authors",
+  "date": "arXiv 2502.03771v5; stored copy 2026-11-02",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "Static thresholds fail; per-entry error-bounded caching (partial read)."
+ },
+ {
+  "agent": "R6",
+  "title": "PYSEC-2026-2447",
+  "url": "https://osv.dev/vulnerability/PYSEC-2026-2447",
+  "authors_or_org": "OSV",
+  "date": "stored copy 2026-12-29",
+  "type": "advisory",
+  "read_level": "primary-read",
+  "summary": "diskcache pickle deserialization through 5.6.3."
+ },
+ {
+  "agent": "R6",
+  "title": "CVE-2025-69872",
+  "url": "https://access.redhat.com/security/cve/CVE-2025-69872",
+  "authors_or_org": "Red Hat",
+  "date": "read 2027-01-01",
+  "type": "advisory",
+  "read_level": "primary-read",
+  "summary": "Same flaw and preconditions."
+ },
+ {
+  "agent": "R6",
+  "title": "incremental_index.py",
+  "url": "https://github.com/microsoft/graphrag/blob/main/packages/graphrag/graphrag/index/update/incremental_index.py",
+  "authors_or_org": "Microsoft",
+  "date": "main branch, read 2027-01-01",
+  "type": "source code",
+  "read_level": "primary-read",
+  "summary": "Delta detection by document title."
+ },
+ {
+  "agent": "R7",
+  "title": "LLM01 Prompt Injection",
+  "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+  "authors_or_org": "OWASP GenAI Security Project",
+  "date": "2025",
+  "type": "guidance",
+  "read_level": "primary-read",
+  "summary": "Seven mitigations; no fool-proof prevention known."
+ },
+ {
+  "agent": "R7",
+  "title": "Defending Against Indirect Prompt Injection Attacks With Spotlighting",
+  "url": "https://arxiv.org/html/2403.14720v1",
+  "authors_or_org": "Hines et al., Microsoft",
+  "date": "2024-03",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "Delimiting, datamarking, encoding and their limits."
+ },
+ {
+  "agent": "R7",
+  "title": "The Attacker Moves Second: Stronger Adaptive Attacks Bypass Defenses Against LLM Jailbreaks and Prompt Injections",
+  "url": "https://arxiv.org/pdf/2510.09023",
+  "authors_or_org": "arXiv 2510.09023 (multi-institution)",
+  "date": "2025-10",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "Adaptive attacks bypass 12 defences; read first ~95% of text."
+ },
+ {
+  "agent": "R7",
+  "title": "GraphRAG under Fire",
+  "url": "https://arxiv.org/html/2501.14050v4",
+  "authors_or_org": "arXiv 2501.14050 authors",
+  "date": "2025",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "GRAGPOISON relation poisoning; provenance trust scoring helps partly; read partially."
+ },
+ {
+  "agent": "R7",
+  "title": "Exposing Privacy Risks in Graph Retrieval-Augmented Generation",
+  "url": "https://arxiv.org/pdf/2508.17222",
+  "authors_or_org": "arXiv 2508.17222 authors",
+  "date": "2025-08",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "Query-only extraction of entities and relations; not an access-control study."
+ },
+ {
+  "agent": "R7",
+  "title": "File Upload Cheat Sheet",
+  "url": "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html",
+  "authors_or_org": "OWASP",
+  "date": "undated",
+  "type": "guidance",
+  "read_level": "primary-read",
+  "summary": "Type, name, size and storage controls."
+ },
+ {
+  "agent": "R7",
+  "title": "defusedxml README",
+  "url": "https://github.com/tiran/defusedxml",
+  "authors_or_org": "Christian Heimes",
+  "date": "undated",
+  "type": "documentation",
+  "read_level": "primary-read",
+  "summary": "XML attack matrix for Python parsers."
+ },
+ {
+  "agent": "R7",
+  "title": "LibreOffice Security Advisories",
+  "url": "https://www.libreoffice.org/security/",
+  "authors_or_org": "The Document Foundation",
+  "date": "2026",
+  "type": "advisory",
+  "read_level": "primary-read",
+  "summary": "2025-2026 advisories, many triggered on open/convert; read partially."
+ },
+ {
+  "agent": "R7",
+  "title": "MCP TypeScript SDK DNS rebinding advisory GHSA-w48q-cv73-mx4w",
+  "url": "https://github.com/modelcontextprotocol/typescript-sdk/security/advisories/GHSA-w48q-cv73-mx4w",
+  "authors_or_org": "modelcontextprotocol",
+  "date": "2025-12-02",
+  "type": "advisory",
+  "read_level": "primary-read",
+  "summary": "Missing Host validation on localhost servers."
+ },
+ {
+  "agent": "R8",
+  "title": "Server-Sent Events",
+  "url": "https://fastapi.tiangolo.com/tutorial/server-sent-events/",
+  "authors_or_org": "FastAPI",
+  "date": "accessed 2027-01-01",
+  "type": "docs",
+  "read_level": "primary-read",
+  "summary": "Native SSE since 0.135, keep-alive, Last-Event-ID."
+ },
+ {
+  "agent": "R8",
+  "title": "Background Tasks",
+  "url": "https://fastapi.tiangolo.com/tutorial/background-tasks/",
+  "authors_or_org": "FastAPI",
+  "date": "accessed 2027-01-01",
+  "type": "docs",
+  "read_level": "primary-read",
+  "summary": "Caveat for heavy computation."
+ },
+ {
+  "agent": "R8",
+  "title": "Write-Ahead Logging",
+  "url": "https://www.sqlite.org/wal.html",
+  "authors_or_org": "SQLite",
+  "date": "accessed 2027-01-01",
+  "type": "docs",
+  "read_level": "primary-read",
+  "summary": "Concurrency, checkpoints, WAL-reset bug."
+ },
+ {
+  "agent": "R8",
+  "title": "How we built our multi-agent research system",
+  "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+  "authors_or_org": "Anthropic",
+  "date": "accessed 2027-01-01",
+  "type": "engineering blog",
+  "read_level": "primary-read",
+  "summary": "Delegation, file outputs, token cost, fit."
+ },
+ {
+  "agent": "R8",
+  "title": "gitleaks repository",
+  "url": "https://github.com/gitleaks/gitleaks",
+  "authors_or_org": "gitleaks",
+  "date": "accessed 2027-01-01",
+  "type": "repo",
+  "read_level": "primary-read",
+  "summary": "MIT; feature complete, security patches only."
+ },
+ {
+  "agent": "R8",
+  "title": "WordLlama repository",
+  "url": "https://github.com/dleemiller/WordLlama",
+  "authors_or_org": "D. Lee Miller",
+  "date": "accessed 2027-01-01",
+  "type": "repo",
+  "read_level": "primary-read",
+  "summary": "MIT code; weights from Llama codebooks."
+ },
+ {
+  "agent": "R8",
+  "title": "About push protection",
+  "url": "https://docs.github.com/en/code-security/secret-scanning/introduction/about-push-protection",
+  "authors_or_org": "GitHub",
+  "date": "accessed 2027-01-01",
+  "type": "docs",
+  "read_level": "primary-read",
+  "summary": "User push protection default on for public repos."
+ },
+ {
+  "agent": "R8",
+  "title": "pypdf PyPI metadata",
+  "url": "https://pypi.org/pypi/pypdf/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "agent": "R8",
+  "title": "pdfplumber PyPI metadata",
+  "url": "https://pypi.org/pypi/pdfplumber/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "agent": "R8",
+  "title": "pypdfium2 PyPI metadata",
+  "url": "https://pypi.org/pypi/pypdfium2/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "agent": "R8",
+  "title": "PyMuPDF PyPI metadata",
+  "url": "https://pypi.org/pypi/PyMuPDF/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "agent": "R8",
+  "title": "python-docx PyPI metadata",
+  "url": "https://pypi.org/pypi/python-docx/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "agent": "R8",
+  "title": "python-pptx PyPI metadata",
+  "url": "https://pypi.org/pypi/python-pptx/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "agent": "R8",
+  "title": "openpyxl PyPI metadata",
+  "url": "https://pypi.org/pypi/openpyxl/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "agent": "R8",
+  "title": "defusedxml PyPI metadata",
+  "url": "https://pypi.org/pypi/defusedxml/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "agent": "R8",
+  "title": "markitdown PyPI metadata",
+  "url": "https://pypi.org/pypi/markitdown/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "agent": "R8",
+  "title": "docling PyPI metadata",
+  "url": "https://pypi.org/pypi/docling/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "agent": "R8",
+  "title": "fastapi PyPI metadata",
+  "url": "https://pypi.org/pypi/fastapi/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "agent": "R8",
+  "title": "graspologic-native PyPI metadata",
+  "url": "https://pypi.org/pypi/graspologic-native/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "agent": "R8",
+  "title": "igraph PyPI metadata",
+  "url": "https://pypi.org/pypi/igraph/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "agent": "R8",
+  "title": "leidenalg PyPI metadata",
+  "url": "https://pypi.org/pypi/leidenalg/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "agent": "R8",
+  "title": "networkx PyPI metadata",
+  "url": "https://pypi.org/pypi/networkx/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "agent": "R8",
+  "title": "wordllama PyPI metadata",
+  "url": "https://pypi.org/pypi/wordllama/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "agent": "R8",
+  "title": "schemathesis PyPI metadata",
+  "url": "https://pypi.org/pypi/schemathesis/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "agent": "R8",
+  "title": "hypothesis PyPI metadata",
+  "url": "https://pypi.org/pypi/hypothesis/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version and licence."
+ },
+ {
+  "agent": "R8",
+  "title": "cytoscape npm metadata",
+  "url": "https://registry.npmjs.org/cytoscape",
+  "authors_or_org": "npm",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version, licence, package contents."
+ },
+ {
+  "agent": "R8",
+  "title": "sigma npm metadata",
+  "url": "https://registry.npmjs.org/sigma",
+  "authors_or_org": "npm",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version, licence, package contents."
+ },
+ {
+  "agent": "R8",
+  "title": "react-force-graph-2d npm metadata",
+  "url": "https://registry.npmjs.org/react-force-graph-2d",
+  "authors_or_org": "npm",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version, licence, package contents."
+ },
+ {
+  "agent": "R8",
+  "title": "vis-network npm metadata",
+  "url": "https://registry.npmjs.org/vis-network",
+  "authors_or_org": "npm",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version, licence, package contents."
+ },
+ {
+  "agent": "R8",
+  "title": "typescript npm metadata",
+  "url": "https://registry.npmjs.org/typescript",
+  "authors_or_org": "npm",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version, licence, package contents."
+ },
+ {
+  "agent": "R8",
+  "title": "typescript-eslint npm metadata",
+  "url": "https://registry.npmjs.org/typescript-eslint",
+  "authors_or_org": "npm",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version, licence, package contents."
+ },
+ {
+  "agent": "R8",
+  "title": "vite npm metadata",
+  "url": "https://registry.npmjs.org/vite",
+  "authors_or_org": "npm",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version, licence, package contents."
+ },
+ {
+  "agent": "R8",
+  "title": "react npm metadata",
+  "url": "https://registry.npmjs.org/react",
+  "authors_or_org": "npm",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version, licence, package contents."
+ },
+ {
+  "agent": "R8",
+  "title": "context-fern-model npm metadata",
+  "url": "https://registry.npmjs.org/context-fern-model",
+  "authors_or_org": "npm",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version, licence, package contents."
+ },
+ {
+  "agent": "R8",
+  "title": "@clay-design-system/embeddings npm metadata",
+  "url": "https://registry.npmjs.org/@clay-design-system/embeddings",
+  "authors_or_org": "npm",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version, licence, package contents."
+ },
+ {
+  "agent": "R8",
+  "title": "kontexta-reranker-model npm metadata",
+  "url": "https://registry.npmjs.org/kontexta-reranker-model",
+  "authors_or_org": "npm",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version, licence, package contents."
+ },
+ {
+  "agent": "R8",
+  "title": "@maycombhq/embed-model npm metadata",
+  "url": "https://registry.npmjs.org/@maycombhq/embed-model",
+  "authors_or_org": "npm",
+  "date": "accessed 2027-01-01",
+  "type": "registry",
+  "read_level": "primary-read",
+  "summary": "Version, licence, package contents."
+ },
+ {
+  "agent": "R8",
+  "title": "en_core_web_md 3.8.0 wheel",
+  "url": "https://github.com/explosion/spacy-models/releases/download/en_core_web_md-3.8.0/en_core_web_md-3.8.0-py3-none-any.whl",
+  "authors_or_org": "Explosion",
+  "date": "accessed 2027-01-01",
+  "type": "model release",
+  "read_level": "primary-read",
+  "summary": "Installed and tested offline."
+ }
+]
