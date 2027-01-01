@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field, replace
+from functools import cached_property, lru_cache
 
 from ..interfaces import GraphStore
 from ..models import Assertion, Entity, Principal, RetrievalResult
@@ -29,6 +30,9 @@ _KINDS: list[tuple[str, frozenset[str]]] = [
      r"|simulators?|applications?|apps?|devices?|machines?|models?|robots?|programs?|solvers?|protocols?|services?", THINGS),
 ]  # fmt: skip
 _TITLE_FREE = frozenset(terms("lead leads leader head boss maintainer developer"))
+
+
+_name_form = lru_cache(maxsize=65536)(squash)  # the names of a whole corpus are needed for every question
 
 
 def kinds_of(noun_phrase: str) -> frozenset[str] | None:
@@ -303,15 +307,23 @@ class Walker:
 
     def named_in(self, text: str) -> list[Entity]:
         flat = squash(text)
-        words = set(flat.split())
-        out = []
-        for e in self.entities.values():
-            for form in (e.name, *e.aliases):
-                form = squash(form)
-                if form.split() and form.split()[0] in words and form in flat:
-                    out.append((len(form), e))
-                    break
-        return [e for _, e in sorted(out, key=lambda x: (-x[0], x[1].id))]
+        best: dict[str, tuple[int, int]] = {}  # entity id -> (position among its names, length) of the first name that occurs
+        for word in set(flat.split()):
+            for position, form, eid in self._forms.get(word, ()):
+                if form in flat:
+                    best[eid] = min(best.get(eid, (position, len(form))), (position, len(form)))
+        return [self.entities[eid] for eid in sorted(best, key=lambda eid: (-best[eid][1], eid))]
+
+    @cached_property
+    def _forms(self) -> dict[str, list[tuple[int, str, str]]]:
+        """First word of a name -> (position among the entity's names, name, entity id)."""
+        index: dict[str, list[tuple[int, str, str]]] = {}
+        for eid, e in self.entities.items():
+            for position, name in enumerate((e.name, *e.aliases)):
+                form = _name_form(name)
+                if words := form.split(maxsplit=1):
+                    index.setdefault(words[0], []).append((position, form, eid))
+        return index
 
     def _choose(self, best: dict[str, State]) -> Found:
         ranked = sorted((self._successor(*kv) for kv in best.items()), key=lambda kv: (-kv[1].score, kv[0]))

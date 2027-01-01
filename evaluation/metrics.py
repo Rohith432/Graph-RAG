@@ -245,7 +245,7 @@ def token_f1(answer: str, gold: Sequence[Sequence[str]]) -> float:
 
 
 def citation_validity(citations: Sequence[tuple[str, str]], chunks: Mapping[str, str]) -> float:
-    """(chunk id, quote) pairs: share that point at a retrieved chunk and quote it verbatim. An integrity check, not quality."""
+    """(chunk id, quote) pairs: share that point at returned evidence and quote it verbatim. An integrity check, not quality."""
     return _ratio(sum(bool(quote) and quote in chunks.get(chunk, "") for chunk, quote in citations), len(citations))
 
 

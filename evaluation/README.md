@@ -5,6 +5,7 @@ python -m evaluation.validate_gold                      # quotes, signatures, sp
 python -m evaluation.build_corpus OUT_DIR               # writes the 24 files, including DOCX, XLSX, PPTX, PDF and a scan
 python -m evaluation.external                           # downloads HotpotQA and MuSiQue samples (not committed)
 python -m evaluation.run retrieval --split dev          # also: graph, answers, external, ablation
+python -m evaluation.perf                               # speed, memory and sizes; writes runs/perf.json and perf.md
 ```
 
 Tune on `dev` only. Run `test` once per release and keep every run.

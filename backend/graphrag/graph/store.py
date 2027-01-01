@@ -7,6 +7,7 @@ decided once for the whole corpus; that is the only thing a hidden document can 
 
 from __future__ import annotations
 
+import gc
 import json
 import sqlite3
 import threading
@@ -192,6 +193,19 @@ def _apply_diff(con: sqlite3.Connection, rows: _Rows) -> dict[str, dict[str, int
     return counts
 
 
+@contextmanager
+def _no_collection():
+    """A rebuild creates many small objects and no reference cycles; searching for cycles took a quarter of its time.
+    The switch is process-wide, and the caller's write transaction lets only one thread in at a time."""
+    enabled = gc.isenabled()
+    gc.disable()
+    try:
+        yield
+    finally:
+        if enabled:
+            gc.enable()
+
+
 # ---------- reading ----------
 class _Scope:
     """Everything one set of access groups can see at one index version, without quotes."""
@@ -239,9 +253,10 @@ class SqliteGraphStore:
         """One document can change how names resolve anywhere, so the whole graph is derived again and only the
         difference is written. `touched_documents` is accepted for the interface and never changes the result."""
         started = time.perf_counter()
-        rows, dropped = _derive(con, self.resolution)
-        derived = time.perf_counter()
-        counts = _apply_diff(con, rows)
+        with _no_collection():
+            rows, dropped = _derive(con, self.resolution)
+            derived = time.perf_counter()
+            counts = _apply_diff(con, rows)
         con.execute("DELETE FROM communities")  # summaries may repeat text of a deleted document
         done = time.perf_counter()
         return {

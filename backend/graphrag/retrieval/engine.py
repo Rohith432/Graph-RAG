@@ -335,6 +335,8 @@ class RetrievalEngine:
                 if e in named:
                     continue
                 targets = graph.entity_chunks(e)
+                if not targets:  # deleted by a commit after this scope was loaded
+                    continue
                 rarity = log(1 + total / len(targets)) / log(1 + total)
                 for c in targets:
                     score = sum(w for h, w in missing if c in h) / most * rarity if most and c not in head else 0

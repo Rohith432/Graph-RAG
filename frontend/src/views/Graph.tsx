@@ -3,7 +3,7 @@ import { api, type Community, type GraphEdge, type GraphNode, type GraphView, ty
 import { type CanvasHandle, GraphCanvas } from "../GraphCanvas";
 import { messageOf, useDebounced, useLoad } from "../hooks";
 import { graphLink } from "../route";
-import { count, humanize, percent, place, relationLabel, sentence } from "../text";
+import { count, humanize, linkedOnly, percent, place, relationLabel, sentence } from "../text";
 import type { Theme } from "../theme";
 import { GROUP_COLOURS } from "../types";
 import { AssertionFacts, EvidenceItem, Loading, Problem, Statement, StatusTag, TypeMark, useOpenPassage } from "../ui";
@@ -32,6 +32,7 @@ export function Graph({ meta, params, theme }: { meta: Meta; params: URLSearchPa
   const [relations, setRelations] = useState(() => new Set(relationNames));
   const [byGroup, setByGroup] = useState(false);
   const [asList, setAsList] = useState(false);
+  const [showUnlinked, setShowUnlinked] = useState(false);
   const [extra, setExtra] = useState<GraphView | null>(null);
   const [expandError, setExpandError] = useState<string | null>(null);
   const canvas = useRef<CanvasHandle>(null);
@@ -57,17 +58,20 @@ export function Graph({ meta, params, theme }: { meta: Meta; params: URLSearchPa
     }
   };
 
-  const view = useMemo<GraphView>(() => {
+  const all = useMemo<GraphView>(() => {
     const shown = base.data ?? { nodes: [], edges: [], truncated: false };
-    const all = extra ? merge(shown, extra) : shown;
-    const nodes = all.nodes.filter((n) => types.has(n.type) || !meta.entity_types.includes(n.type));
+    const both = extra ? merge(shown, extra) : shown;
+    const nodes = both.nodes.filter((n) => types.has(n.type) || !meta.entity_types.includes(n.type));
     const ids = new Set(nodes.map((n) => n.id));
     // With no relationship type ticked the server would return all of them, so the filter is applied here too.
-    return { nodes, edges: all.edges.filter((e) => ids.has(e.source) && ids.has(e.target) && relations.has(e.relation)), truncated: shown.truncated };
+    return { nodes, edges: both.edges.filter((e) => ids.has(e.source) && ids.has(e.target) && relations.has(e.relation)), truncated: shown.truncated };
   }, [base.data, extra, types, relations, meta]);
+  const linked = useMemo(() => linkedOnly(all.nodes, all.edges, entity), [all, entity]);
+  const view = useMemo<GraphView>(() => (showUnlinked ? all : { ...all, nodes: linked }), [all, linked, showUnlinked]);
+  const unlinked = all.nodes.length - linked.length;
 
   // A linked entity may lie outside the first view.
-  const absent = entity !== null && base.data !== null && !base.loading && !view.nodes.some((n) => n.id === entity);
+  const absent = entity !== null && base.data !== null && !base.loading && !all.nodes.some((n) => n.id === entity);
   useEffect(() => {
     if (absent) void expand(entity!);
   }, [absent, entity]);
@@ -166,6 +170,12 @@ export function Graph({ meta, params, theme }: { meta: Meta; params: URLSearchPa
             {base.loading ? "Loading the graph…" : `${count(view.nodes.length, "entity", "entities")}, ${count(view.edges.length, "relationship")}.`}
             {view.truncated && ` Only the first ${LIMIT} entities were loaded. Filter, or search for an entity, to see others.`}
           </p>
+          {(unlinked > 0 || showUnlinked) && (
+            <label className="check stage-check">
+              <input type="checkbox" checked={showUnlinked} onChange={(e) => setShowUnlinked(e.target.checked)} />
+              Also show {count(unlinked, "entity", "entities")} without a relationship here
+            </label>
+          )}
           {base.error && <Problem message={base.error} retry={base.reload} />}
           {expandError && <Problem message={expandError} />}
           {!base.loading && !base.error && view.nodes.length === 0 && (
@@ -175,7 +185,7 @@ export function Graph({ meta, params, theme }: { meta: Meta; params: URLSearchPa
                   No entities yet. <a href="#/documents">Add documents</a> to build the graph.
                 </>
               ) : (
-                "No entities match these filters. Tick more types to see them."
+                unlinked > 0 ? "No relationships match. Tick the box above to see the entities." : "No entities match these filters. Tick more types to see them."
               )}
             </p>
           )}

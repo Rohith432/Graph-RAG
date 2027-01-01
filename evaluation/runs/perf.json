@@ -1,0 +1,536 @@
+{
+ "machine": {
+  "cpus": 2,
+  "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+  "python": "3.13.18"
+ },
+ "method": {
+  "seed": 101,
+  "questions": 20,
+  "corpus": "24 documents are the evaluation corpus in all its file formats, asked the dev questions. Larger corpora are text files with one paragraph each: the first N passages of the public HotpotQA and MuSiQue samples (evaluation.external, 100 questions each, seed 101, alternating), asked questions of the same samples. Each size runs in a process of its own, so that peak memory is its own."
+ },
+ "results": [
+  {
+   "documents": 24,
+   "model_loading_ms": 1010,
+   "full_index": {
+    "seconds": 6.11,
+    "documents_per_second": 3.93,
+    "chunks_per_second": 19.65,
+    "stage_seconds": {
+     "validate": 0.04,
+     "parse": 1.47,
+     "chunk": 0.01,
+     "entities": 2.05,
+     "relations": 0.21,
+     "embed": 1.83,
+     "store": 0.01,
+     "index": 0.01,
+     "graph": 0.18,
+     "other": 0.31
+    },
+    "document_ms": {
+     "p50": 178.6,
+     "p95": 501.4
+    },
+    "last_documents_ms": {
+     "p50": 171.1,
+     "p95": 330.4
+    },
+    "last_graph_ms": {
+     "p50": 10.2,
+     "p95": 13.2
+    },
+    "cache_hit_rate": {
+     "parse": 0.0,
+     "entities": 0.0,
+     "relations": 0.0,
+     "embed": 0.0
+    }
+   },
+   "chunks": 120,
+   "entities": 175,
+   "assertions": 84,
+   "peak_memory_mb": {
+    "after_indexing": 594,
+    "after_questions": 600
+   },
+   "graph_rebuild_ms": 12.3,
+   "first_question_after_a_change_ms": 28.1,
+   "query_ms": {
+    "auto": {
+     "cold": {
+      "p50": 21.0,
+      "p95": 42.7
+     },
+     "warm": {
+      "p50": 0.6,
+      "p95": 0.9
+     }
+    },
+    "local": {
+     "cold": {
+      "p50": 20.2,
+      "p95": 31.1
+     },
+     "warm": {
+      "p50": 0.6,
+      "p95": 0.7
+     }
+    },
+    "global": {
+     "cold": {
+      "p50": 16.2,
+      "p95": 23.9
+     },
+     "warm": {
+      "p50": 0.6,
+      "p95": 1.0
+     }
+    },
+    "multi_hop": {
+     "cold": {
+      "p50": 26.2,
+      "p95": 36.0
+     },
+     "warm": {
+      "p50": 0.7,
+      "p95": 1.0
+     }
+    },
+    "hybrid": {
+     "cold": {
+      "p50": 10.1,
+      "p95": 14.0
+     },
+     "warm": {
+      "p50": 0.5,
+      "p95": 0.6
+     }
+    },
+    "vector": {
+     "cold": {
+      "p50": 9.2,
+      "p95": 12.9
+     },
+     "warm": {
+      "p50": 0.5,
+      "p95": 0.6
+     }
+    },
+    "keyword": {
+     "cold": {
+      "p50": 7.3,
+      "p95": 10.1
+     },
+     "warm": {
+      "p50": 0.5,
+      "p95": 0.6
+     }
+    }
+   },
+   "full_index_from_cache": {
+    "seconds": 0.77,
+    "documents_per_second": 31.23,
+    "chunks_per_second": 156.13,
+    "stage_seconds": {
+     "validate": 0.04,
+     "parse": 0.03,
+     "chunk": 0.01,
+     "entities": 0.1,
+     "relations": 0.1,
+     "embed": 0.04,
+     "store": 0.01,
+     "index": 0.01,
+     "graph": 0.17,
+     "other": 0.27
+    },
+    "document_ms": {
+     "p50": 29.6,
+     "p95": 51.0
+    },
+    "last_documents_ms": {
+     "p50": 32.0,
+     "p95": 46.6
+    },
+    "last_graph_ms": {
+     "p50": 9.9,
+     "p95": 11.6
+    },
+    "cache_hit_rate": {
+     "parse": 1.0,
+     "entities": 1.0,
+     "relations": 1.0,
+     "embed": 1.0
+    }
+   },
+   "incremental_update_ms": 60,
+   "incremental_update_stage_seconds": {
+    "validate": 0.0,
+    "parse": 0.0,
+    "chunk": 0.0,
+    "entities": 0.02,
+    "relations": 0.0,
+    "embed": 0.01,
+    "store": 0.0,
+    "index": 0.0,
+    "graph": 0.01,
+    "other": 0.01
+   },
+   "full_index_over_incremental": 101.8,
+   "size_mb": {
+    "database": 1.09,
+    "cache": 0.65,
+    "source_files": 3.1
+   }
+  },
+  {
+   "documents": 250,
+   "model_loading_ms": 1033,
+   "full_index": {
+    "seconds": 23.33,
+    "documents_per_second": 10.71,
+    "chunks_per_second": 12.69,
+    "stage_seconds": {
+     "validate": 0.19,
+     "parse": 0.16,
+     "chunk": 0.03,
+     "entities": 5.79,
+     "relations": 0.67,
+     "embed": 3.34,
+     "store": 0.09,
+     "index": 0.04,
+     "graph": 10.01,
+     "other": 3.0
+    },
+    "document_ms": {
+     "p50": 91.0,
+     "p95": 148.5
+    },
+    "last_documents_ms": {
+     "p50": 120.3,
+     "p95": 176.4
+    },
+    "last_graph_ms": {
+     "p50": 75.8,
+     "p95": 81.3
+    },
+    "cache_hit_rate": {
+     "parse": 0.0,
+     "entities": 0.0,
+     "relations": 0.0,
+     "embed": 0.0
+    }
+   },
+   "chunks": 296,
+   "entities": 1843,
+   "assertions": 267,
+   "peak_memory_mb": {
+    "after_indexing": 576,
+    "after_questions": 590
+   },
+   "graph_rebuild_ms": 79.7,
+   "first_question_after_a_change_ms": 57.1,
+   "query_ms": {
+    "auto": {
+     "cold": {
+      "p50": 20.2,
+      "p95": 42.9
+     },
+     "warm": {
+      "p50": 0.6,
+      "p95": 0.9
+     }
+    },
+    "local": {
+     "cold": {
+      "p50": 20.0,
+      "p95": 35.5
+     },
+     "warm": {
+      "p50": 0.6,
+      "p95": 0.9
+     }
+    },
+    "global": {
+     "cold": {
+      "p50": 19.7,
+      "p95": 27.9
+     },
+     "warm": {
+      "p50": 0.6,
+      "p95": 0.8
+     }
+    },
+    "multi_hop": {
+     "cold": {
+      "p50": 20.4,
+      "p95": 42.5
+     },
+     "warm": {
+      "p50": 0.6,
+      "p95": 0.8
+     }
+    },
+    "hybrid": {
+     "cold": {
+      "p50": 11.1,
+      "p95": 13.8
+     },
+     "warm": {
+      "p50": 0.5,
+      "p95": 0.7
+     }
+    },
+    "vector": {
+     "cold": {
+      "p50": 10.1,
+      "p95": 12.3
+     },
+     "warm": {
+      "p50": 0.5,
+      "p95": 0.6
+     }
+    },
+    "keyword": {
+     "cold": {
+      "p50": 8.6,
+      "p95": 10.6
+     },
+     "warm": {
+      "p50": 0.5,
+      "p95": 0.6
+     }
+    }
+   },
+   "full_index_from_cache": {
+    "seconds": 15.04,
+    "documents_per_second": 16.62,
+    "chunks_per_second": 19.68,
+    "stage_seconds": {
+     "validate": 0.2,
+     "parse": 0.08,
+     "chunk": 0.04,
+     "entities": 0.38,
+     "relations": 0.34,
+     "embed": 0.57,
+     "store": 0.09,
+     "index": 0.04,
+     "graph": 10.32,
+     "other": 3.0
+    },
+    "document_ms": {
+     "p50": 58.0,
+     "p95": 97.3
+    },
+    "last_documents_ms": {
+     "p50": 98.2,
+     "p95": 110.6
+    },
+    "last_graph_ms": {
+     "p50": 77.9,
+     "p95": 89.0
+    },
+    "cache_hit_rate": {
+     "parse": 1.0,
+     "entities": 1.0,
+     "relations": 1.0,
+     "embed": 1.0
+    }
+   },
+   "incremental_update_ms": 160,
+   "incremental_update_stage_seconds": {
+    "validate": 0.0,
+    "parse": 0.0,
+    "chunk": 0.0,
+    "entities": 0.02,
+    "relations": 0.0,
+    "embed": 0.01,
+    "store": 0.0,
+    "index": 0.0,
+    "graph": 0.11,
+    "other": 0.02
+   },
+   "full_index_over_incremental": 145.8,
+   "size_mb": {
+    "database": 3.49,
+    "cache": 1.76,
+    "source_files": 0.14
+   }
+  },
+  {
+   "documents": 1000,
+   "model_loading_ms": 1079,
+   "full_index": {
+    "seconds": 236.0,
+    "documents_per_second": 4.24,
+    "chunks_per_second": 4.85,
+    "stage_seconds": {
+     "validate": 0.91,
+     "parse": 0.78,
+     "chunk": 0.14,
+     "entities": 26.13,
+     "relations": 3.09,
+     "embed": 15.09,
+     "store": 0.42,
+     "index": 0.19,
+     "graph": 174.12,
+     "other": 15.14
+    },
+    "document_ms": {
+     "p50": 230.9,
+     "p95": 415.3
+    },
+    "last_documents_ms": {
+     "p50": 421.4,
+     "p95": 457.3
+    },
+    "last_graph_ms": {
+     "p50": 363.9,
+     "p95": 367.4
+    },
+    "cache_hit_rate": {
+     "parse": 0.0,
+     "entities": 0.0,
+     "relations": 0.0,
+     "embed": 0.0
+    }
+   },
+   "chunks": 1145,
+   "entities": 6346,
+   "assertions": 999,
+   "peak_memory_mb": {
+    "after_indexing": 621,
+    "after_questions": 661
+   },
+   "graph_rebuild_ms": 365.6,
+   "first_question_after_a_change_ms": 313.4,
+   "query_ms": {
+    "auto": {
+     "cold": {
+      "p50": 32.3,
+      "p95": 73.5
+     },
+     "warm": {
+      "p50": 0.7,
+      "p95": 0.8
+     }
+    },
+    "local": {
+     "cold": {
+      "p50": 30.1,
+      "p95": 53.5
+     },
+     "warm": {
+      "p50": 0.6,
+      "p95": 0.7
+     }
+    },
+    "global": {
+     "cold": {
+      "p50": 34.5,
+      "p95": 64.2
+     },
+     "warm": {
+      "p50": 0.6,
+      "p95": 0.8
+     }
+    },
+    "multi_hop": {
+     "cold": {
+      "p50": 31.8,
+      "p95": 69.2
+     },
+     "warm": {
+      "p50": 0.6,
+      "p95": 0.9
+     }
+    },
+    "hybrid": {
+     "cold": {
+      "p50": 12.6,
+      "p95": 20.6
+     },
+     "warm": {
+      "p50": 0.5,
+      "p95": 0.6
+     }
+    },
+    "vector": {
+     "cold": {
+      "p50": 10.2,
+      "p95": 19.0
+     },
+     "warm": {
+      "p50": 0.5,
+      "p95": 0.6
+     }
+    },
+    "keyword": {
+     "cold": {
+      "p50": 8.9,
+      "p95": 18.5
+     },
+     "warm": {
+      "p50": 0.5,
+      "p95": 0.6
+     }
+    }
+   },
+   "full_index_from_cache": {
+    "seconds": 185.87,
+    "documents_per_second": 5.38,
+    "chunks_per_second": 6.16,
+    "stage_seconds": {
+     "validate": 0.84,
+     "parse": 0.31,
+     "chunk": 0.14,
+     "entities": 1.45,
+     "relations": 1.31,
+     "embed": 4.56,
+     "store": 0.37,
+     "index": 0.16,
+     "graph": 161.86,
+     "other": 14.87
+    },
+    "document_ms": {
+     "p50": 181.8,
+     "p95": 332.0
+    },
+    "last_documents_ms": {
+     "p50": 355.0,
+     "p95": 366.9
+    },
+    "last_graph_ms": {
+     "p50": 330.9,
+     "p95": 343.7
+    },
+    "cache_hit_rate": {
+     "parse": 1.0,
+     "entities": 1.0,
+     "relations": 1.0,
+     "embed": 1.0
+    }
+   },
+   "incremental_update_ms": 400,
+   "incremental_update_stage_seconds": {
+    "validate": 0.0,
+    "parse": 0.0,
+    "chunk": 0.0,
+    "entities": 0.02,
+    "relations": 0.0,
+    "embed": 0.01,
+    "store": 0.0,
+    "index": 0.0,
+    "graph": 0.34,
+    "other": 0.02
+   },
+   "full_index_over_incremental": 590.0,
+   "size_mb": {
+    "database": 12.49,
+    "cache": 6.65,
+    "source_files": 0.54
+   }
+  }
+ ]
+}

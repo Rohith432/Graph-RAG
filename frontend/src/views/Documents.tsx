@@ -1,4 +1,5 @@
 import { type DragEvent, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { api, type DocumentRow, type Job, type Meta } from "../api";
 import { messageOf, useDebounced, useLoad } from "../hooks";
 import { bytes, count, duration, humanize, place, sentence, when } from "../text";
@@ -14,6 +15,7 @@ export function Documents({ meta, onChange }: { meta: Meta; onChange: () => void
   const jobs = useLoad("jobs", api.jobs);
   const [notice, setNotice] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   const [deleting, setDeleting] = useState<DocumentRow | null>(null);
   const [reading, setReading] = useState<DocumentRow | null>(null);
 
@@ -61,7 +63,9 @@ export function Documents({ meta, onChange }: { meta: Meta; onChange: () => void
       </div>
       <section className="docs-main">
         <div className="docs-head">
-          <h1>Documents</h1>
+          <h1 ref={heading} tabIndex={-1}>
+            Documents
+          </h1>
           <div className="field">
             <label htmlFor="doc-q">Search by name</label>
             <input id="doc-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -119,8 +123,9 @@ export function Documents({ meta, onChange }: { meta: Meta; onChange: () => void
           onClose={() => setDeleting(null)}
           onDelete={async () => {
             await api.deleteDocument(deleting.id);
-            setDeleting(null);
-            setNotice(`Deleting ${deleting.title || deleting.filename}.`);
+            flushSync(() => setDeleting(null)); // nothing behind an open dialog can take the focus
+            heading.current?.focus(); // the button that opened the dialog goes away with the document
+            setNotice(`Deleted ${deleting.title || deleting.filename}.`);
             reloadJobs();
             reloadDocs();
             onChange();

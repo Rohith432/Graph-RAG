@@ -209,7 +209,11 @@ def score_path(q: dict[str, Any], reply: Reply, names: dict[str, list[str]]) -> 
 def score_answer(q: dict[str, Any], reply: Reply, system: System, evidence: Evidence) -> dict[str, float]:
     """Answer and citation quality. Abstaining on an answerable question scores zero."""
     answer, facts = reply.answer, len({e["fact"] for e in q["evidence"]})
-    retrieved = {item.chunk.id: item.chunk.text for item in reply.retrieval.chunks}
+    result = reply.retrieval
+    retrieved = {item.chunk.id: item.chunk.text for item in result.chunks}
+    shown = {e.chunk_id for a in [*result.assertions, *(a for path in result.paths for a in path.assertions)] for e in a.evidence}
+    if shown - set(retrieved):  # relationship evidence is part of the returned result too
+        retrieved |= {chunk: text for chunk, (_, text) in system.chunks().items() if chunk in shown}
     row = {"abstained": float(answer.abstained)}
     if answer.citations:
         row["citation_validity"] = m.citation_validity([(c.chunk_id, c.quote) for c in answer.citations], retrieved)

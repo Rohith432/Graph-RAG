@@ -122,3 +122,10 @@ export function when(iso: string): string {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }
+
+// ---------- graph ----------
+/** Entities at the end of a visible relationship, and the chosen one. */
+export function linkedOnly<N extends { id: string }>(nodes: N[], edges: { source: string; target: string }[], chosen: string | null): N[] {
+  const ends = new Set(edges.flatMap((e) => [e.source, e.target]));
+  return nodes.filter((n) => ends.has(n.id) || n.id === chosen);
+}

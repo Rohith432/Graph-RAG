@@ -2,6 +2,7 @@ import cytoscape from "cytoscape";
 import fcose from "cytoscape-fcose";
 import { type Ref, useEffect, useImperativeHandle, useRef } from "react";
 import type { GraphEdge, GraphNode } from "./api";
+import { FONT_PX, LABEL_MAX_PX, labelsThatFit } from "./labels";
 import { relationLabel } from "./text";
 import { reducedMotion, type Theme } from "./theme";
 import { colourOf, GROUP_COLOURS, lookOf, NO_GROUP } from "./types";
@@ -35,20 +36,14 @@ function stylesheet(theme: Theme): cytoscape.StylesheetJson {
     {
       selector: "node",
       style: {
-        label: "data(label)",
         width: "data(size)",
         height: "data(size)",
         "background-color": "data(colour)",
         "font-family": '"Atkinson Hyperlegible Next Variable", system-ui, sans-serif',
-        "font-size": 12,
-        "min-zoomed-font-size": 7,
         color: ink.text,
         "text-valign": "bottom",
-        "text-margin-y": 3,
-        "text-max-width": "130px",
         "text-wrap": "ellipsis",
         "text-outline-color": ink.halo,
-        "text-outline-width": 2,
       },
     },
     { selector: "node[points]", style: { shape: "polygon", "shape-polygon-points": "data(points)" as never } },
@@ -79,8 +74,28 @@ function stylesheet(theme: Theme): cytoscape.StylesheetJson {
   ];
 }
 
+/** Names as many entities as fit, in the same size on the screen at every zoom. */
+function drawLabels(cy: cytoscape.Core) {
+  const perPixel = 1 / cy.zoom();
+  const chosen = cy.nodes(".chosen");
+  const spots = cy.nodes().map((n) => {
+    const at = n.renderedPosition();
+    return { id: n.id(), text: n.data("label") as string, x: at.x, y: at.y + n.renderedHeight() / 2, rank: n.data("degree") as number };
+  });
+  const named = labelsThatFit(spots, chosen.nonempty() ? chosen.first().id() : null);
+  cy.batch(() => {
+    cy.nodes().forEach((n) => {
+      n.style(
+        named.has(n.id())
+          ? { label: n.data("label"), "font-size": FONT_PX * perPixel, "text-margin-y": 3 * perPixel, "text-max-width": `${LABEL_MAX_PX * perPixel}px`, "text-outline-width": 2 * perPixel }
+          : { label: "" },
+      );
+    });
+  });
+}
+
 const layout = (animateFrom: boolean) =>
-  ({ name: "fcose", animate: false, randomize: !animateFrom, nodeSeparation: 90, idealEdgeLength: 95, nodeRepulsion: 9000, packComponents: true, padding: 30 }) as unknown as cytoscape.LayoutOptions;
+  ({ name: "fcose", animate: false, randomize: !animateFrom, nodeSeparation: 90, idealEdgeLength: 95, nodeRepulsion: 9000, packComponents: true, padding: 45 }) as unknown as cytoscape.LayoutOptions;
 
 export function GraphCanvas({ nodes, edges, selected, groups, theme, onSelect, ref }: Props) {
   const box = useRef<HTMLDivElement>(null);
@@ -96,9 +111,15 @@ export function GraphCanvas({ nodes, edges, selected, groups, theme, onSelect, r
       else if (e.target.isNode()) select.current({ entity: e.target.id() });
       else select.current({ edge: e.target.id() });
     });
+    let frame = 0;
+    cy.on("zoom layoutstop free", () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => drawLabels(cy));
+    });
     cy.on("mouseover", "node, edge", () => box.current?.classList.add("over"));
     cy.on("mouseout", "node, edge", () => box.current?.classList.remove("over"));
     return () => {
+      cancelAnimationFrame(frame);
       cyRef.current = null;
       cy.destroy();
     };
@@ -121,7 +142,7 @@ export function GraphCanvas({ nodes, edges, selected, groups, theme, onSelect, r
         const at = anchor && kept ? cy.getElementById(anchor).position() : undefined;
         cy.add({
           group: "nodes",
-          data: { id: n.id, name: n.name, label: n.name, colour: NO_GROUP.light, type: n.type, community: n.community_id, size: Math.min(46, 14 + 6 * Math.sqrt(n.degree)), ...(points && { points: points.join(" ") }) },
+          data: { id: n.id, name: n.name, label: n.name, colour: NO_GROUP.light, type: n.type, community: n.community_id, degree: n.degree, size: Math.min(46, 14 + 6 * Math.sqrt(n.degree)), ...(points && { points: points.join(" ") }) },
           ...(at && { position: { x: at.x + Math.random() * 60 - 30, y: at.y + Math.random() * 60 - 30 } }),
         });
       }
@@ -143,16 +164,18 @@ export function GraphCanvas({ nodes, edges, selected, groups, theme, onSelect, r
       });
       cy.style(stylesheet(theme));
     });
+    drawLabels(cy);
   }, [nodes, edges, groups, theme]);
 
   useEffect(() => {
     const cy = cyRef.current!;
     cy.elements().removeClass("faded chosen");
     const el = selected ? cy.getElementById(selected) : cy.collection();
-    if (el.empty()) return;
+    if (el.empty()) return drawLabels(cy);
     const near: cytoscape.CollectionReturnValue = el.group() === "nodes" ? el.closedNeighborhood() : el.union(cy.edges(`[id = ${JSON.stringify(selected)}]`).connectedNodes());
     cy.elements().not(near).addClass("faded");
     el.addClass("chosen");
+    drawLabels(cy);
     const view = cy.extent();
     const b = el.boundingBox();
     const visible = b.x1 >= view.x1 && b.x2 <= view.x2 && b.y1 >= view.y1 && b.y2 <= view.y2;
@@ -163,7 +186,7 @@ export function GraphCanvas({ nodes, edges, selected, groups, theme, onSelect, r
   }, [selected, nodes, edges]);
 
   useImperativeHandle(ref, () => ({
-    fit: () => cyRef.current?.fit(undefined, 30),
+    fit: () => cyRef.current?.fit(undefined, 45),
     zoom: (factor) => {
       const cy = cyRef.current;
       cy?.zoom({ level: cy.zoom() * factor, renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } });

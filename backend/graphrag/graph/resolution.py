@@ -48,6 +48,7 @@ _ACRONYM = re.compile(r"[A-Z][A-Z0-9]{1,5}")
 _NUMBER = re.compile(r"\d+(?:\.\d+)*")
 
 
+@lru_cache(maxsize=65536, typed=True)  # 1 and 1.0 are equal but are written differently
 def stable_id(prefix: str, *parts: object) -> str:
     """Length-prefixed so that no two different part lists can produce the same input."""
     raw = "".join(f"{len(s)}:{s}" for s in ("" if p is None else str(p) for p in parts))
@@ -106,6 +107,8 @@ def _is_short_person(norm: str) -> bool:
 
 def canonical_surface(surfaces: Mapping[str, int], type_: str) -> str:
     """Full forms before short forms, then most frequent, then longest, then alphabetical."""
+    if len(surfaces) == 1:  # most entities
+        return next(iter(surfaces))
     person = type_ == "PERSON"
 
     def rank(s: str) -> tuple:
@@ -116,7 +119,7 @@ def canonical_surface(surfaces: Mapping[str, int], type_: str) -> str:
 
 
 def majority_type(types: Mapping[str, int]) -> str:
-    return min(types, key=lambda t: (-types[t], ENTITY_TYPES.index(t)))
+    return next(iter(types)) if len(types) == 1 else min(types, key=lambda t: (-types[t], ENTITY_TYPES.index(t)))
 
 
 @dataclass(frozen=True)
@@ -158,20 +161,20 @@ class Resolution:
         return self._by_document.get((document_id, key)) or self._whole.get(key)
 
 
-@dataclass
+@dataclass(slots=True)
 class _Node:
-    docs: dict[str, tuple[Counter, Counter]] = field(default_factory=dict)  # document -> (surfaces, types)
+    """Counts per document are plain dicts: every ingestion builds all nodes again, and creating Counters dominated that."""
 
-    def add(self, doc: str, name: str, type_: str) -> None:
-        surfaces, types = self.docs.setdefault(doc, (Counter(), Counter()))
-        surfaces[name] += 1
-        types[type_] += 1
+    docs: dict[str, tuple[dict[str, int], dict[str, int]]] = field(default_factory=dict)  # document -> (surfaces, types)
+    surfaces: Counter = field(default_factory=Counter)  # over all documents
+    types: dict[str, int] = field(default_factory=dict)
 
-    def surfaces(self) -> Counter:
-        return sum((s for s, _ in self.docs.values()), Counter())
-
-    def types(self) -> Counter:
-        return sum((t for _, t in self.docs.values()), Counter())
+    def add(self, doc: str, name: str, type_: str, count: int) -> None:
+        own = self.docs.get(doc)
+        if own is None:
+            own = self.docs[doc] = ({}, {})
+        for counts, value in ((own[0], name), (own[1], type_), (self.surfaces, name), (self.types, type_)):
+            counts[value] = counts.get(value, 0) + count
 
 
 # ---------- pairwise rules ----------
@@ -179,6 +182,7 @@ def _numbers_differ(a: str, b: str) -> bool:
     return _NUMBER.findall(a) != _NUMBER.findall(b)
 
 
+@lru_cache(maxsize=65536)
 def _grams(s: str) -> frozenset[str]:
     return frozenset(s[i : i + 3] for i in range(max(1, len(s) - 2)))
 
@@ -313,10 +317,13 @@ def resolve(
     if strategy not in ("exact", "rules"):
         raise ValueError(f"unknown resolution strategy: {strategy}")
     nodes: dict[Key, _Node] = {}
-    for doc, name, type_ in sorted(mentions):
-        nodes.setdefault((type_group(type_), normalise(name, type_)), _Node()).add(doc, name, type_)
-    surfaces = {k: n.surfaces() for k, n in nodes.items()}
-    types = {k: majority_type(n.types()) for k, n in nodes.items()}
+    for (doc, name, type_), count in sorted(Counter(mentions).items()):
+        key = (type_group(type_), normalise(name, type_))
+        if key not in nodes:
+            nodes[key] = _Node()
+        nodes[key].add(doc, name, type_, count)
+    surfaces = {k: n.surfaces for k, n in nodes.items()}
+    types = {k: majority_type(n.types) for k, n in nodes.items()}
 
     def rank(k: Key) -> tuple:
         short = _is_short_person(k[1]) if k[0] == "PERSON" else any(map(_is_acronym, surfaces[k]))
