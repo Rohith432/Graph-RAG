@@ -1,0 +1,117 @@
+"""Text normalisation, block collection under the character cap, and date recognition."""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from datetime import date
+
+from ..interfaces import IngestError
+from ..models import Block
+
+_NEWLINES = re.compile("\r\n|[\r\x0b\x0c\x85\u2028\u2029]")
+_MONTHS = "january february march april may june july august september october november december".split()
+_MONTH = "(" + "|".join(_MONTHS) + "|" + "|".join(m[:3] for m in _MONTHS) + r")\.?"
+_DATE_LINE = re.compile(r"^[ \t>*_-]*(?:document |publication )?date[*_ \t]*:[*_ \t]*(.+?)[*_ \t]*$", re.I | re.M)
+
+
+def clean(text: str) -> str:
+    """Newlines normalised, control and zero-width (format) characters and lone surrogates dropped, NFC."""
+    text = _NEWLINES.sub("\n", text)
+    text = "".join(c for c in text if c in "\n\t" or unicodedata.category(c) not in ("Cc", "Cf", "Cs"))
+    return unicodedata.normalize("NFC", text)
+
+
+def iso_date(value: str) -> str | None:
+    """A full, unambiguous date only: 2024-03-05, 5 March 2024 or March 5, 2024."""
+    value = value.strip().lower()
+    try:
+        if m := re.match(r"(\d{4})-(\d\d)-(\d\d)(?!\d)", value):
+            return date(*map(int, m.groups())).isoformat()
+        if m := re.match(rf"(\d{{1,2}})(?:st|nd|rd|th)? {_MONTH},? (\d{{4}})\b", value):
+            day, month, year = m.groups()
+        elif m := re.match(rf"{_MONTH} (\d{{1,2}})(?:st|nd|rd|th)?,? (\d{{4}})\b", value):
+            month, day, year = m.groups()
+        else:
+            return None
+        return date(int(year), [x[:3] for x in _MONTHS].index(month[:3]) + 1, int(day)).isoformat()
+    except ValueError:
+        return None
+
+
+def date_line(text: str) -> str | None:
+    for match in _DATE_LINE.finditer(text[:3000]):
+        if found := iso_date(match.group(1)):
+            return found
+    return None
+
+
+class Out:
+    """Collects blocks, metadata and warnings for one document."""
+
+    def __init__(self, max_chars: int):
+        self.blocks: list[Block] = []
+        self.meta: dict[str, object] = {}
+        self.warnings: list[str] = []
+        self._left = max_chars
+
+    def add(self, text: str, kind: str = "text", page: int | None = None, section: str | None = None) -> None:
+        text = clean(text)
+        text = text.strip("\n").rstrip() if kind == "code" else text.strip()
+        if not text:
+            return
+        self._left -= len(text)
+        if self._left < 0:
+            raise IngestError("The document contains more text than the limit allows.")
+        section = " ".join(clean(section).split())[:300] if section else None
+        self.blocks.append(Block(text=text, kind=kind, page=page, section=section or None))
+
+    def paragraphs(self, text: str, kind: str = "text", page: int | None = None, section: str | None = None) -> None:
+        for part in re.split(r"\n[ \t]*\n", _NEWLINES.sub("\n", text)):
+            self.add(part, kind, page, section)
+
+    def set_meta(self, key: str, value: object) -> None:
+        if isinstance(value, str):
+            value = " ".join(clean(value).split())[:300]
+        if value not in (None, ""):
+            self.meta[key] = value
+
+    def table(self, rows, page: int | None = None, section: str | None = None) -> None:
+        """First non-empty row is the header. Rows become 'Header: value; ...' under a 'Columns:' line."""
+        header: list[str] | None = None
+        lines: list[str] = []
+        size = 0
+        for row in rows:
+            cells = [" ".join(clean("" if c is None else str(c)).split()) for c in row]
+            if not any(cells):
+                continue
+            if header is None:
+                header = [c or f"column {i + 1}" for i, c in enumerate(cells)]
+                while cells and not cells[-1]:
+                    cells.pop()
+                    header.pop()
+                continue
+            header += [f"column {i + 1}" for i in range(len(header), len(cells))]
+            lines.append("; ".join(f"{h}: {v}" for h, v in zip(header, cells, strict=False) if v))
+            size += len(lines[-1])
+            if size > self._left:
+                raise IngestError("The document contains more text than the limit allows.")
+        if header:
+            self.add("\n".join(["Columns: " + "; ".join(header), *lines]), "table", page, section)
+
+
+class Headings:
+    """Tracks the heading path."""
+
+    def __init__(self) -> None:
+        self._stack: list[tuple[int, str]] = []
+
+    def push(self, level: int, title: str) -> str | None:
+        while self._stack and self._stack[-1][0] >= level:
+            self._stack.pop()
+        self._stack.append((level, " ".join(title.split())[:120]))
+        return self.path
+
+    @property
+    def path(self) -> str | None:
+        return " > ".join(t for _, t in self._stack) or None

@@ -1,0 +1,56 @@
+TRANSCRIPT (automatic, lightly corrected). "Low Water", episode 61. Recorded 30 August 2024.
+Speakers: HOST = Gwen Abara. GUEST = Yusuf Adeyemi.
+
+HOST: Okay, are we, is that on? Is the red one on? Okay. Hello, welcome, this is Low Water, I'm Gwen Abara, it's, um, it's Friday, it's raining, and, you know, if you hear a dog that's the neighbour's dog, that's not, we don't have a dog. So. Right. With me is Yusuf Adeyemi, who, well, who are you?
+
+GUEST: Ha. Hello. I'm Yusuf. I run Pelagic Robotics. I started it, gosh, ten years ago, in 2014, in my aunt's boat shed in Kestrel Bay, and we're still about, what, two hundred metres from the boat shed.
+
+HOST: And did your aunt ever get the shed back?
+
+GUEST: She did not. She got shares. She says she would rather have had the shed.
+
+HOST: [laughs] Okay so, sorry, hang on, there's a, my notes have gone. Right. People know you for the yellow robot.
+
+GUEST: Brineback, yeah. So Brineback is, um, it's a tethered vehicle, it's about the size of a, like a chest freezer? A chest freezer with opinions. And the clever bit isn't actually the vehicle, the clever bit is how it talks. Because underwater you've got no radio, you've got, you know, you've got mud, and so we made this thing called Murmur, which is a, it's basically a protocol, it's sound. Everybody thinks we bought that in. We didn't. We wrote it.
+
+HOST: And other people can use it?
+
+GUEST: Not at the moment, no. We'd like to open it up. We've talked to the Open Grid people about that, we're not members, we sort of, we applied once and then it was, honestly it was a paperwork thing. Maybe next year. That's not an announcement! Please don't, somebody will write that down as an announcement.
+
+HOST: Somebody will write down the dog.
+
+GUEST: Right.
+
+HOST: So I have to ask. Meridian. There was a thing in the paper in the spring.
+
+GUEST: There was a thing in the paper. Um. So, no. We are not being bought by Meridian. They're a customer, they're a very good customer, they moved all their inspection over to us in July, which, we had to hire eleven people. But no, nobody made an offer. I found out from the paper like everybody else. My mother rang me. She was delighted. I had to un-delight her.
+
+HOST: And Deepwell? Are they, is it friendly?
+
+GUEST: It's, we compete with Deepwell, sure. They make a crawler, the Lanternfish, and it's a good machine, it holds on to the turbine with, like, feet. We swim, they crawl. I'd say it's friendly. Their chief exec, Halvor Nygaard, he sent us a cake when the canal thing happened. In Vellin. When we got everybody wet.
+
+HOST: I was there, I got wet.
+
+GUEST: I'm sorry. I'm a bit sorry.
+
+HOST: Let's do the night of the storm, because, I mean, you were out there afterwards.
+
+GUEST: After, yeah. Not during, nobody was out during. So Edda goes through on the, it's the ninth of November, and then about four days later the sea lets us in, and we put two vehicles down. And we found two blades. The third one, I don't know, it's in Norway by now. And what I remember is how ordinary it looked. You'd expect it to look like a disaster. It looked like a bicycle that someone had left out.
+
+HOST: And it wasn't the turbines.
+
+GUEST: No, it was software. It's in the report. I'm not going to, you know, I like the people at Fennimore, I don't want to go through all that. They fixed it by Christmas.
+
+HOST: Who owns you? Is that rude?
+
+GUEST: No, it's fine. So it's me, it's my aunt, it's the staff, and it's Ashgrove Capital, who have just under a fifth. They came in in 2021. They've been, they've been fine, they ask good questions. They don't run it. I run it.
+
+HOST: What's next?
+
+GUEST: So we've got a thing called, we're calling it Brineback Mk III at the moment, and that should do without the tether. Should. We haven't built it. There's a drawing of it and there's a person called Ilse who believes in it.
+
+HOST: Every project needs an Ilse.
+
+GUEST: Every project needs an Ilse. Ilse Marchetti, she's our head of field operations, she'll be furious that I said that.
+
+HOST: Okay, we're, I think we've got a train to, is it the quarter past? It's the quarter past. Thank you, Yusuf. This was Low Water. If you liked it tell someone, if you didn't like it, tell the dog.

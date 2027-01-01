@@ -1,0 +1,37 @@
+# Connection Working Group – notes of meeting 7
+
+Northlight Grid Authority, Room 3.12, Ostmere. 18 January 2024, 10:00 to 12:20. Status: agreed.
+
+## Present
+
+| Name | Organisation | Role |
+| --- | --- | --- |
+| Mireille Castagne | Northlight Grid Authority | Chief engineer, chairing |
+| Erik Lindqvist | Meridian Power Group | Chief financial officer |
+| Davit Maro | Quillon Batteries | Chief technology officer |
+| Jonas Achterberg | Fennimore Labs | Lead maintainer, Loomgrid |
+| Lena Okonjo | CVIES | Director |
+
+Apologies were received from Paul Brandt, who as Director-General of the Authority normally opens the January session.
+
+## 1. Matters arising
+
+The NGA confirmed that the study of the Brannick substation is finished. Castagne noted that the Authority had run it in Loomgrid for the first time instead of its in-house tool, and that the two agreed to within two per cent. Achterberg asked whether the input files could be published. Action on Castagne to check.
+
+## 2. Project Lantern
+
+Maro, who leads Project Lantern, reported that forty of the sixty Ironleaf racks are in place. Cold-weather behaviour is better than modelled. He asked that the Authority not quote the preliminary efficiency figure, since it excludes pumping losses.
+
+Okonjo said the metering team from the institute would be on site from 5 February. She also corrected the previous minutes: CVIES does not own the site, it only has access to it. The land belongs to the utility.
+
+Lindqvist raised the cost of the second transformer. After some discussion the group agreed that Meridian will carry the cost and recover it through the normal tariff route. He added, in answer to a question from Maro, that he and Hana Lindqvist of Quillon are not related and that he had declared this already because people kept asking.
+
+## 3. Forecasting
+
+There was a short exchange about whether to move from Harrow to an alternative. Nobody had a concrete alternative. Item closed.
+
+## 4. Any other business
+
+Storm Edda. The Authority thanked control-room staff for their work over the night of 9 November 2023. The safety board's report is expected in the spring and nobody present wished to guess at its contents.
+
+Next meeting: 14 March 2024, hosted by Fennimore Labs at its offices in Vellin.

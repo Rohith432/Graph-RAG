@@ -1,0 +1,52 @@
+{
+  "document": "Shared component manifest, Skerry Point control room",
+  "issued": "2023-08-21",
+  "issued_by": "Meridian Power Group",
+  "description": "What runs where, who to call, and what breaks when something else breaks. Maintained by hand, so check the date before you trust it.",
+  "components": [
+    {
+      "name": "Kelpie",
+      "version": "2.1",
+      "kind": "turbine controller",
+      "vendor": "Fennimore Labs",
+      "requires": ["SpindleDB"],
+      "note": "Kelpie will not start if SpindleDB is unreachable. This is by design and we have asked for the design to be changed."
+    },
+    {
+      "name": "SpindleDB",
+      "version": "5.4",
+      "kind": "time-series database",
+      "vendor": "Open Grid Foundation",
+      "requires": [],
+      "note": "Two instances in the control room, one on the shore station."
+    },
+    {
+      "name": "Harrow",
+      "version": "3.9",
+      "kind": "forecast engine",
+      "vendor": "Tessera Analytics",
+      "requires": ["SpindleDB"],
+      "note": "Harrow does not talk to Kelpie. Forecasts are read by people, not by turbines."
+    },
+    {
+      "name": "Loomgrid",
+      "version": "4.0",
+      "kind": "grid simulator",
+      "vendor": "Fennimore Labs",
+      "requires": ["SpindleDB", "Gridwords"],
+      "note": "Used off line by the planning desk. Not part of the control loop."
+    },
+    {
+      "name": "Brineback",
+      "version": "Mk II",
+      "kind": "inspection robot",
+      "vendor": "Pelagic Robotics",
+      "requires": ["Murmur"],
+      "note": "Murmur is the acoustic link protocol that Pelagic Robotics designed for work in turbid water. The robot carries its own controller and does not use Kelpie."
+    }
+  ],
+  "contacts": [
+    {"name": "Ottilie Brandvold", "employer": "Meridian Power Group", "role": "control room manager"},
+    {"name": "Jonas Achterberg", "employer": "Fennimore Labs", "role": "escalations for Kelpie and Loomgrid"}
+  ]
+}

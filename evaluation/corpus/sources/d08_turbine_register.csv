@@ -1,0 +1,8 @@
+site,operator,model,units,location,commissioned,status,remarks
+Skerry Point Array,Meridian Power Group,Tidewheel 4,24,Skerry Sound,2022-10-04,operating,Shut down 2023-11-09 to 2024-02-02 after the Skerry Point incident
+Kestrel Bay Pilot,Tessera Tidal,Tidewheel 4,4,Kestrel Bay,2020-06-18,operating,Used for Brineback survey trials in 2021
+Harbour Mouth Demonstrator,Ostmere University,Tidewheel 3,1,Port Halvern,2013-09-02,retired,Removed 2019; rotor kept at the maritime museum
+Lower Tarn Barrage,Corvane Hydro,Corvane D2,6,Lower Tarn,2019-03-27,operating,Ducted units; controller is Corvane's own and not Kelpie
+Gannet Race,Corvane Hydro,Corvane D2,10,Gannet Race,,planned,Consent application lodged with the Northlight Grid Authority 2024-01-15
+Skerry Point Extension,Meridian Power Group,Tidewheel 5,12,Skerry Sound,,planned,Depends on certification of the turbine; no order has been signed
+Vellin Lock Trial,Fennimore Labs,Tidewheel 3,1,Vellin,2017-05-11,retired,Test bed for the first version of Kelpie

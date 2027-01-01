@@ -1,0 +1,44 @@
+{
+  "as_of": "2027-01-01",
+  "unit": "USD per million tokens",
+  "source": "research/notes/R6-caching-tokens.md. Anthropic limits: platform.claude.com/docs/en/about-claude/models/overview (read 2027-01-01). null = not known; an unknown price makes the cost null, never 0.",
+  "notes": {
+    "verified": "false = the id string is a guess from the display name and may be rejected by the API",
+    "cache_read / cache_write": "multipliers on the input price",
+    "long_context": "different prices when the whole prompt exceeds 'above' tokens",
+    "google": "prices come from the Google Cloud enterprise page (copy of 2026-10-27), not the Developer API page",
+    "xai": "cached input costs 0.10 to 0.25 of input depending on the model; the per-model value was not recorded",
+    "openrouter": "ids and prices were not read; set GRAPHRAG_MODEL_SMALL, _MEDIUM and _LARGE"
+  },
+  "tiers": {
+    "anthropic": {"small": "claude-haiku-5-5", "medium": "claude-sonnet-5-6", "large": "claude-opus-5-6"},
+    "openai": {"small": "gpt-6-luna", "medium": "gpt-6.1-terra", "large": "gpt-6.2-sol"},
+    "google": {"small": "gemini-3.5-flash-lite", "medium": "gemini-3.8-flash", "large": "gemini-4-argon"},
+    "xai": {"small": "grok-4.3", "medium": "grok-4.7", "large": "grok-4.7"},
+    "openrouter": {}
+  },
+  "models": {
+    "anthropic": {
+      "claude-haiku-5-5": {"verified": true, "context": 1000000, "max_output": 128000, "input": 0.10, "output": 0.50, "cache_read": 0.1, "cache_write": 1.25, "long_context": {"above": 100000, "input": 0.50, "output": 2.50}},
+      "claude-sonnet-5-6": {"verified": true, "context": 1000000, "max_output": 128000, "input": 2, "output": 10, "cache_read": 0.05, "cache_write": 1.25},
+      "claude-opus-5-6": {"verified": true, "context": 1000000, "max_output": 128000, "input": 4, "output": 20, "cache_read": 0.05, "cache_write": 1.25},
+      "claude-fable-5-2": {"verified": true, "context": 1000000, "max_output": 128000, "input": 8, "output": 40, "cache_read": 0.025, "cache_write": 1.25}
+    },
+    "openai": {
+      "gpt-6-luna": {"verified": true, "context": null, "max_output": null, "input": 0.10, "output": 0.50, "cache_read": 0.1, "cache_write": 1.25, "long_context": {"above": 272000, "input": null, "output": null}},
+      "gpt-6.1-terra": {"verified": true, "context": null, "max_output": null, "input": 1, "output": 5, "cache_read": 0.05, "cache_write": 1.25, "long_context": {"above": 272000, "input": null, "output": null}},
+      "gpt-6.2-sol": {"verified": true, "context": null, "max_output": null, "input": 2, "output": 10, "cache_read": 0.05, "cache_write": 1.25, "long_context": {"above": 272000, "input": null, "output": null}},
+      "gpt-6.3-astra": {"verified": true, "context": null, "max_output": null, "input": 8, "output": 40, "cache_read": 0.1, "cache_write": 1.25, "long_context": {"above": 272000, "input": null, "output": null}}
+    },
+    "google": {
+      "gemini-3.5-flash-lite": {"verified": false, "context": null, "max_output": null, "input": 0.30, "output": 2.50, "cache_read": null, "cache_write": null},
+      "gemini-3.8-flash": {"verified": true, "context": null, "max_output": null, "input": 1.50, "output": 7.50, "cache_read": 0.1, "cache_write": null},
+      "gemini-4-argon": {"verified": false, "context": null, "max_output": null, "input": 4, "output": 20, "cache_read": 0.05, "cache_write": null}
+    },
+    "xai": {
+      "grok-4.3": {"verified": true, "context": null, "max_output": null, "input": 1.25, "output": 2.50, "cache_read": null, "cache_write": null, "long_context": {"above": 200000, "input": null, "output": null}},
+      "grok-4.7": {"verified": true, "context": null, "max_output": null, "input": 2, "output": 6, "cache_read": null, "cache_write": null, "long_context": {"above": 200000, "input": null, "output": null}}
+    },
+    "openrouter": {}
+  }
+}
