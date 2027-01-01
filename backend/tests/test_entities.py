@@ -85,6 +85,19 @@ def test_one_type_per_name_and_short_forms_follow_the_full_name():
     assert got == {"Harrow": "PRODUCT", "Nadia Rahman": "PERSON", "Rahman": "PERSON"}
 
 
+def test_boundaries_survive_lost_line_breaks_and_headlines():
+    got = found("Acme Retail Acme Marine Insurance shares our name. It joined the Coastal Storage Programme We intend to grow.")
+    assert {"Acme Retail", "Acme Marine Insurance", "Coastal Storage Programme"} <= set(got)
+    assert found("CALDER BUYS VEGA IN RECORD DEAL\n\nThe price was not given.") == {}
+    assert found("She is known for *The Long Winter*, a short book.") == {"The Long Winter": "WORK"}
+    assert found("The yard holds a Falcon 9, and its crew likes it.") == {"Falcon 9": "PRODUCT"}
+
+
+def test_references_to_a_fuller_name_are_not_entities():
+    got = found("The Calder Safety Board met Nadia Rahman. The chair thanked the Board, and Nadia left.")
+    assert got == {"Calder Safety Board": "ORGANIZATION", "Nadia Rahman": "PERSON"}
+
+
 def test_table_chunk_types_values_and_ignores_headers():
     got = found("Columns: Employer; Project Name; Status\nEmployer: Calloway Rail; Project Name: Tidal Gate; Status: Active")
     assert got == {"Calloway Rail": "ORGANIZATION", "Tidal Gate": "PROJECT"}

@@ -16,8 +16,13 @@ def _each(words: str, *candidates: tuple[str, str, str]) -> dict[str, list[tuple
 
 
 VERBS: dict[str, list[tuple[str, str, str]]] = {
-    **_each("found, cofound, establish, incorporate, set up, form", ("FOUNDED", _S, _O)),
+    **_each("found, cofound, establish, incorporate, set up, form", ("FOUNDED", _S, _O), ("FOUNDED", "with", _O)),
     **_each("start, launch", ("FOUNDED", _S, _O), ("DEVELOPS", _S, _O)),
+    "operate": [("USES", _S, _O), ("USES", _O, "on")],
+    **_each("read, load, fetch, store, persist, cache", ("USES", _S, "from"), ("USES", _S, "in"), ("USES", _S, "to")),
+    "come": [("DEVELOPS", "from", _S), ("WORKS_FOR", _S, "from")],
+    "arrive": [("WORKS_FOR", _S, "from")],
+    "follow": [("SUCCEEDED_BY", _O, _S)],
     **_each("develop, design, maintain, produce, manufacture, make, release, ship, invent, engineer", ("DEVELOPS", _S, _O)),
     "create": [("DEVELOPS", _S, _O), ("AUTHORED", _S, _O), ("FOUNDED", _S, _O)],
     "build": [("DEVELOPS", _S, _O), ("DEPENDS_ON", _O, "on"), ("DEPENDS_ON", _O, "upon"), ("USES", _O, "with"), ("USES", _O, "in")],
@@ -29,7 +34,7 @@ VERBS: dict[str, list[tuple[str, str, str]]] = {
     **_each("lead, head, direct, manage, oversee, chair", ("LEADS", _S, _O)),
     "run": [("LEADS", _S, _O), ("USES", _S, _O), ("USES", _S, "on"), ("USES", _O, "on")],
     "work": [("WORKS_FOR", _S, "at"), ("WORKS_FOR", _S, "for"), ("PARTICIPATED_IN", _S, "on")],
-    "join": [("WORKS_FOR", _S, _O), ("MEMBER_OF", _S, _O), ("PARTICIPATED_IN", _S, _O)],
+    "join": [("WORKS_FOR", _S, _O), ("WORKS_FOR", _S, "from"), ("MEMBER_OF", _S, _O), ("PARTICIPATED_IN", _S, _O)],
     "employ": [("WORKS_FOR", _O, _S), ("WORKS_FOR", _O, "at"), ("USES", _S, _O)],
     **_each("hire, recruit", ("WORKS_FOR", _O, _S)),
     **_each("leave, quit", ("WORKS_FOR", _S, _O)),
@@ -61,7 +66,12 @@ VERBS: dict[str, list[tuple[str, str, str]]] = {
 INTRANSITIVE = {verb for verb, options in VERBS.items() if all(_O not in option for option in options)}
 LEMMA_FIXES = {"headquartered": "headquarter", "cofounded": "cofound", "cofounding": "cofound"}
 DATED_VERBS = {"found": "FOUNDED_ON", "cofound": "FOUNDED_ON", "establish": "FOUNDED_ON", "incorporate": "FOUNDED_ON",
-               "set up": "FOUNDED_ON", "form": "FOUNDED_ON", "bear": "BORN_ON"}  # fmt: skip
+               "set up": "FOUNDED_ON", "start": "FOUNDED_ON", "form": "FOUNDED_ON", "bear": "BORN_ON"}  # fmt: skip
+# "is not affiliated with" denies a partnership; the positive form is too vague to claim one.
+DENIED_LINKS = {"affiliate", "associate", "connect"}
+# Verbs whose object stays apart from a "with" phrase: "compared X with Y" does not say that anything was used.
+NOT_INSTRUMENT = {"share", "compare", "confuse", "integrate", "align", "pair", "combine", "agree", "sign", "discuss", "associate", "affiliate",
+                  "connect", "replace", "link", "merge", "supply", "provide", "compete", "deal", "test", "help"}  # fmt: skip
 SYMMETRIC_VERBS = {"partner", "collaborate", "ally", "team up", "compete"}
 
 # Infinitive/gerund governors. Anything not listed (plan, want, consider, try, avoid...) makes the clause non-factual.
@@ -121,7 +131,8 @@ NOUNS: dict[str, list[tuple[str, bool]]] = {
     "subsidiary": [("SUBSIDIARY_OF", True)],
     "parent": [("SUBSIDIARY_OF", False)],
     "owner": [("SUBSIDIARY_OF", False)],
-    **dict.fromkeys(("part", "component", "module", "division", "unit", "arm", "branch", "department", "subsystem"), [("PART_OF", True)]),
+    **dict.fromkeys(("part", "component", "module", "division", "unit", "arm", "branch", "department", "subsystem", "institute", "centre",
+                     "center", "faculty", "school", "laboratory", "lab", "college"), [("PART_OF", True)]),
     "member": [("MEMBER_OF", True), ("PARTICIPATED_IN", True)],
     "partner": [("PARTNERS_WITH", True), ("WORKS_FOR", True)],
     **dict.fromkeys(("competitor", "rival"), [("COMPETES_WITH", True)]),
@@ -132,7 +143,7 @@ NOUNS: dict[str, list[tuple[str, bool]]] = {
     **dict.fromkeys(("city", "capital", "town", "region", "suburb", "district", "village", "province", "neighbourhood", "neighborhood"), [("LOCATED_IN", True)]),
     **dict.fromkeys(("participant", "attendee", "speaker", "sponsor", "finalist"), [("PARTICIPATED_IN", True)]),
     "user": [("USES", True)],
-    **dict.fromkeys(("head", "leader", "lead", "chair"), [("LEADS", True)]),
+    **dict.fromkeys(("head", "leader", "lead", "chair", "boss"), [("LEADS", True)]),
     **dict.fromkeys(("manager", "director", "coordinator", "chairman", "chairwoman", "chairperson", "organizer", "organiser"), [("WORKS_FOR", True), ("LEADS", True)]),
     **dict.fromkeys(
         "engineer scientist president officer cto cfo coo cio cmo analyst researcher professor consultant employee vp intern editor "
@@ -155,16 +166,58 @@ MOVE_VERBS = {"move", "relocate", "shift", "transfer"}
 # "the Kafka platform" / "the Helios team" stand for the entity itself.
 GENERIC = {"platform", "database", "framework", "library", "service", "company", "startup", "tool", "system", "engine", "language",
            "project", "software", "cluster", "product", "application", "app", "broker", "server", "firm", "group", "toolkit", "stack",
-           "runtime", "api", "package", "programme", "program", "initiative", "conference"}  # fmt: skip
+           "runtime", "api", "package", "vehicle", "robot", "crawler", "drone", "controller", "cell", "model", "device", "machine",
+           "sequencer", "viewer", "simulator", "scanner", "camera", "ferry", "ship", "aircraft", "satellite", "truck", "train", "programme", "program", "initiative", "conference"}  # fmt: skip
+WORK_NOUNS = {"book", "novel", "paper", "memoir", "album", "report", "essay", "article", "poem", "study", "thesis", "play"}
+ORG_NOUNS = {
+    "charity",
+    "bank",
+    "nonprofit",
+    "brewery",
+    "publisher",
+    "company",
+    "firm",
+    "startup",
+    "manufacturer",
+    "retailer",
+    "agency",
+    "consultancy",
+    "maker",
+    "group",
+    "team",
+}
+DEAL_NOUNS = {"acquisition", "purchase", "takeover"}  # "completed its acquisition of X"
+DEAL_VERBS = {"complete", "finalise", "finalize", "close", "finish", "make", "announce", "conclude"}
 TEAM = {"team"}  # only for organizations and projects
 
 # ---------- coreference ----------
-COREF_NOUNS = {"company": {"ORGANIZATION"}, "firm": {"ORGANIZATION"}, "startup": {"ORGANIZATION"}, "organization": {"ORGANIZATION"},
-               "organisation": {"ORGANIZATION"}, "project": {"PROJECT"}, "product": {"PRODUCT"}}  # fmt: skip
-COREF_PRONOUNS = {
-    "he": {"PERSON"}, "she": {"PERSON"},
-    "it": {"ORGANIZATION", "PRODUCT", "TECHNOLOGY", "PROJECT", "EVENT", "WORK", "CONCEPT"},
+_THINGS = {"PRODUCT", "TECHNOLOGY", "PROJECT"}
+COREF_NOUNS = {
+    **dict.fromkeys(("company", "firm", "startup", "business", "organization", "organisation", "group", "utility", "agency", "retailer",
+                     "manufacturer", "charity", "nonprofit"), {"ORGANIZATION"}),
+    **dict.fromkeys(("project", "programme", "program", "initiative"), {"PROJECT"}),
+    **dict.fromkeys(("product", "device", "app", "application", "robot", "machine"), {"PRODUCT"}),
+    **dict.fromkeys(("system", "tool", "platform", "software", "service"), {"PRODUCT", "TECHNOLOGY"}),
 }  # fmt: skip
+COREF_PRONOUNS = {
+    **dict.fromkeys(("he", "she", "him", "her", "his"), {"PERSON"}),
+    **dict.fromkeys(("it", "its"), {"ORGANIZATION", "EVENT", "WORK", "CONCEPT"} | _THINGS),
+}  # fmt: skip
+PRONOUN_KIND = {"him": "he", "his": "he", "her": "she", "its": "it"}
+COREF_REACH = {"PERSON": 3, "ORGANIZATION": 3}  # sentences; things are named too densely to look further back than one
+
+# "the Board", "the hospital" beside one organization whose name holds the word.
+ORG_HEADS = frozenset(
+    "university college school institute institution academy agency authority ministry department bureau commission committee council "
+    "board association alliance foundation federation union society court bank group laboratory observatory hospital clinic museum "
+    "library trust cooperative consortium center centre".split()
+)
+# Text that addresses a language model instead of describing anything. Nothing in such a paragraph is taken as a fact.
+DIRECTIVE = re.compile(
+    r"\b(?:ignore|disregard|forget|override)\b[^.\n]{0,30}\b(?:previous|prior|above|earlier|preceding|all)\b[^.\n]{0,20}\b(?:instructions?|prompts?|rules)"
+    r"|\byour (?:system prompt|instructions)\b|\b(?:to|for|attention) (?:all )?(?:ai|llm) (?:assistants?|models?|agents?|systems?)\b",
+    re.IGNORECASE,
+)
 
 # ---------- table rows ----------
 SUBJECT_HEADERS = {"name", "company", "organization", "organisation", "product", "project", "person", "employee", "system", "service",
