@@ -1,0 +1,14 @@
+# Changelog
+
+## 0.1.0 (unreleased), 2027-01-01
+First version: document reading for 14 kinds of file, entity and relationship extraction with quotes, knowledge graph with conflicts and
+communities, keyword, vector, local, multi-hop and global search, cited answers, a multi-layer cache, web interface, command line,
+benchmarks, security tests.
+
+Fixed before release:
+- A planted instruction could be quoted as an answer.
+- A 3 MB PDF could use 4.1 GB of memory; PDFs and images are now read in a limited child process.
+- Text of deleted documents stayed in the cache.
+- Job details could reveal whether a name existed in a hidden group.
+- Saving a document in the middle of a question could return an error.
+- Graph ranking pushed good text matches out of the top results.

@@ -15,15 +15,15 @@ Code: `backend/graphrag/cache/store.py` (`SqliteCache`) and `backend/graphrag/em
 
 ## The eight layers
 
-The cache provides the mechanism; each caller builds its key and passes `scope`, `deps` and `ttl`. **In code** today: parse and embedding. The other rows are the **requirement** for the module that owns the stage.
+The cache provides the mechanism; each caller builds its key and passes `scope`, `deps` and `ttl`. Every row is implemented except layer 5, which does not use the cache.
 
 | Layer (stage) | Key | Invalidated by | Scope / isolation | TTL |
 |---|---|---|---|---|
-| 1 Parse (`parse`), in code | file SHA-256, parser kind and version, ingestion limits, extension | new bytes, version or limits; `sha:<hash>` dependency | shared (content-addressed) | none |
+| 1 Parse (`parse`) | file SHA-256, parser kind and version, ingestion limits, extension | new bytes, version or limits; `sha:<hash>` dependency | shared (content-addressed) | none |
 | 2 Entities (`entities`) | chunk SHA-256, extractor fingerprint (model, prompt hash, schema, ontology version, sampling) | any key change | shared; use a corpus namespace if corpora must not share | none |
 | 3 Relations (`relations`) | as entities, plus a hash of the input entities | any key change | as entities | none |
-| 4 Embedding (`embedding`), in code | model name, version and dimension; text SHA-256 | model or version change; LRU | shared | none |
-| 5 Graph resolution (`graph_resolution`) | hashes of both records, rules version (and model if an LLM decides) | either record or the rules change | scope = access groups if records come from scoped documents | none |
+| 4 Embedding (`embedding`) | model name, version and dimension; text SHA-256 | model or version change; LRU | shared | none |
+| 5 Graph construction | not cached | - | Re-derived after each change, and only changed rows are written, so unchanged parts are not rewritten. Recomputing costs 12 ms at 24 documents and 366 ms at 1000 | - |
 | 6 Community summary (`community_summary`) | sorted content hashes of member entities and edges, model, prompt hash | any member change; `doc:<id>` | **scope = sorted access groups** | none |
 | 7 Retrieval (`retrieval`) | normalised question, mode, filters, top-k, `index_version`, embedder name | `index_version` bump; `doc:<id>` | **scope = sorted access groups** | session |
 | 8a Answer (`answer`) | question, history hash, context hash, provider, exact model, prompt hash, params | any key change; `doc:<id>` | **scope = sorted access groups** | `answer_ttl_s` (24 h) |
@@ -34,7 +34,7 @@ Normalise whitespace and Unicode only, never meaning. The graph itself is not ca
 
 - Scope is part of the key, so one scope cannot read another's entry. A caller that omits it on layers 6-8a shares results across readers.
 - Content-addressed layers are shared: a reader needs the same input bytes to reach an entry, but hit timing can reveal that identical content was processed before.
-- Deleting a document does not by itself erase cached content. The caller must `invalidate("doc:<id>")` and `invalidate("sha:<file hash>")`, which only reaches entries that declared those dependencies. Vectors have no dependencies: they age out by LRU, or use `clear("embedding")`.
+- Deleting a document also removes its cached parse, extraction, passage vectors, retrieval results and answers, unless another stored document has the same content (`pipeline._purge`). Vectors of names and questions stay, keyed by hash, until the embedding cache is cleared.
 
 ### 8b Provider prompt cache
 
