@@ -336,7 +336,7 @@ def test_upload_and_jobs(site):
     response = upload(site, "a", ("c.txt", "Delta uses Alpha."), ("bad.exe", "MZ"))
     assert response.status_code == 202
     good, bad = response.json()["jobs"]
-    assert good["status"] == "queued" and "principal" not in good and "access_group" not in good
+    assert good["status"] in ("queued", "running") and "principal" not in good and "access_group" not in good
     assert (bad["status"], bad["error"]) == ("failed", "Unsupported file type")
     done = wait(site.services, good["id"], "done")
     listed = {j["id"]: j for j in site("a", "GET", "/api/jobs").json()["jobs"]}

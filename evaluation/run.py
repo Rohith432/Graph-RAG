@@ -83,10 +83,18 @@ def describe(args: argparse.Namespace) -> Result:
 
 
 # ---------- shared steps ----------
+EXTRACTION = "offline"  # or the name of a folder in evaluation/recordings (--extraction)
+
+
 def corpus_system(work: Path, name: str, **overrides: Any) -> tuple[System, float]:
     """A fresh index of the whole corpus."""
     paths = build_corpus.build(work / "corpus")
-    system = System(work / name, overrides)
+    if EXTRACTION == "offline":
+        system = System(work / name, overrides)
+    else:
+        from . import recorded
+
+        system = System(work / name, overrides, build=recorded.build_with(EXTRACTION))
     return system, system.ingest(paths, {doc_id: doc["access_group"] for doc_id, doc in documents().items()})
 
 
@@ -467,6 +475,7 @@ def arguments(argv: list[str] | None = None) -> argparse.Namespace:
         command = commands.add_parser(name)
         command.add_argument("--split", choices=["dev", "test"], default="dev")
         command.add_argument("--out", type=Path, default=ROOT / "runs")
+        command.add_argument("--extraction", default="offline", help="offline, or a folder in evaluation/recordings")
         if name in ("retrieval", "answers", "external"):
             command.add_argument("--modes", nargs="+", choices=MODES, default=MODES)
         if name == "external":
@@ -479,14 +488,16 @@ def arguments(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> Path:
+    global EXTRACTION
     args = arguments(argv)
+    EXTRACTION = args.extraction
     if found := validate_gold.problems(validate_gold.load()):
         sys.exit("The gold files are invalid:\n" + "\n".join(found))
     start, run = time.perf_counter(), describe(args)
     with tempfile.TemporaryDirectory(prefix="graphrag-eval-") as work:
         results = {"run": run, **COMMANDS[args.command](args, Path(work))}
     results["total_seconds"] = time.perf_counter() - start
-    out = args.out / f"{datetime.now(UTC):%Y%m%dT%H%M%S}-{args.command}-{args.split}"
+    out = args.out / f"{datetime.now(UTC):%Y%m%dT%H%M%S}-{args.command}-{args.split}-{args.extraction}"
     out.mkdir(parents=True)
     (out / "results.json").write_text(json.dumps(results, indent=1, default=str) + "\n")
     (out / "report.md").write_text(report(results))
