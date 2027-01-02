@@ -1,6 +1,6 @@
-"""Train and cross-validate the local intent model. Run from the repo root: .venv/bin/python scripts/train_intent.py [--minilm]
+"""Train and cross-validate the local intent model. Run from the repo root: .venv/bin/python scripts/train_intent.py [--compare]
 
-Needs only NumPy and SciPy. Folds never split a paraphrase family. The penalty and all thresholds are chosen in inner folds, so the outer
+Needs NumPy, SciPy and the MiniLM files (scripts/fetch_models.py). Folds never split a paraphrase family. The penalty and all thresholds are chosen in inner folds, so the outer
 scores are not tuned on their own test messages. The rules were written with the training file in view: scores that include rules are
 optimistic, and only a separately written test set can correct that.
 """
@@ -145,39 +145,48 @@ class Tfidf:
 
 
 class Dense:
-    """MiniLM vectors with the same linear heads, or with the nearest class centroid."""
+    """MiniLM vectors with the same linear heads."""
 
-    def __init__(self, vectors: dict[str, np.ndarray], centroid: bool):
-        self.name, self.vectors, self.centroid = f"minilm-{'centroid' if centroid else 'linear'}", vectors, centroid
+    name = "minilm"
 
-    def fit(self, rows: list[Example], penalty: float):
+    def __init__(self, vectors: dict[str, np.ndarray]):
+        self.vectors = vectors
+
+    def fit(self, rows: list[Example], penalty: float) -> _DenseModel:
         x = np.stack([self.vectors[body(r.text)] for r in rows]).astype(np.float64)
-        if not self.centroid:
-            return _DenseModel(self.vectors, *heads(x, rows, penalty / 10))
-        asks = [i for i, r in enumerate(rows) if r.gate == "question"]
-
-        def centre(chosen: list[int]) -> np.ndarray:
-            mean = x[chosen].mean(axis=0)
-            return mean / np.linalg.norm(mean)
-
-        columns = [centre([i for i, r in enumerate(rows) if r.gate == g]) for g in rt.GATES]
-        columns += [centre([i for i in asks if rows[i].route == r]) for r in rt.ROUTES]
-        for flag in rt.FLAGS:
-            columns.append(
-                centre([i for i in asks if flag in rows[i].flags]) - centre([i for i in asks if flag not in rows[i].flags])
-            )
-        scale = 1 / penalty * 3  # cosine differences are small; the scale only matters for thresholds
-        return _DenseModel(self.vectors, np.stack(columns, axis=1) * scale, np.zeros(len(columns)))
+        return _DenseModel(self.vectors, *heads(x, rows, penalty / 10))
 
 
 class _DenseModel:
     def __init__(self, vectors, w, b):
-        self.vectors, self.w, self.b, self.thresholds = vectors, w, b, {}
+        self.vectors, self.w, self.b, self.thresholds = vectors, np.round(w, DECIMALS), np.round(b, DECIMALS), {}
 
     def scores(self, text: str):
         z = self.vectors[text] @ self.w + self.b
         g, r = len(rt.GATES), len(rt.GATES) + len(rt.ROUTES)
         return rt._softmax(z[:g]), rt._softmax(z[g:r]), 1 / (1 + np.exp(-z[r:]))
+
+
+class Both:
+    """What the application uses: the mean of the two logits."""
+
+    name = "tfidf+minilm"
+
+    def __init__(self, sparse_kind: Tfidf, dense: Dense):
+        self.sparse_kind, self.dense = sparse_kind, dense
+
+    def fit(self, rows: list[Example], penalty: float) -> rt.LinearModel:
+        words, dense = self.sparse_kind.fit(rows, penalty), self.dense.fit(rows, penalty)
+        data = {
+            "outputs": [*rt.GATES, *rt.ROUTES, *rt.FLAGS],
+            "vocabulary": list(words.index),
+            "idf": words.idf.tolist(),
+            "weights": words.weights.T.tolist(),
+            "bias": words.bias.tolist(),
+            "thresholds": {},
+            "dense": {"weights": dense.w.T.tolist(), "bias": dense.b.tolist(), "thresholds": {}},
+        }
+        return rt.LinearModel(data, self.dense.vectors.__getitem__)
 
 
 def f1(gold: list, got: list, label) -> float:
@@ -330,51 +339,40 @@ def _mean(runs: list[dict]) -> dict:
 
 
 def minilm_vectors(rows: list[Example]) -> dict[str, np.ndarray]:
-    from graphrag.embeddings import MiniLMEmbedder
-
-    class NoCache:
-        def get_many_vectors(self, model, hashes):
-            return {}
-
-        def put_vectors(self, model, vectors, compute_ms=0.0):
-            pass
-
+    embedder = rt.sentence_embedder(Path("models"))
     texts = sorted({body(r.text) for r in rows})
-    embedder = MiniLMEmbedder(NoCache(), Path("models/minilm"))
-    return dict(zip(texts, embedder.embed(texts), strict=True))
+    return {text: embedder.embed([text])[0] for text in texts}  # one by one, as the application does it
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument(
-        "--minilm", action="store_true", help="also compare MiniLM embeddings and the separate feature groups (slower)"
-    )
+    parser.add_argument("--compare", action="store_true", help="also compare the separate feature groups (slower)")
     parser.add_argument("--errors", type=int, default=0, help="print this many cross-validation errors")
+    parser.add_argument("--repeats", type=int, default=3)
     args = parser.parse_args()
     rows = load()
-    winner = Tfidf("wbc")
-    kinds = [winner]
-    if args.minilm:
-        vectors = minilm_vectors(rows)
-        kinds += [Tfidf("wb"), Tfidf("c"), Dense(vectors, False), Dense(vectors, True)]
-    result = cross_validate(kinds, rows, (1, 2, 3))
+    words, dense = Tfidf("wbc"), Dense(minilm_vectors(rows))
+    both = Both(words, dense)
+    kinds = [both, words, *([dense, Tfidf("wb"), Tfidf("c")] if args.compare else [])]
+    scores, errors = {"majority": measure(rows, [("question", "lookup", set())] * len(rows))}, Counter()
+    if args.repeats:
+        result = cross_validate(kinds, rows, tuple(range(1, args.repeats + 1)))
+        scores, errors = scores | result["scores"], result["errors"]
     empty = rt.LinearModel(
         {
             "outputs": [*rt.GATES, *rt.ROUTES, *rt.FLAGS], "vocabulary": ["w:?"], "idf": [1.0], "weights": [[0.0]] * (len(rt.GATES) + len(rt.ROUTES) + 3),
             "bias": [0.0] * (len(rt.GATES) + len(rt.ROUTES) + 3), "thresholds": NO_MODEL,
         }
     )  # fmt: skip
-    scores = {
-        "majority": measure(rows, [("question", "lookup", set())] * len(rows)),
-        "rules only (written with this data in view)": measure(rows, run_cascade(empty, rows)),
-        **result["scores"],
-    }
+    scores["rules only (written with this data in view)"] = measure(rows, run_cascade(empty, rows))
     print(json.dumps(scores, indent=1))
-    for text, n in result["errors"].most_common(args.errors):
+    for text, n in errors.most_common(args.errors):
         print(n, text)
 
-    penalty, limits = tune(winner, rows, 7)
-    model = winner.fit(rows, penalty)
+    penalty, limits = tune(words, rows, 7)
+    model = words.fit(rows, penalty)
+    dense_penalty, dense_limits = tune(both, rows, 7)
+    vectors = dense.fit(rows, dense_penalty)
     data = {
         "outputs": [*rt.GATES, *rt.ROUTES, *rt.FLAGS],
         "penalty": penalty,
@@ -383,18 +381,22 @@ def main() -> None:
         "idf": model.idf.tolist(),
         "bias": model.bias.tolist(),
         "weights": model.weights.T.tolist(),
-    }
+        "dense": {
+            "penalty": dense_penalty, "thresholds": dense_limits, "bias": vectors.b.tolist(), "weights": vectors.w.T.tolist(),
+        },
+    }  # fmt: skip
     rt.MODEL_PATH.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-    if not args.minilm:
+    if args.repeats >= 3 and not args.compare:
         summary = {
             "messages": len(rows),
             "families": len({r.family for r in rows}),
-            "repeats": 3,
+            "repeats": args.repeats,
             "outer_folds": 5,
             "scores": scores,
         }
         REPORT.write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
-    print(len(rows), "messages,", len(model.index), "features,", rt.MODEL_PATH.stat().st_size, "bytes, penalty", penalty, limits)
+    print(len(rows), "messages,", len(model.index), "features,", rt.MODEL_PATH.stat().st_size, "bytes")
+    print("words", penalty, limits, "\nboth", dense_penalty, dense_limits)
 
 
 if __name__ == "__main__":
