@@ -280,6 +280,20 @@
    "tier": "large",
    "status": "done",
    "tokens_reported": 278122
+  },
+  {
+   "id": "O5",
+   "role": "Conversation and answer faults",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 385843
+  },
+  {
+   "id": "S2",
+   "role": "Security testing of conversations",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 265223
   }
  ]
 }

@@ -20,7 +20,7 @@ On 120 reserved HotpotQA questions, every passage needed for the answer was in t
 extraction was done by a Claude model (0.45 vs 0.27).
 
 **The no-key answer writer is limited.** It quotes your documents, declines often, and answers few hard questions. Live LLM providers are
-implemented but **have not been tested against the real services**. Full results and weaknesses: [EVALUATION.md](EVALUATION.md).
+implemented but **have not been tested against the real services**. Follow-up questions work for common wording and often fail for unusual wording. Full results and weaknesses: [EVALUATION.md](EVALUATION.md).
 
 ## Run it
 
@@ -37,7 +37,7 @@ Open the printed link, add documents, ask. To use a provider, copy `.env.example
 ```bash
 .venv/bin/python -m graphrag.cli ingest path/to/folder
 .venv/bin/python -m graphrag.cli ask "Who leads the project?"
-make test                      # 443 backend and 36 web tests; no network or key needed
+make test                      # 823 backend and 56 web tests; no network or key needed
 make backup                    # data/backups/<time>.tar
 rm -rf data                    # remove everything you added
 ```
@@ -50,6 +50,8 @@ Docker files are included for local use but have not been built or run.
 - Extracts entities and relationships, each with its exact quote. Two names appearing together is never a relationship.
 - Shows disagreements between documents instead of choosing one.
 - Updates only what changed when you edit or delete a file.
+- Keeps a conversation: follow-up questions, "remember that...", and questions back when something is unclear. Conversations stay on
+  your computer, can be exported and deleted, and are never used as evidence.
 - Lets you explore the graph, and see how long each step took and what was reused.
 - Keeps access groups apart in answers, graph, counts and cache.
 
@@ -57,8 +59,8 @@ Docker files are included for local use but have not been built or run.
 
 | | |
 |---|---|
-| Using it | [User guide](docs/USER_GUIDE.md) · [Security and known risks](SECURITY.md) |
-| How it works | [Architecture](ARCHITECTURE.md) · [Decisions](ARCHITECTURE_DECISIONS.md) · [Graph schema](GRAPH_SCHEMA.md) · [Entities](ENTITY_EXTRACTION.md) · [Relationships](RELATIONSHIP_EXTRACTION.md) · [Caching](CACHING_STRATEGY.md) · [Tokens](TOKEN_OPTIMIZATION.md) |
+| Using it | [User guide](docs/USER_GUIDE.md) · [Privacy](PRIVACY.md) · [Security and known risks](SECURITY.md) · [Standards, self-assessed](STANDARDS.md) |
+| How it works | [Architecture](ARCHITECTURE.md) · [Decisions](ARCHITECTURE_DECISIONS.md) · [Graph schema](GRAPH_SCHEMA.md) · [Entities](ENTITY_EXTRACTION.md) · [Relationships](RELATIONSHIP_EXTRACTION.md) · [Caching](CACHING_STRATEGY.md) · [Tokens](TOKEN_OPTIMIZATION.md) · [Prompts](PROMPTS.md) |
 | Evidence | [Research](RESEARCH.md) · [Evaluation](EVALUATION.md) · [Experiments](EXPERIMENTS.md) |
 | Working on it | [Development](docs/DEVELOPMENT.md) · [API](docs/API_CONTRACT.md) · [Agent workflow](MULTI_AGENT_WORKFLOW.md) · [Changelog](CHANGELOG.md) · [To do](TODO.md) |
 

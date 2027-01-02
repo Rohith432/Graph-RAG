@@ -177,7 +177,7 @@ def test_semver_versions_agree():
     version = project()["version"]
     assert SEMVER.fullmatch(version)
     assert json.loads((ROOT / "frontend" / "package.json").read_text())["version"] == version
-    assert f"## {version}" in (ROOT / "CHANGELOG.md").read_text()
+    assert f"## [{version}]" in (ROOT / "CHANGELOG.md").read_text()
 
 
 # ---------- supply chain (LLM04) ----------
