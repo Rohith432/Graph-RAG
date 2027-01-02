@@ -79,3 +79,19 @@ tokens than one combined call. Revisit when real API usage can be measured.
 ## D13. Local embeddings: all-MiniLM-L6-v2 (int8 ONNX)
 Hugging Face is unreachable from the build environment, so the weights come from an npm package with pinned SHA-256 hashes
 (identical bytes in three unrelated packages, not checked against the original). Never committed. Fallback: hashing vectors.
+
+## D14. Conversations: history interprets a question, it is never evidence
+Each message is classified, rewritten to a standalone question when it depends on earlier turns, and searched again with the reader's
+current permissions. Only passages found in this turn can be cited. Research: `research/reports/conversation-and-standards.md`.
+Facts are stored only when the user asks, per user, visible and deletable: shared or automatic memory is easy to poison.
+
+## D15. Intent: rules first, then a small local classifier, then an LLM only when unsure
+The result chooses a search strategy. It never grants access. Whether documents can answer is decided after retrieval, not by wording.
+
+## D16. Prompts are versioned files
+One file per task with id, version and output schema. The version is part of cache keys and is recorded with each answer. Prompts hold no
+secrets and no access rules, because both can be extracted or ignored.
+
+## D17. Names are merged within an access group, never across
+Otherwise a document the reader cannot see could change what they see. The same exact name in two groups is still one entity.
+Cost: an alias stated only in one group does not merge names in another.

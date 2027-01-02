@@ -50,6 +50,11 @@ class Settings(BaseSettings):
     abstain_dense: float = 0.30
     abstain_coverage: float = 0.34
 
+    # Conversations
+    history_turns: int = 6  # earlier turns considered when a question depends on them
+    conversation_days: int = 30  # deleted this long after the last turn; 0 keeps them until deleted by hand
+    max_facts: int = 50
+
     # Cache
     cache_max_mb: int = 512
     answer_ttl_s: int = 86_400

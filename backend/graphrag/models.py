@@ -247,6 +247,76 @@ class LLMResult(Model):
     retries: int = 0
 
 
+# ---------- conversation ----------
+Gate = Literal["question", "small_talk", "app_help", "remember", "recall", "forget", "feedback"]
+Route = Literal["lookup", "multi_hop", "overview", "list"]
+
+
+class Intent(Model):
+    """What the message asks for. A hint for cost and quality: it never grants access or skips a check."""
+
+    gate: Gate = "question"
+    route: Route = "lookup"  # only meaningful when gate == "question"
+    needs_history: bool = False  # cannot be understood without earlier turns
+    comparison: bool = False
+    temporal: bool = False
+    score: float = 0.0  # classifier score, NOT a probability
+    margin: float = 0.0  # distance to the runner-up
+    source: Literal["rule", "model", "llm", "default"] = "default"
+    reason: str = ""  # short rule or model name for the trace, never message text
+
+
+class UserFact(Model):
+    """Something the user explicitly asked to remember. Shown as 'You told me', never as document evidence."""
+
+    id: str
+    text: str
+    created_at: str
+    expires_at: str | None = None
+
+
+class Rewrite(Model):
+    """Used for retrieval only. `original` is always kept and shown when `changed`."""
+
+    original: str
+    standalone: str
+    changed: bool = False
+    method: Literal["none", "focus", "llm"] = "none"
+    carried: list[str] = Field(default_factory=list)  # names added from earlier turns
+    used_facts: list[str] = Field(default_factory=list)  # UserFact ids
+    clarify: str | None = None  # a question to ask instead of searching, when a reference cannot be resolved
+
+
+class Turn(Model):
+    id: str
+    conversation_id: str
+    ordinal: int
+    question: str
+    standalone: str
+    intent: Intent
+    focus: list[str] = Field(default_factory=list)  # entity ids in focus after this turn, most recent first
+    document_ids: list[str] = Field(default_factory=list)  # every document the stored answer rests on
+    answer: Answer | None = None  # None once withheld
+    withheld: Literal["deleted", "no_access"] | None = None
+    created_at: str
+
+
+class Conversation(Model):
+    id: str
+    title: str
+    created_at: str
+    updated_at: str
+    turn_count: int = 0
+
+
+class TurnInfo(Model):
+    conversation_id: str
+    turn_id: str
+    ordinal: int
+    intent: Intent
+    rewrite: Rewrite
+
+
 class QueryResponse(Model):
     answer: Answer
     retrieval: RetrievalResult
@@ -254,6 +324,8 @@ class QueryResponse(Model):
     usage: list[Usage] = Field(default_factory=list)
     answer_cache_hit: bool = False
     total_ms: float = 0.0
+    intent: Intent | None = None
+    turn: TurnInfo | None = None  # set when the question belongs to a conversation
 
 
 class Principal(Model):
