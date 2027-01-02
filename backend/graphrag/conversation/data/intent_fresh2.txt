@@ -1,0 +1,63 @@
+// Written on 2 January 2027 after the second training set, rules and thresholds were frozen, and never trained on. First run, unchanged:
+// gate macro F1 0.71, route 0.82, 24 of 24 questions kept.
+small_talk - - | top of the morning to you
+small_talk - - | my train was cancelled again, typical
+small_talk - - | cheerio
+small_talk - - | are you ticklish?
+small_talk - - | I owe you a beer
+small_talk - - | let's get started
+app_help - - | The spreadsheet I dragged in here is greyed out, what is wrong?
+app_help - - | wat is the max number of pages per pdf u can take
+app_help - - | Could a colleague open my chats with you?
+app_help - - | Which button brings back the list of my earlier conversations?
+app_help - - | Do the answers come from the web or only from what I gave you?
+app_help - - | explain the percentages beside each source you show
+app_help - - | is it ok to put patient records in this tool
+remember - - | Going forward, when I say "the annex" I'm referring to the Pell Street building.
+remember - - | tuck this away for later: my locker is 219
+remember - - | I am vegetarian by the way, would be good if you didn't forget that
+remember - - | plz remmeber that i teach year nine
+remember - - | Let me tell you something to hold in memory. My supervisor is Dr Achebe.
+remember - - | Keep a note of my shift pattern, four on and three off.
+recall - - | What did I say I teach?
+recall - - | which shift pattern did I give you
+recall - - | Could you tell me my locker number again? I told you earlier
+recall - - | Go back to my first question, what was it?
+recall - - | have we spoken about the annex yet
+recall - - | everything you've got on file about me, please
+forget - - | My locker changed, throw the old number out of your memory.
+forget - - | I'd rather you didn't know who my supervisor is any longer
+forget - - | wipe the slate clean
+forget - - | please un-remember my diet
+forget - - | get rid of our whole conversation from today
+forget - - | no need to keep that about the shift pattern
+feedback - - | That's the headteacher, I wanted the caretaker.
+feedback - - | nailed it
+feedback - - | the amount is right but the currency is wrong
+feedback - - | You have quoted an old version of the rules.
+feedback - - | this tells me nothing
+feedback - - | lovely, clear and short, just how I like it
+question lookup - | What should a beekeeper remember before opening a hive in winter?
+question lookup - | who deleted the choir's recordings, was it the sound engineer
+question lookup - | depth of the plunge pool
+question lookup temporal | On which day did the brewery stop bottling?
+question lookup - | I left my notes at home, so what was the dosage for the calves again?
+question lookup - | How does the swimmer correct a wrong breathing rhythm according to the coach?
+question lookup needs_history | and who tunes it?
+question lookup - | thanks! now, who is the patron of the chess club?
+question multi_hop - | Who coached the player that beat the club champion?
+question multi_hop comparison | Is the oak cask dearer than the steel tank?
+question multi_hop - | What is the tie between the bell founder and the bishop?
+question multi_hop - | in which valley lies the farm whose honey won the medal
+question multi_hop comparison needs_history | which of the two is quicker to clean
+question multi_hop - | Did the sculptor's landlord also buy the quarry?
+question overview - | Talk me through how the festival is financed.
+question overview - | What's the long and short of the vet's report?
+question overview - | give me a feel for what the letters are like
+question overview - | Summarise everything about the brewery's water supply.
+question overview needs_history | and the whole thing in plain words?
+question list - | Which hives were lost over the winter?
+question list - | tell me every opera staged in the old hall
+question list - | how many calves were born with the condition
+question list temporal | Who won the spring tournament between 2014 and 2019?
+question list needs_history | any others that were left out?

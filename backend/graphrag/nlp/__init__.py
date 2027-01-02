@@ -21,9 +21,12 @@ _lock = threading.RLock()
 # So is the dateline of a press release ("LISBON, 4 May 2021 – Acme today ...").
 _BREAK = re.compile(
     r"\n\s*\n|\n(?=[ \t]*(?:[-*•#|]|\d+[.)][ \t]))|(?m:^)[ \t]*[A-Z][^\n.;:–—]{2,45}\b\d{4}[ \t]*[–—-]+[ \t]+(?=\w)"
+    r"|\n(?=[\w-]+(?:\.[\w-]+)*\[\d+\][\w.\[\]-]*:[ \t])"
 )
-# Markdown marks are not words. Blanks of the same length keep every character offset.
-_MARKUP = re.compile(r"(?m)^[ \t]*(?:[-*•]|#{1,6})(?=[ \t])|\*+|(?<!\w)_+(?=\w)|(?<=[\w.,!?])_+(?!\w)|`+")
+# A JSON or YAML key path such as "parts[2].note:", which ingestion puts before each value.
+_KEY = r"[\w-]+(?:\.[\w-]+)*\[\d+\][\w.\[\]-]*:[ \t]"
+# Markdown marks and key paths are not words. Blanks of the same length keep every character offset.
+_MARKUP = re.compile(rf"(?m)^{_KEY}|" r"^[ \t]*(?:[-*•]|#{1,6})(?=[ \t])|\*+|(?<!\w)_+(?=\w)|(?<=[\w.,!?])_+(?!\w)|`+")
 
 
 @lru_cache(maxsize=1)
@@ -62,16 +65,32 @@ _GIVEN_NAMES = (
 ).split()
 
 
-@lru_cache(maxsize=1)
-def _given_name_centre() -> Any:
+_PLACES = (
+    "London Paris Berlin Lisbon Oslo Dublin Madrid Chicago Boston Toronto Sydney Tokyo Mumbai Cairo Lagos Lima Vienna Prague Hamburg "
+    "Leeds Glasgow Norway Portugal Kenya Brazil Texas Ontario Yorkshire Bavaria Seville Nairobi Auckland Denver Porto Geneva"
+).split()
+
+
+@lru_cache(maxsize=2)
+def _centre(words: tuple[str, ...]) -> Any:
     vocab = _load().vocab
-    total = sum(vocab[n].vector / (vocab[n].vector_norm or 1.0) for n in _GIVEN_NAMES)
+    total = sum(vocab[n].vector / (vocab[n].vector_norm or 1.0) for n in words)
     return total / float((total @ total) ** 0.5)
+
+
+def _score(word: str, words: list[str]) -> float | None:
+    with _lock:
+        lexeme = _load().vocab[word]
+        return float(lexeme.vector @ _centre(tuple(words))) / lexeme.vector_norm if lexeme.vector_norm else None
 
 
 @lru_cache(maxsize=4096)
 def given_name_score(word: str) -> float | None:
     """Cosine to the average given name: above 0.33 is typical of given names, below 0.2 of other words. None if unknown."""
-    with _lock:
-        lexeme = _load().vocab[word]
-        return float(lexeme.vector @ _given_name_centre()) / lexeme.vector_norm if lexeme.vector_norm else None
+    return _score(word, _GIVEN_NAMES)
+
+
+@lru_cache(maxsize=4096)
+def place_score(word: str) -> float | None:
+    """Cosine to the average city or country: above 0.2 is usual for places. None if unknown."""
+    return _score(word, _PLACES)

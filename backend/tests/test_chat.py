@@ -214,6 +214,57 @@ def test_remember_use_recall_forget(site):
     assert site.get("a", "/memory")["facts"] == []
 
 
+def test_an_uncertain_request_to_store_or_delete_is_confirmed_first(site):
+    def facts():
+        return [f["text"] for f in site.get("a", "/memory")["facts"]]
+
+    c = site.start()
+    ask = "I look after the Brno depot, kindly hold on to that"
+    reply = site.ask(ask, c)
+    assert reply["intent"]["gate"] == "remember" and "Should I remember" in reply["answer"]["text"] and facts() == []
+    assert "changed nothing" in site.text("no thanks", c) and facts() == []
+    site.ask("yes", c)  # an answer to nothing
+    assert facts() == []
+    site.ask(ask, c)
+    site.ask("Where is Kelp Systems headquartered?", c)
+    site.ask("yes", c)  # too late
+    assert facts() == []
+    site.ask(ask, c)
+    reply = site.ask("yes please", c)
+    assert reply["intent"]["gate"] == "remember" and len(facts()) == 1 and "Brno depot" in facts()[0]
+
+    site.text("remember that my boss is Ann", c)
+    reply = site.ask("get rid of what you noted on my boss", c)
+    assert "Should I forget this: “my boss is Ann”" in reply["answer"]["text"] and len(facts()) == 2
+    assert "deleted 1 fact" in site.text("yes", c) and len(facts()) == 1 and "Brno" in facts()[0]
+
+    # What the question showed is what goes: a fact that was added or removed meanwhile changes nothing else.
+    site.text("remember that my boss is Ann", c)
+    site.ask("get rid of what you noted on my boss", c)
+    held = next(f for f in site.get("a", "/memory")["facts"] if "Ann" in f["text"])
+    site.call("a", "DELETE", f"/memory/{held['id']}")
+    site.call("a", "POST", "/memory", json={"text": "my boss is Bea"})
+    assert "did not delete" in site.text("yes", c) and "my boss is Bea" in facts()
+
+
+def test_praise_is_not_answered_with_sources(site):
+    c = site.start()
+    site.ask("Who is the CEO of Kelp Systems?", c)
+    reply = site.ask("spot on", c)
+    assert reply["intent"]["gate"] == "feedback" and "Good to know" in reply["answer"]["text"]
+
+
+def test_a_follow_up_is_not_harder_to_answer_than_the_message(site):
+    site.put("ferry.txt", "Selkie Ferries is run by Rona Tait. Tickets are refunded within nine days of a cancelled crossing.")
+    c = site.start()
+    site.ask("Who runs Selkie Ferries?", c)
+    # No sentence holds the name and the refund, and the message alone finds it.
+    assert "nine days" in site.text("How long does the refund of tickets take?", c)
+    # A new topic without a name of its own is not tied to the last one.
+    site.put("canteen.txt", "The canteen serves barley soup. Bread is baked on Mondays.")
+    assert "barley" in site.text("What does the canteen serve?", c)
+
+
 def test_facts_through_the_api(site):
     created = site.call("a", "POST", "/memory", json={"text": "my team is Petal"})
     assert created.status_code == 201 and site.get("a", "/memory")["facts"] == [created.json()]
@@ -561,3 +612,259 @@ def test_fresh_talks(site):
     in 2020" gives one relation, so the count is too low."""
     failed = fresh_talk_failures(site)
     assert len(failed) <= 1, "\n".join(map(str, failed))
+
+
+# ---------- twelve longer conversations in other domains, written after the second freeze and run once ----------
+VILLAGE = {
+    "apiary.txt": "The Lowfell Apiary keeps forty hives on the moor above Kirkby Stane. Agnes Thorley founded the Lowfell "
+    "Apiary in 2009 after leaving the postal service.\n"
+    "\n"
+    "In the winter of 2021 the apiary lost eleven hives to damp. Heather honey is its main product, and a "
+    "jar costs nine pounds. The apiary sells its honey through the Dunmore Farm Shop.\n"
+    "\n"
+    "Thorley inspects the hives every second Sunday. She was born in Whitby and trained as a botanist.",
+    "farmshop.txt": "The Dunmore Farm Shop opened in 1998 and is run by Colin Peake. It stocks cheese, honey and smoked "
+    "trout.\n"
+    "\n"
+    "Peake took over the shop from his aunt, Beryl Peake, in 2014. The Dunmore Farm Shop employs "
+    "seventeen people and closes on Mondays.",
+    "opera.txt": "Programme note. The Marchwood Opera stages two productions a year at the Corn Exchange. This season it "
+    "performs The Salt Bride, composed by Ilse Varga.\n"
+    "\n"
+    "The Salt Bride had its premiere in Graz in 1974. The conductor this year is Teodor Lunt, and the "
+    "costumes are by Miriam Oake. Lunt previously conducted the Bergen Youth Orchestra.\n"
+    "\n"
+    "Tickets for the production cost twenty-two euros, and students pay half.",
+    "clinic.txt": "Minutes of the Ashby Veterinary Clinic. Dr Nadia Osei reported that nine calves at Hollin Farm had "
+    "been treated for pneumonia. The calves received florfenicol for three days.\n"
+    "\n"
+    "Dr Osei joined the clinic in 2017. The clinic's second vet, Dr Pieter Maas, looks after horses. Maas "
+    "qualified in Utrecht.\n"
+    "\n"
+    "The partners agreed to buy a new ultrasound scanner from Velder Instruments for 18,000 pounds.",
+    "hollin.txt": "Hollin Farm is owned by the Garth family. The farm has 240 cattle and grows barley on the lower "
+    "fields.\n"
+    "\n"
+    "Simon Garth manages Hollin Farm. His sister Ruth Garth runs the dairy. The farm supplies milk to Pell "
+    "Dairies.",
+    "brewery.txt": "Pell Street Brewery makes three beers: Lantern Stout, Gatehouse Bitter and Small Hours Pale. The "
+    "brewery was founded by Una Farrell in 2012.\n"
+    "\n"
+    "Lantern Stout won a gold medal at the Harrogate Beer Fair in 2019. It is aged for six months in oak "
+    "casks. Gatehouse Bitter is the best seller.\n"
+    "\n"
+    "The brewery stopped bottling in June 2022 because the bottling machine broke down. Since then it has "
+    "sold its beer in cans.",
+    "chess.txt": "The Stanmoor Chess Club meets on Thursdays in the old library. Its president is Ivo Kessler. The club "
+    "has 62 members.\n"
+    "\n"
+    "In 2023 the club championship was won by Lotte Brandsma, who beat Ivo Kessler in the final. Brandsma is "
+    "coached by Grigor Petkov.\n"
+    "\n"
+    "The Stanmoor Chess Club pays an annual rent of 900 pounds for the room.",
+    "museum.txt": "The Tram Museum in Kirkby Stane shows twelve restored trams. The oldest, Car 7, was built in 1903 by "
+    "Hurst Carriage Works. Car 7 ran on the harbour line until 1951.\n"
+    "\n"
+    "Hurst Carriage Works closed in 1962. The museum's curator is Delia Franks. She wrote the guidebook "
+    "Rails to the Harbour.\n"
+    "\n"
+    "A day ticket for the museum costs six pounds.",
+    "ferry.txt": "Council report on the ferry. The Ostrey ferry carries passengers between Kirkby Stane and Ostrey "
+    "Island. The vessel, the Maid of Ostrey, was built in 1988 and seats 120 passengers.\n"
+    "\n"
+    "The crossing takes 35 minutes. The council decided on 3 May 2024 to replace the vessel, as repairs had "
+    "become too costly. Councillor Jean Abbot voted against the plan. The new vessel will be electric.",
+    "school.txt": "Eastholm School has two sites, Eastholm Upper and Eastholm Lower. The head teacher of Eastholm Upper "
+    "is Frances Dill. The head teacher of Eastholm Lower is Marcus Webb.\n"
+    "\n"
+    "Eastholm Upper teaches 640 pupils. Eastholm Lower teaches 310 pupils and has a swimming pool. The pool "
+    "was closed in 2020 for repairs to the roof.",
+    "bridge.txt": "Inspection of the Calder Footbridge. The Calder Footbridge was designed by Rosa Imhof and opened in "
+    "1996. The inspector found rust on four of the hangers.\n"
+    "\n"
+    "The inspector, Tom Riddle, recommended closing the bridge for two weeks. The work will be done by "
+    "Arkwright Steel at a cost of 46,000 pounds.",
+}
+# (message, accepted answer texts; None: must not answer; "?": must ask back; "": not judged, does it depend on earlier turns)
+DIALOGUES = [
+    (
+        "apiary",
+        [
+            ("Who founded the Lowfell Apiary?", "Agnes Thorley", False),
+            ("where was she born", "Whitby", True),
+            ("How many hives did it lose in 2021?", "eleven", True),
+            ("And what does a jar cost?", "nine", True),
+            ("who runs the shop that sells it?", "Colin Peake", True),
+        ],
+    ),
+    (
+        "opera",
+        [
+            ("What is the Marchwood Opera performing this season?", "Salt Bride", False),
+            ("who composed it?", "Ilse Varga", True),
+            ("When was the premiere?", "1974", True),
+            ("And who is conducting?", "Lunt", True),
+            ("what did he conduct before", "Bergen", True),
+            ("How much are the tickets?", "twenty-two", True),
+        ],
+    ),
+    (
+        "clinic",
+        [
+            ("How many calves were treated at Hollin Farm?", "nine", False),
+            ("What did they get?", "florfenicol", True),
+            ("Who manages the farm?", "Simon Garth", True),
+            ("and the dairy?", "Ruth Garth", True),
+        ],
+    ),
+    (
+        "vets",
+        [
+            ("Who looks after horses at the Ashby Veterinary Clinic?", "Maas", False),
+            ("Where did he qualify?", "Utrecht", True),
+            ("what about his colleague Osei, when did she join?", "2017", True),
+            ("What is the clinic buying?", "ultrasound", True),
+            ("from whom", "Velder", True),
+        ],
+    ),
+    (
+        "brewery",
+        [
+            ("Which beers does Pell Street Brewery make?", "Lantern Stout", False),
+            ("How many are there?", "3|three", True),
+            ("which one won a medal?", "Lantern Stout", True),
+            ("How long is it aged?", "six months", True),
+            ("Why did they stop bottling?", "broke down", True),
+            ("Who founded the place?", "Una Farrell", True),
+        ],
+    ),
+    (
+        "chess",
+        [
+            ("Who won the championship of the Stanmoor Chess Club in 2023?", "Brandsma", False),
+            ("Who is her coach?", "Petkov", True),
+            ("How many members does the club have?", "62", True),
+            ("What rent do they pay?", "900", True),
+            ("Who is the president?", "Kessler", True),
+        ],
+    ),
+    (
+        "museum",
+        [
+            ("What is the oldest tram in the Tram Museum?", "Car 7", False),
+            ("Who built it?", "Hurst", True),
+            ("When did that company close?", "1962", True),
+            ("Back to the museum: who is the curator?", "Delia Franks", True),
+            ("What has she written?", "Rails to the Harbour", True),
+        ],
+    ),
+    (
+        "ferry",
+        [
+            ("How long does the crossing to Ostrey Island take?", "35", False),
+            ("When was the vessel built?", "1988", True),
+            ("Why is it being replaced?", "costly|repairs", True),
+            ("Who voted against that?", "Abbot", True),
+            ("Thanks! What does a day ticket for the Tram Museum cost?", "six", False),
+        ],
+    ),
+    (
+        "school",
+        [
+            ("Who is the head teacher of Eastholm?", "?", False),
+            ("the Lower one", "Marcus Webb", True),
+            ("How many pupils does it have?", "310", True),
+            ("and Eastholm Upper?", "640", True),
+        ],
+    ),
+    (
+        "bridge",
+        [
+            ("Who designed the Calder Footbridge?", "Rosa Imhof", False),
+            ("When did it open?", "1996", True),
+            ("What did the inspector find?", "rust", True),
+            ("Who will do the work?", "Arkwright", True),
+            ("How much will that cost?", "46,000", True),
+            ("What colour is it?", None, True),
+        ],
+    ),
+    (
+        "memory",
+        [
+            ("You should know for later that my club is the Stanmoor Chess Club", "Should I", False),
+            ("yes", "Stanmoor", True),
+            ("remember that my company is Pell Street Brewery", "Pell Street", False),
+            ("Who founded my company?", "Una Farrell", True),
+            ("And when?", "2012", True),
+        ],
+    ),
+    (
+        "mixed",
+        [
+            ("Who owns Hollin Farm?", "Garth", False),
+            ("How many cattle are there?", "240", True),
+            ("Which dairy buys the milk?", "Pell Dairies", True),
+            ("no, I asked about the milk of the other farm", "", True),
+            ("When does the Dunmore Farm Shop close?", "Monday", False),
+            ("How many people work there?", "seventeen", True),
+            ("Who had it before him?", "Beryl", True),
+        ],
+    ),
+]
+
+
+def dialogue_hits(site):
+    """Judged follow-ups answered right inside the conversation, and by the message alone."""
+    for name, text in VILLAGE.items():
+        site.put(name, text)
+
+    def right(reply, wanted):
+        text, back = reply["answer"]["text"], bool(reply["turn"] and reply["turn"]["rewrite"]["clarify"])
+        if wanted == "?":
+            return back
+        if wanted is None:
+            return back or reply["answer"]["abstained"]
+        return not back and not reply["answer"]["abstained"] and any(w.lower() in text.lower() for w in wanted.split("|"))
+
+    inside = alone = judged = 0
+    for name, steps in DIALOGUES:
+        c = site.start()
+        for message, wanted, depends in steps:
+            reply = site.ask(message, c)
+            if depends and wanted != "" and name != "memory":
+                judged += 1
+                inside += right(reply, wanted)
+                alone += right(site.ask(message), wanted)
+    return inside, alone, judged
+
+
+def test_dialogues_in_other_domains(site):
+    """First run with MiniLM: 30 of 44 inside the conversation, 32 of 44 for the message alone (one document per topic makes that
+    easy); 21 of 44 before this round. Left as they are. Since a quote has to be about the asked thing it is 24: the four lost ones
+    held the right word in a fact about something else ("Who built Tram Museum?", answered with the builder of a tram)."""
+    inside, _, judged = dialogue_hits(site)
+    assert judged == 44 and inside >= 24
+
+
+def test_a_follow_up_is_never_answered_with_another_companys_facts(tmp_path):
+    """Found by hand: 'its chief financial officer' was answered with a table row about a different organisation."""
+    services = build(Settings(_env_file=None, data_dir=tmp_path / "d", model_dir=ROOT / "models", embedder="hashing"))
+    people = (
+        "Name,Organisation,Role\nIda Brekke,Norvane Power Group,Chief financial officer\nOle Stam,Norvane Power Group,Engineer\n"
+    )
+    files = {"lab.txt": "Quillmere Labs is headquartered in Sandvik. Quillmere Labs studies lichens.", "people.csv": people}
+    for name, text in files.items():
+        (tmp_path / name).write_text(text)
+        assert services.pipeline.ingest_path(tmp_path / name).status == "done"
+    who = Principal(name="p", groups=frozenset({"default"}))
+    conversation = services.conversations.create(who).id
+    services.chat.ask("Where is Quillmere Labs headquartered?", who, conversation, "auto", None, True)
+    reply = services.chat.ask("Who is its chief financial officer?", who, conversation, "auto", None, True)
+    assert "Brekke" not in reply.answer.text and not reply.answer.citations
+
+
+def test_a_document_title_in_an_answer_is_not_a_topic():
+    answer = "Norvane Power has Ida Brekke as its CEO [1]. Source: News from the Open Harbour Foundation."
+    from graphrag.conversation.rewrite import _SOURCE_LINE
+
+    assert "Harbour" not in _SOURCE_LINE.sub("", answer) and "Brekke" in _SOURCE_LINE.sub("", answer)

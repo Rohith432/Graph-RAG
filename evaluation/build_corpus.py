@@ -1,4 +1,4 @@
-"""Build the corpus files from the committed text sources: python -m evaluation.build_corpus OUT_DIR
+"""Build the corpus files from the committed text sources: python -m evaluation.build_corpus OUT_DIR [--suite PATH]
 
 The output is byte-identical between runs with the same library versions. The binary formats are not committed.
 """
@@ -26,7 +26,7 @@ from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 
-from .corpus_text import SOURCES, documents
+from .corpus_text import ROOT, documents, sources, use_suite
 
 EPOCH = datetime(2024, 1, 1)  # fixed timestamps keep the output reproducible
 
@@ -119,7 +119,7 @@ def build_pptx(source: Path, out: Path) -> None:
     _stable_zip(buffer.getvalue(), out)
 
 
-def build_pdf(source: Path, out: Path) -> None:
+def build_pdf(source: Path, out: Path, author: str = "Coastal Safety Board") -> None:
     styles = getSampleStyleSheet()
     story = []
     for line in _lines(source):
@@ -127,7 +127,7 @@ def build_pdf(source: Path, out: Path) -> None:
         style = styles["BodyText"] if not level else styles["Title" if level == 1 else "Heading2"]
         story += [Paragraph(escape(line.lstrip("# ")), style), Spacer(1, 5)]
     title = _lines(source)[0].lstrip("# ")
-    SimpleDocTemplate(str(out), pagesize=A4, title=title, author="Coastal Safety Board", invariant=1).build(story)
+    SimpleDocTemplate(str(out), pagesize=A4, title=title, author=author, invariant=1).build(story)
 
 
 def build_scan(source: Path, out: Path) -> None:
@@ -163,9 +163,9 @@ def build(out: Path) -> dict[str, Path]:
     paths = {}
     for doc_id, doc in documents().items():
         paths[doc_id] = out / doc["file"]
-        source = SOURCES / doc["source"]
+        source = sources() / doc["source"]
         if doc["format"] in BUILDERS:
-            BUILDERS[doc["format"]](source, paths[doc_id])
+            BUILDERS[doc["format"]](source, paths[doc_id], **({"author": doc["author"]} if "author" in doc else {}))
         else:
             shutil.copyfile(source, paths[doc_id])
     return paths
@@ -174,4 +174,7 @@ def build(out: Path) -> dict[str, Path]:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
-    print(f"{len(build(parser.parse_args().out))} documents written")
+    parser.add_argument("--suite", type=Path, default=ROOT)
+    args = parser.parse_args()
+    use_suite(args.suite)
+    print(f"{len(build(args.out))} documents written")

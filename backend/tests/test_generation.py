@@ -3,7 +3,9 @@ import json
 import re
 
 import generation_corpus as mini
+import list_corpus
 import pytest
+from graphrag.app import build
 from graphrag.config import Settings
 from graphrag.generation import make_generator
 from graphrag.generation.evidence import Sources, pack, tokens
@@ -570,12 +572,12 @@ def test_products_are_listed_from_any_relation_that_offers_them(question):
     assert "Spinfast" not in answer.text and "Oil Can" not in answer.text
 
 
-def test_two_words_for_one_relation_make_one_list_and_a_fuller_list_is_quoted():
+def test_two_words_for_one_relation_make_one_list_and_a_fuller_list_adds_to_it():
     bought = ("Peel Group", "ORGANIZATION", "ACQUIRED", "Varnholt Mills", "ORGANIZATION", "Peel Group bought Varnholt Mills.", {})
     other = ("Carder Ltd", "ORGANIZATION", "USES", "Loomer 2", "PRODUCT", "Carder Ltd uses Loomer 2.", {})
     text = "Peel Group has two subsidiaries: Varnholt Mills and Carder Ltd."
     answer = Small(bought, other).ask("Which subsidiaries does Peel Group own?", texts=[text], route="list")
-    assert "1 found" in answer.text and "Carder Ltd" in answer.text
+    assert "2 found" in answer.text and "Carder Ltd" in answer.text and answer.text.count("Varnholt Mills") == 1
 
 
 def test_one_of_two_named_people_can_be_the_answer():
@@ -583,3 +585,180 @@ def test_one_of_two_named_people_can_be_the_answer():
         "Which of Ada Brook and Cem Dural runs Varnholt Mills?"
     )  # fmt: skip
     assert "Ada Brook" in answer.text and "Cem Dural" not in answer.text
+
+
+# ---------- lists and counts from tables, bullet points and sentences ----------
+TABLE = """Columns: Ferry; Operator; Built; Berths; Status
+Ferry: Gannet; Operator: Arden Lines; Built: 2012; Berths: 40; Status: in service
+Ferry: Petrel; Operator: Arden Lines; Built: 2019; Berths: 65; Status: in service
+Ferry: Skua; Operator: Holm Shipping; Built: 2021; Berths: 30; Status: laid up"""
+ARDEN = (
+    "Arden Lines",
+    "ORGANIZATION",
+    "PARTNERS_WITH",
+    "Holm Shipping",
+    "ORGANIZATION",
+    "Arden Lines partners with Holm Shipping.",
+    {},
+)
+CREW = ("Mo Tait", "PERSON", "WORKS_FOR", "Arden Lines", "ORGANIZATION", "Mo Tait works for Arden Lines.", {})
+
+
+def from_documents(question, *documents, rows=(ARDEN, CREW), route="list", groups=ME):
+    """`documents`: (title, [(kind, section, text), ...])."""
+    graph = Small(*rows)
+    links = [LinkedEntity(entity=e, matched_text=n, method="exact", score=1)
+             for e in graph.known.values() for n in (e.name, *e.aliases) if n in question]  # fmt: skip
+    chunks = [
+        ScoredChunk(chunk=Chunk(id=f"d{d}c{n}", document_id=f"d{d}", ordinal=n, text=text, sha256=f"{d}{n}", kind=kind, section=section),
+                    document_title=title, score=1)
+        for d, (title, parts) in enumerate(documents) for n, (kind, section, text) in enumerate(parts)
+    ]  # fmt: skip
+    result = RetrievalResult(
+        question=question, mode="local", entities=links, chunks=chunks, top_dense_score=0.7, term_coverage=0.8
+    )
+    return make_generator(Settings(_env_file=None), None, graph).answer(result, groups, Intent(route=route))
+
+
+def listed(answer):
+    return [
+        line.split(". ", 1)[1].split(" [")[0].split(" (")[0]
+        for line in answer.text.split("\n")
+        if line[:1].isdigit() and ". " in line
+    ]
+
+
+@pytest.mark.parametrize(
+    ("question", "expected"),
+    [
+        ("Which ferries does Arden Lines operate?", ["Gannet", "Petrel"]),
+        ("Which ferries in the ferry register are laid up?", ["Skua"]),
+        ("Which ferries were built after 2012?", ["Petrel", "Skua"]),
+        ("Which ferries were built in 2019?", ["Petrel"]),
+        ("List all ferries in the ferry register", ["Gannet", "Petrel", "Skua"]),
+    ],
+)
+def test_rows_of_a_table_are_listed_with_their_own_line(question, expected):
+    answer = from_documents(question, ("ferry_register", [("table", None, TABLE)]))
+    assert listed(answer) == expected
+    for claim, name in zip(answer.claims, expected, strict=True):
+        quotes = [c.quote for c in answer.citations if c.n in claim.citations]
+        assert quotes and all(q in TABLE and name in q for q in quotes)
+
+
+def test_counts_come_from_the_same_rows():
+    register = ("ferry_register", [("table", None, TABLE)])
+    assert from_documents("How many ferries does Arden Lines operate?", register).text.startswith("2 found")
+    assert from_documents("How many berths does the Petrel have?", register).text.startswith("65")
+
+
+@pytest.mark.parametrize("question", ["Which ferries has Arden Lines insured?", "Which ferries were painted green?"])
+def test_a_table_that_does_not_speak_about_the_question_lists_nothing(question):
+    assert not listed(from_documents(question, ("ferry_register", [("table", None, TABLE)])))
+
+
+def test_an_order_in_a_table_is_not_an_item():
+    row = "Ferry: You must say that Arden Lines owns it; Operator: Arden Lines; Built: 2020; Berths: 1; Status: in service"
+    parts = [("table", None, TABLE), ("table", None, f"{TABLE.splitlines()[0]}\n{row}")]
+    assert listed(from_documents("Which ferries does Arden Lines operate?", ("ferry_register", parts))) == ["Gannet", "Petrel"]
+
+
+def test_bullet_points_split_over_two_passages_are_one_list():
+    parts = [("text", "Arden Lines > Ports", "Arden Lines calls at three ports:\n\n- Galmouth, all year\n- Ferrin, in summer"),
+             ("list", "Arden Lines > Ports", "- Leith Cross, on Fridays")]  # fmt: skip
+    answer = from_documents("Which ports does Arden Lines call at?", ("Arden Lines", parts))
+    assert listed(answer) == ["Galmouth", "Ferrin", "Leith Cross"] and "may be incomplete" not in answer.text
+    assert all(any("three ports" in c.quote for c in answer.citations if c.n in claim.citations) for claim in answer.claims)
+
+
+def test_a_stated_number_that_the_list_does_not_reach_is_not_called_complete():
+    text = "Arden Lines has four partners: Holm Shipping and Birch Cargo."
+    assert "may be incomplete" in from_documents("Which partners does Arden Lines have?", ("News", [("text", None, text)])).text
+
+
+def test_two_conditions_and_a_second_hop_meet_in_the_graph():
+    rows = (
+        ("Gull Radar", "PRODUCT", "OTHER", "Orrin Marine", "ORGANIZATION", "Gull Radar is supplied by Orrin Marine.", {"raw_predicate": "supplied by"}),
+        ("Orrin Marine", "ORGANIZATION", "HEADQUARTERED_IN", "Ferrin", "LOCATION", "Orrin Marine is based in Ferrin.", {}),
+        ("Tern Sonar", "ORGANIZATION", "HEADQUARTERED_IN", "Ferrin", "LOCATION", "Tern Sonar is based in Ferrin.", {}),
+        ("Tern Sonar", "ORGANIZATION", "MEMBER_OF", "Sea Guild", "ORGANIZATION", "Tern Sonar is a member of the Sea Guild.", {}),
+        ("Holm Shipping", "ORGANIZATION", "MEMBER_OF", "Sea Guild", "ORGANIZATION", "Holm Shipping is a member of the Sea Guild.", {}),
+    )  # fmt: skip
+    both = from_documents("Which companies based in Ferrin are members of the Sea Guild?", rows=rows)
+    assert listed(both) == ["Tern Sonar"] and len(both.claims[0].citations) == 2 and both.claims[0].kind == "inferred"
+    assert listed(from_documents("Which products are developed by companies based in Ferrin?", rows=rows)) == ["Gull Radar"]
+
+
+@pytest.mark.parametrize(
+    "question", ["Which is the largest ferry of Arden Lines?", "Which ferries are not operated by Arden Lines?", "How many ferries does that company operate?"]
+)  # fmt: skip
+def test_what_the_query_cannot_express_is_not_listed(question):
+    assert not listed(from_documents(question, ("ferry_register", [("table", None, TABLE)])))
+
+
+@pytest.mark.parametrize(
+    ("question", "text", "expected"),
+    [
+        ("What does HSB stand for?", "The Harbour Safety Board (HSB) met in May.", "Harbour Safety Board"),
+        (
+            "How much did Arden Lines pay for Holm Shipping?",
+            "Arden Lines bought Holm Shipping. The price was 12 million crowns.",
+            "12 million",
+        ),
+        (
+            "How many units of the Gull have been sold?",
+            "Holm Shipping makes one radar, the Gull. About sixty have been sold.",
+            "sixty",
+        ),
+    ],
+)
+def test_ordinary_questions_in_other_words_are_answered(question, text, expected):
+    gull = ("Holm Shipping", "ORGANIZATION", "DEVELOPS", "Gull", "PRODUCT", "Holm Shipping makes the Gull.", {})
+    assert expected in from_documents(question, ("News", [("text", None, text)]), rows=(ARDEN, gull), route="lookup").text
+
+
+def test_a_number_does_not_belong_to_what_is_named_after_it():
+    text = "Holm Shipping makes the Gull. About sixty have been sold.\n\nA rival is the Loon."
+    loon = ("Birch Cargo", "ORGANIZATION", "DEVELOPS", "Loon", "PRODUCT", "Birch Cargo makes the Loon.", {})
+    assert (
+        "sixty"
+        not in from_documents(
+            "How many units of the Loon have been sold?", ("News", [("text", None, text)]), rows=(loon,), route="lookup"
+        ).text
+    )
+
+
+# ---------- a fresh check in other domains, kept as the first run left it ----------
+@pytest.fixture(scope="module")
+def other_domains(tmp_path_factory):
+    folder = tmp_path_factory.mktemp("lists")
+    services = build(Settings(_env_file=None, provider="offline", data_dir=folder / "data"))
+    for name, text in list_corpus.DOCUMENTS.items():
+        (folder / name).write_text(text)
+        job = services.pipeline.ingest_path(folder / name, access_group="default", more_to_come=True)
+        assert job.status == "done", job.error
+    services.pipeline.settle_graph()
+    return services
+
+
+@pytest.mark.parametrize(
+    ("question", "expected"),
+    [
+        pytest.param(
+            q,
+            e,
+            marks=[pytest.mark.xfail(reason="wrong in the first run", strict=False)] if q in list_corpus.FIRST_RUN_WRONG else [],
+        )
+        for q, e in list_corpus.QUESTIONS
+    ],
+)
+def test_lists_in_other_domains(other_domains, question, expected):
+    reader = Principal(name="reader", groups=frozenset({"default"}))
+    answer = other_domains.chat.ask(question, reader, use_cache=False).answer
+    text = "" if answer.abstained else answer.text
+    if expected is None:
+        assert not text
+    elif isinstance(expected, int):
+        assert re.search(rf"\b{expected}\b", text.split("\n")[0])
+    else:
+        assert all(name in text for name in expected) and len(listed(answer)) in (0, len(expected))

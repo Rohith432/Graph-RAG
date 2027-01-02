@@ -92,6 +92,9 @@ Rows I1 to Q passed on 2027-01-01, rows C1 to C7 on 2027-01-02. "Limit" refers t
    "forget ..." says so. A single question outside a conversation can stay in `cache.db` until the cache is cleared. An
    installation has no limit on the number of conversations: 1,500 with 2,000 turns were listed in 0.1 s and exported in 0.3 s.
 
+**If a token leaks:** `python -m graphrag.cli user rotate NAME` replaces it at once (`local-admin` too; then open the newly printed link).
+Tokens do not expire by themselves.
+
 ## Dependencies
 
 | Check | Result on 2027-01-01 |

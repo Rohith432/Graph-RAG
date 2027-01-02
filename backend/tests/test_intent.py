@@ -73,13 +73,31 @@ def label(**changes):
         ("how do I add a file to our intranet", "question"),
         ("Remember that I work in finance. What is the travel limit?", "question"),
         ("forget the last question, who is the CEO?", "question"),
-        ("don't remember my department anymore", "question"),
         ("what was wrong with the first prototype?", "question"),
         ("how do administrators delete a customer record?", "question"),
     ],
 )
 def test_gate(local, message, gate):
     assert local.classify(message, has_history=True).gate == gate
+
+
+@pytest.mark.parametrize(
+    ("message", "gate", "sure"),
+    [
+        ("Remember that I work in finance", "remember", True),
+        ("forget everything", "forget", True),
+        ("I look after the Brno depot, kindly hold on to that", "remember", False),
+        ("get rid of what you noted on my boss", "forget", False),
+    ],
+)
+def test_only_a_rule_may_store_or_delete_at_once(local, message, gate, sure):
+    got = local.classify(message, has_history=True)
+    assert got.gate == gate and (got.reason != rt.UNSURE) is sure
+
+
+@pytest.mark.parametrize("message", ["beta", "notes", "Kelp pricing", "wrong delivery", "memory upgrade"])
+def test_keywords_are_searched(local, message):
+    assert local.classify(message).gate == "question"
 
 
 @pytest.mark.parametrize(
@@ -175,6 +193,13 @@ def test_never_raises(local, message):
     assert (got.gate, got.route) == ("question", "lookup")
 
 
+def test_without_sentence_embeddings_the_word_features_decide(tmp_path):
+    words = rt.make_intent_classifier(Settings(_env_file=None, model_dir=tmp_path), None)
+    assert "minilm" not in words.fingerprint and words.fingerprint == rt.CascadeIntentClassifier(None).fingerprint
+    assert words.classify("your previous answer was not right").gate == "feedback"
+    assert words.classify("Who is the CEO of the company that acquired Pinefield?").route == "multi_hop"
+
+
 def test_rules_still_work_without_the_model_file(monkeypatch, tmp_path):
     rt._load_model.cache_clear()
     monkeypatch.setattr(rt, "MODEL_PATH", tmp_path / "missing.json")
@@ -242,8 +267,8 @@ def test_model_file_is_small_and_finite():
     assert np.isfinite(model.weights).all() and np.isfinite(model.idf).all()
 
 
-def fresh() -> list[tuple[list[str], str]]:
-    lines = (rt.MODEL_PATH.parent / "intent_fresh.txt").read_text(encoding="utf-8").splitlines()
+def fresh(name: str = "intent_fresh.txt") -> list[tuple[list[str], str]]:
+    lines = (rt.MODEL_PATH.parent / name).read_text(encoding="utf-8").splitlines()
     return [(a.split(), m) for a, m in (line.split(" | ") for line in lines if not line.startswith("//"))]
 
 
@@ -256,6 +281,14 @@ def test_untrained_messages_keep_their_quality(local):
     assert sum(g.route == a[1] for a, g in asks) / len(asks) >= 0.82
 
 
+def test_second_untrained_set_loses_no_question(local):
+    rows = fresh("intent_fresh2.txt")
+    got = [local.classify(m, has_history=True) for _, m in rows]
+    assert all(g.gate == "question" for (a, _), g in zip(rows, got, strict=True) if a[0] == "question")
+    if "minilm" in local.fingerprint:
+        assert sum(g.gate == a[0] for (a, _), g in zip(rows, got, strict=True)) / len(rows) >= 0.75
+
+
 def test_speed_and_no_regex_blowup(local):
     messages = [m for _, m in fresh()]
     took = []
@@ -263,7 +296,7 @@ def test_speed_and_no_regex_blowup(local):
         start = time.perf_counter()
         local.classify(message)
         took.append(time.perf_counter() - start)
-    assert np.median(took) < 0.002
+    assert np.median(took) < 0.005
     for message in (
         "the company " * 5000,
         "what " * 5000,

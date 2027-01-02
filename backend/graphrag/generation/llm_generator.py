@@ -41,7 +41,9 @@ class LLMGenerator:
     def answer(self, result: RetrievalResult, principal: Principal, intent: Intent | None = None) -> Answer:
         sources = Sources(result)
         if intent and intent.route == "list":  # a model that sees ten passages cannot list or count what is in all of them
-            listed = list_answer(self._graph, principal, Draft(result, sources, "offline-extractive"), may_abstain=False)
+            listed = list_answer(
+                self._graph, principal, Draft(result, sources, "offline-extractive"), asked=True, may_abstain=False
+            )
             if listed:
                 return listed
         draft = Draft(result, sources, self.name)

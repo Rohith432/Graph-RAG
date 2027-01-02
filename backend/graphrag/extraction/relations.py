@@ -20,6 +20,7 @@ from .. import nlp, ontology
 from ..models import EntityExtraction, RawAlias, RawEntity, RawRelation, RelationExtraction
 from ..prompts import load
 from . import patterns as P
+from . import records
 from . import title as titles
 
 if TYPE_CHECKING:
@@ -64,6 +65,7 @@ class _Args:
     uncertain: bool = False  # joined by "or"
     neither: bool = False
     coref: bool = False
+    counted: bool = False  # "twelve Atlas units"
 
 
 @dataclass
@@ -100,7 +102,7 @@ class _Rules:
     """One pass over a parsed chunk. Token data is copied to lists once because spaCy attribute access is slow."""
 
     def __init__(self, text: str, entities: Sequence[RawEntity], aliases: Sequence[RawAlias] = (), title: str | None = None):
-        self.text = text
+        self.text, self.title = text, title
         self.same = same_names(entities, aliases)
         self.subject = titles.subject(title, entities, lambda name: self.same.get(name, name))
         doc = nlp.parse(text)
@@ -122,15 +124,23 @@ class _Rules:
         self.at: list[int | None] = [None] * self.n  # token -> mention
         self._place(entities)
         self._repair()
-        self.rows = self._rows()
+        self.records, self.rows = records.find_records(text)
         self._segment(doc)
         self._quarantine()
+        self.denied = {
+            u for u in range(len(self.units) - 1)
+            if self.paragraph[u] == self.paragraph[u + 1] and self._denies(u + 1, self.question[u])
+        }  # fmt: skip
+        for u in self.denied:
+            self.question[u] = False
         self.borrowed: set[int] = set()  # mentions that stand for the title's name at a word such as "we"
         self.bare: dict[int, int] = {}  # verb of a bullet without a subject -> mention of the title's name
         if self.subject:
             self._bullets()
         self._references: dict[int, int | None] = {}
+        self._called: dict[str, set[str]] = {}
         self.facts: list[_Fact] = []
+        self.hints: list[tuple[str, str]] = []  # (name, type that the predicate around it asks for)
         self.dated: dict[int, tuple[str, list[int], bool]] = {}  # verb -> founding/birth relation, mentions, coref
 
     # ---------- set-up ----------
@@ -275,16 +285,6 @@ class _Rules:
             if not any(self.dep[k] == "dobj" for k in kids) and v + 1 in loose:
                 self.dep[v + 1] = "dobj"
 
-    def _rows(self) -> list[tuple[int, int]]:
-        """Character spans of 'Header: value; Header: value' lines."""
-        out, pos = [], 0
-        for line in self.text.split("\n"):
-            pieces = P.CELL_SPLIT.split(line)
-            if line.startswith("Columns:") or len(pieces) > 1 and sum(bool(P.CELL.fullmatch(p)) for p in pieces) > 1:
-                out.append((pos, pos + len(line)))
-            pos += len(line) + 1
-        return out
-
     def _segment(self, doc: Any) -> None:
         """Split sentences at paragraph and list breaks, which the parser ignores. Table rows get unit -1."""
         breaks = [m.start() for m in _BREAK.finditer(self.text)]
@@ -319,6 +319,12 @@ class _Rules:
             }
         self.unit = [-1 if u >= 0 and self.paragraph[u] in bad else u for u in self.unit]
 
+    def _denies(self, u: int, after_question: bool) -> bool:
+        """Whether this whole sentence only denies the one before it."""
+        a, z = self.units[u]
+        said = self.text[self.start[a] : self.end[z - 1]]
+        return bool(P.DENIAL.fullmatch(said) or after_question and P.NO.match(said))
+
     # ---------- arguments ----------
     def _kids(self, i: int, *deps: str) -> list[int]:
         return [k for k in self.kids[i] if self.dep[k] in deps]
@@ -342,7 +348,7 @@ class _Rules:
             return out
         if m is not None:
             out.mentions.append((m, self._negated_in_place(i)))
-        elif self.low[i] in _WH or self.tag[i] in ("WP", "WDT"):
+        elif self.low[i] in _WH or self.tag[i] in ("WP", "WDT", "WP$"):
             return self._antecedent(i, depth)
         else:
             self._describe(i, out, depth)
@@ -362,12 +368,18 @@ class _Rules:
             out.mentions += [x for x in more.mentions if x not in out.mentions]
             out.uncertain |= more.uncertain
             out.neither |= more.neither
+            out.counted |= more.counted
         return out
 
     def _negated_in_place(self, i: int) -> bool:
         first = next(iter(self._members(i)))
         while first and self.tag[first - 1] == "DT":
             first -= 1
+        if first and self.low[first - 1] == "no":
+            return True
+        before = self.low[max(0, first - 2) : first]
+        if before in (["rather", "than"], ["instead", "of"]):  # "uses X instead of Y"
+            return True
         if first >= 2 and self.tag[first - 1] == "IN" and self.low[first - 2] == "not":  # "not in Porto but in Lisbon"
             return any(self.low[j] == "but" for j in self._kids(first - 1, "cc"))
         return first >= 2 and self.low[first - 1] == "not" and self.low[first - 2] in (",", "but", "and", "(", "–", "—")
@@ -389,9 +401,12 @@ class _Rules:
         for k in self.kids[i]:  # "the startup, Helios" / "two students, Mira and Ben"
             if self.dep[k] == "appos" and self.at[k] is not None:
                 named = self.args(k, depth + 1)
-                out.mentions += named.mentions
+                if out.mentions and self.names[out.mentions[0][0]][1] != self.names[self.at[k]][1]:
+                    continue
+                out.mentions += [x for x in named.mentions if x not in out.mentions]
                 out.uncertain |= named.uncertain
-                return
+        if out.mentions:
+            return
         word = self.lemma[i]
         if word in P.GENERIC or word in P.TEAM:
             named = {self.at[k] for k in self.kids[i] if self.dep[k] in ("compound", "nmod", "amod") and self.at[k] is not None}
@@ -412,17 +427,66 @@ class _Rules:
             if not (s := self.status(h)).skip and not s.neg:
                 for k in self._kids(h, *_SUBJECT):
                     out.mentions += self.args(k, depth + 1).mentions
-        elif self.dep[i] == "appos" and self.at[h] is not None:
-            out.mentions.append((self.at[h], False))
+        elif self.dep[i] == "appos" and (owner := self._single(h, depth)).mentions:
+            out.mentions, out.coref = owner.mentions, owner.coref
+        elif self._within(i, out, depth):
+            return
         elif (m := self._corefers(i)) is not None:
             out.mentions.append((m, False))
             out.coref = True
+        elif (
+            self.low[i] in P.PLURAL
+            or self.tag[i] == "NNS"
+            and self.lemma[i] in P.COREF_NOUNS
+            and "two" in self.low[max(0, i - 2) : i]
+        ):
+            out.mentions = [(m, False) for m in self._group(i)]
+            out.coref = bool(out.mentions)
+
+    def _within(self, i: int, out: _Args, depth: int) -> bool:
+        """Names in a phrase whose head only counts or labels them: 'forty of the Atlas racks', 'a protocol called Murmur',
+        and the other way round 'the Atlas controller, a piece of software written by ...'."""
+        named = [o for k in self._kids(i, "acl") if self.low[k] in P.CALLED for o in self._kids(k, "oprd", "dobj", "attr")]
+        if not named and (self.lemma[i] in P.MEASURES or self.tag[i] == "CD" or self.low[i] in P.QUANTIFIERS):
+            named = [o for k in self._kids(i, "prep") if self.low[k] == "of" for o in self._kids(k, "pobj")]
+        if not named and self.lemma[i] in P.UNITS:
+            inside = {self.at[k] for k in self._kids(i, "compound", "nmod", "amod", "nummod", "poss") if self.at[k] is not None}
+            inside = {m for m in inside if self.names[m][1] in ("PRODUCT", "TECHNOLOGY")}
+            if len(inside) == 1:
+                out.mentions.append((inside.pop(), False))
+                out.counted = self.tag[i] == "NNS"
+                return True
+        h = self.head[i]
+        if not named and self.dep[i] == "pobj" and self.low[h] == "of" and self.lemma[self.head[h]] in P.MEASURES:
+            if self.dep[self.head[h]] in ("appos", "attr"):
+                named = [self.head[h]]
+        for k in named:
+            found = self.args(k, depth + 1)
+            out.mentions += found.mentions
+            out.uncertain |= found.uncertain
+            out.coref |= found.coref
+            out.counted |= found.counted
+        return bool(out.mentions)
 
     def _corefers(self, i: int) -> int | None:
         """A pronoun or a bare 'the company' -> the one entity it can stand for, or None. Kept per token because chains repeat."""
         if i not in self._references:
             self._references[i] = None  # a pronoun cannot lead back to itself
-            self._references[i] = self._referent(i)
+            found = self._referent(i)
+            if (
+                found is not None
+                and self.low[i] in P.COREF_NOUNS
+                and self.low[i] not in P.VAGUE_NOUNS
+                and not self._headed(found, self.low[i])
+            ):
+                heads = set(self._full(found).lower().split()) & P.ORG_HEADS
+                if self.names[found][1] == _ORG and self.low[i] in P.ORG_HEADS and heads:
+                    found = None  # "the institute" is not the Flow Chemistry Group
+                elif (kinds := self._kinds(found)) and self.low[i] not in kinds and self.names[found][1] != _ORG:
+                    found = None  # "Atlas is a protocol. The robot ..." is about something else
+            self._references[i] = found
+            if self._references[i] is None and self.low[i] in ("we", "our"):
+                self._references[i] = self._own_organization(i)
             if self._references[i] is None and self.subject:
                 self._references[i] = self._speaker(i)
         return self._references[i]
@@ -432,28 +496,39 @@ class _Rules:
         if u < 0:
             return None
         pronoun = self.low[i] in P.COREF_PRONOUNS
+        if self.low[i] == "i":
+            return self._first_person(i)
         if pronoun:
             types = P.COREF_PRONOUNS[self.low[i]]
             if self.dep[i] == "poss" and self.low[i] == "its" and self._noun(self._title_after(i)) is not None:
                 types = {_ORG}  # "its founder", "its headquarters"
-        elif i and self.low[i - 1] == "the" and not any(self.dep[k] in ("prep", "relcl", "acl") for k in self.kids[i]):
+        elif i and self.low[i - 1] == "the" and not self._narrowed(i):
             types = P.COREF_NOUNS.get(self.low[i])
-            named = {m for m in self.at[:i] if m is not None and self._headed(m, self.low[i])}
-            if len({self._full(m) for m in named}) == 1:  # "Whitmore Hospital ... the hospital"
+            named = {m for m in self.at[:i] if m is not None and (self._headed(m, self.low[i]) or self.low[i] in self._kinds(m))}
+            if len({self._full(m) for m in named}) == 1:  # "Whitmore Hospital ... the hospital", "the Atlas robot ... the robot"
                 return max(named)
+            if types:
+                known = {self._full(m) for m in self.at[:i] if m is not None and self.names[m][1] in types and self._kinds(m)}
+                rest = {m for m in self.at[:i] if m is not None and self.names[m][1] in types and self._full(m) not in known}
+                if not rest and known and self.low[i] not in P.VAGUE_NOUNS:  # every candidate is known to be something else
+                    return None
         else:
             types = None
         if types is None:
             return None
         # the subject of the clause, or of a clause around it
         kind = P.PRONOUN_KIND.get(self.low[i], self.low[i])
-        object_of = self.head[i] if pronoun and self.dep[i] in ("dobj", "pobj", "dative") else None
+        object_of = None  # the verb whose object this is: its subject is somebody else
+        if self.dep[i] in ("dobj", "pobj", "dative"):
+            object_of = self.head[i]
+            while self.tag[object_of] == "IN" and self.head[object_of] != object_of:
+                object_of = self.head[object_of]
         cur, below = self.head[i], i
         for _ in range(8):
             if self.verb[cur] or self.lemma[cur] in _BE:
                 subjects = [k for k in self._subjects(cur) if k != below and k < i and cur != object_of]  # "X met him": not X
                 if pronoun:  # "She met Ben where he was born": "he" is not "she"
-                    subjects = [k for k in subjects if self.low[k] not in P.COREF_PRONOUNS or self.low[k] == kind]
+                    subjects = [k for k in subjects if self.low[k] not in {*P.COREF_PRONOUNS, "we", "you"} or self.low[k] == kind]
                 found = [m for m, _ in self._gather(subjects).mentions if self.names[m][1] in types]
                 if len({self._full(m) for m in found}) == 1:
                     # "Mira met Ben in the town where he was born": either could be meant
@@ -465,7 +540,26 @@ class _Rules:
                 break
             below, cur = cur, self.head[cur]
         first = self.units[u][0]
+        unnamed = next((t for t in range(first, i) if self.dep[t] in _SUBJECT), None)
+        if (
+            kind == "it"
+            and object_of is not None
+            and unnamed is not None
+            and self.at[unnamed] is None
+            and self.low[unnamed] in P.COREF_NOUNS
+        ):
+            return self._corefers(unnamed)  # "The Institute is part of X, and Mira directs it"
         names, mention = self._compatible(first, i, types)
+        if (
+            names
+            and self.dep[i] == "nsubj"
+            and all(self.low[self.head[self._top(m)]] in ("unlike", "like", "besides") for m in self.at[first:i] if m is not None)
+        ):
+            names = set()  # "Unlike Atlas, it ..." is about neither Atlas
+        if object_of is not None and names:  # "when Mira replaced him": him is not Mira
+            others = {self._full(m) for m, _ in self._gather(self._kids(object_of, *_SUBJECT)).mentions}
+            earlier = {m for m in self.at[first:i] if m is not None and self.names[m][1] in types and self._full(m) not in others}
+            names, mention = {self._full(m) for m in earlier}, max(earlier, default=-1)
         if names:
             return mention if len(names) == 1 else None
         reach = max(P.COREF_REACH.get(t, 1) for t in types) if self.low[i] not in ("it", "its") else 2
@@ -487,7 +581,7 @@ class _Rules:
                     for m in self.at[slice(*self.units[back])]
                     if m is not None and self._full(m) != self._full(mention)
                 }
-                if self.names[mention][1] not in others:
+                if self.names[mention][1] not in others or self._opens(i) and self._alone_as_actor(back, mention):
                     return mention
             if not names:  # "The company employs ninety people. It ..."
                 subject = next(
@@ -497,13 +591,88 @@ class _Rules:
                 if subject is not None and (m := self._corefers(subject)) is not None and self.names[m][1] in types:
                     return m
             if names:
-                sure = self.low[i] not in ("it", "its") or self._is_subject(mention)
+                sure = self.low[i] not in ("it", "its") or self._is_subject(mention) or self.dep[self._top(mention)] == "dobj"
                 return mention if len(names) == 1 and sure else None
-        if len(types) == 1 and types <= P.COREF_REACH.keys():
+        if len(types) == 1 and types <= P.COREF_REACH.keys() or not pronoun:
             names, mention = self._compatible(0, first, types)
             if len(names) == 1:  # the whole passage so far speaks of only one person or organization
                 return mention
         return None
+
+    def _group(self, i: int) -> list[int]:
+        """'Both', 'they', 'the two firms': the names joined in the subject of the sentence before, or its one organization."""
+        u = self.unit[i]
+        if u < 1 or self.paragraph[u - 1] != self.paragraph[u]:
+            return []
+        joined = [self.args(t).mentions for t in range(*self.units[u - 1]) if self.dep[t] in _SUBJECT and self.at[t] is not None]
+        joined = [[m for m, _ in group] for group in joined if len(group) > 1]
+        if joined and len({self.names[m][1] for m in joined[0]}) == 1:
+            return joined[0]
+        names, mention = self._compatible(*self.units[u - 1], {_ORG})
+        people, _ = self._compatible(*self.units[u - 1], {_PERSON})
+        return [mention] if len(names) == 1 and not people and self.low[i] in ("they", "their") else []
+
+    def _first_person(self, i: int) -> int | None:
+        """'I' after "Mira Okafor: ..." at the start of the paragraph, or after "I'm Mira Okafor"."""
+        u = self.unit[i]
+        first = self.units[next(v for v in range(len(self.units)) if self.paragraph[v] == self.paragraph[u])][0]
+        named = self.at[first]
+        if named is not None and self.names[named][1] == _PERSON and self.low[self.span[named][1]] == ":":
+            return named
+        for t in range(first, i):
+            if self.low[t] == "i" and self.lemma[self.head[t]] == "be" and self.dep[t] == "nsubj":
+                for k in self._kids(self.head[t], "attr"):
+                    if (m := self.at[k]) is not None and self.names[m][1] == _PERSON:
+                        return m
+        return None
+
+    def _own_organization(self, i: int) -> int | None:
+        """'I run Acme. We use Atlas.': the one organization that the speaker says to lead, to have founded or to work for."""
+        u, found = self.unit[i], set()
+        for t in range(i):
+            if (
+                self.low[t] == "i"
+                and self.dep[t] == "nsubj"
+                and self.paragraph[self.unit[t]] == self.paragraph[u]
+                and self.unit[t] >= 0
+            ):
+                v = self.head[t]
+                if self.lemma[v] in ("run", "lead", "found", "work", "manage", "own", "head", "direct", "chair"):
+                    places = self._kids(v, "dobj") + [o for p in self._kids(v, "prep") for o in self._kids(p, "pobj")]
+                    found |= {m for o in places if (m := self.at[o]) is not None and self.names[m][1] == _ORG}
+        return found.pop() if len(found) == 1 else None
+
+    def _alone_as_actor(self, u: int, subject: int) -> bool:
+        """Whether no other name of this type is joined to the subject or acted upon: 'A bought B. It ...' could mean either."""
+        others = {m for m in self.at[slice(*self.units[u])] if m is not None and self._full(m) != self._full(subject)}
+        rivals = [self._top(m) for m in others if self.names[m][1] == self.names[subject][1]]
+        return not any(self.dep[t] in (*_SUBJECT, "dobj", "conj", "attr") for t in rivals) and not any(
+            self.dep[t] == "pobj" and self.dep[self.head[t]] != "agent" and self.verb[self.head[self.head[t]]] for t in rivals
+        )
+
+    def _opens(self, i: int) -> bool:
+        """'It ...', 'Its founder ...': the subject of a main clause, or what it belongs to."""
+        top = self.head[i] if self.dep[i] == "poss" else i
+        return self.dep[top] in _SUBJECT and self.head[self.head[top]] == self.head[top]
+
+    def _narrowed(self, i: int) -> bool:
+        """'the company that ...', 'the head of ...': not simply something named before."""
+        return any(self.dep[k] in ("relcl", "acl") or self.dep[k] == "prep" and self.low[k] != "like" for k in self.kids[i])
+
+    def _kinds(self, m: int) -> set[str]:
+        """What the text calls this thing: 'the Atlas robot', 'Atlas, a robot', 'Atlas is a robot'."""
+        name = self._full(m)
+        if name not in self._called:
+            self._called[name] = set()
+            for o in (k for k in range(len(self.names)) if k not in self.borrowed and self._full(k) == name):
+                top = self._top(o)
+                near = [k for k in self._outer_kids(top) if self.dep[k] == "appos"]
+                if self.dep[top] in ("compound", "nmod", "appos"):
+                    near.append(self.head[top])
+                if self.dep[top] in _SUBJECT and self.lemma[self.head[top]] == "be":
+                    near += self._kids(self.head[top], "attr")
+                self._called[name] |= {self.low[k] for k in near if self.at[k] is None and self.low[k] in P.KIND_NOUNS}
+        return self._called[name]
 
     # ---------- the name in the document title ----------
     def _titled(self, i: int) -> int | None:
@@ -519,10 +688,20 @@ class _Rules:
         """'we', 'our' and a bare 'the company' or 'our product' -> the name in the title, unless someone else could be meant."""
         assert self.subject
         word, type_, u = self.low[i], self.subject[1], self.unit[i]
-        own = word in ("we", "our")
-        if not own:
-            fits = type_ in P.COREF_NOUNS.get(word, ()) and i > 0 and self.low[i - 1] in ("the", "our")
-            if not fits or any(self.dep[k] in ("prep", "relcl", "acl", "amod", "compound", "appos") for k in self.kids[i]):
+        own = word in ("we", "our", "us")
+        pronoun = word in ("it", "its")
+        if pronoun:
+            if type_ not in P.COREF_PRONOUNS[word] or not self._opens(i):
+                return None
+        elif not own:
+            fits = (
+                (type_ in P.COREF_NOUNS.get(word, ()) or word == "project" and type_ in ("PRODUCT", "TECHNOLOGY"))
+                and i > 0
+                and self.low[i - 1] in ("the", "our")
+            )
+            if not fits or self._narrowed(i) or any(self.dep[k] in ("amod", "compound", "appos") for k in self.kids[i]):
+                return None
+            if type_ == _ORG and word in P.ORG_HEADS and word not in self.subject[0].lower().split():
                 return None
         elif type_ not in (_ORG, "PROJECT"):
             return None
@@ -533,18 +712,24 @@ class _Rules:
             for m in self.at[:i]
             if m is not None and not self._is_titled(m) and self.names[m][1] in ((_ORG, type_) if own else (type_,))
         ]
-        if not own and others:
+        near = [
+            m for m in others if 0 <= (v := self.unit[self.span[m][0]]) and u - v <= 2 and self.paragraph[v] == self.paragraph[u]
+        ]
+        if not own and (near or others and not pronoun):
             return None
-        for m in others:
-            there = self.unit[self.span[m][0]]
-            if there == u or there >= 0 and self.paragraph[there] == self.paragraph[u] and self._is_subject(m):
-                return None
+        sole = (
+            own and self.title is not None and self.title.strip() == self.subject[0]
+        )  # a page that is about this name and nothing else
+        if not sole and any(self.unit[self.span[m][0]] == u or self._is_subject(m) for m in near):
+            return None
         if own and self.low[i + 1 : i + 2] in (["at"], ["of"], ["from"], [","], ["here"]):  # "We at Vega ..."
             if any(m is not None and not self._is_titled(m) and self.names[m][1] == _ORG for m in self.at[i + 1 : i + 5]):
                 return None
         if (m := self._titled(i)) is not None:
             return m
-        if not own and word not in _COMMON or any(self.unit[self.span[m][0]] >= 0 and self._is_subject(m) for m in others):
+        if not own and not pronoun and word not in _COMMON and word not in self.subject[0].lower().split():
+            return None
+        if not sole and any(self.unit[self.span[m][0]] >= 0 and self._is_subject(m) for m in others):
             return None
         return self._borrow(i)
 
@@ -624,6 +809,8 @@ class _Rules:
 
     def _is_subject(self, m: int) -> bool:
         top = self._top(m)
+        if self.tag[self.head[top]] == "CD" and self.dep[top] != "pobj":  # "Atlas 5.0 is out"
+            top = self.head[top]
         return self.dep[top] in _SUBJECT or self.dep[top] == "appos" and self.dep[self.head[top]] in _SUBJECT
 
     def _full(self, m: int) -> str:
@@ -655,16 +842,24 @@ class _Rules:
             if d == "xcomp" or d == "ccomp" and self.lemma[h] in P.STOP | P.BEGIN:
                 governor = self.lemma[h]
                 st.anchors.add(h)
-                if governor in P.STOP and not infinitive:
+                if governor in P.REFUSE and infinitive:  # "declined to join"
+                    st.neg = not st.neg
+                elif governor in P.STOP and not infinitive:
                     st.stop = True
+                elif infinitive and governor in ("leave", "manage") and self.low[h] != "leaving":  # "left to start Acme"
+                    break
                 elif governor in P.BEGIN:
                     st.begin |= governor in ("begin", "start")
                 elif infinitive and self.low[h] == "used":
                     st.used_to = True
                 else:
                     st.skip = True
+            elif infinitive and d == "advcl" and self.low[h] == "left":
+                break
             elif infinitive and d != "conj":
                 st.skip = True
+            elif d == "ccomp" and h > cur and self.lemma[h] not in P.ATTITUDE | P.REPORTING and not self._kids(cur, "mark"):
+                break  # two statements side by side: "Acme runs the plant; sales are led by Mira"
             elif d == "ccomp":
                 outer = self.status(h)
                 adjectives = {self.low[k] for k in self._kids(h, "acomp", "attr")}
@@ -690,6 +885,8 @@ class _Rules:
             cur = h
         st.skip |= st.stop and st.neg
         st.anchors.add(v)
+        if self.unit[v] in self.denied:  # "People say that Acme runs the plant. It does not."
+            st.skip, st.neg = st.stop or st.neg, True
         return st
 
     def _is_neg(self, k: int) -> bool:
@@ -714,9 +911,14 @@ class _Rules:
     # ---------- verb rules ----------
     def _key(self, v: int) -> str:
         for k in self.kids[v]:
-            if self.dep[k] == "prt" or self.dep[k] == "dobj" and self.lemma[k] in ("place", "part"):
+            if (
+                self.dep[k] == "prt"
+                or self.dep[k] == "dobj"
+                and self.lemma[k] in ("place", "part", "force")
+                or self.low[k] == "back"
+            ):
                 key = f"{self.lemma[v]} {self.lemma[k]}"
-                if key in P.VERBS or self.dep[k] == "prt":
+                if key in P.VERBS or self.dep[k] == "prt" and self.low[k] != "back":
                     return key
         return P.LEMMA_FIXES.get(self.low[v], self.lemma[v])
 
@@ -754,7 +956,7 @@ class _Rules:
     def _objects(self, v: int) -> list[int]:
         own = self._kids(v, "dobj")
         if own:
-            return own
+            return own + self._gapped(v, own[0])
         subjects = self._kids(v, "nsubj")
         if len(subjects) > 1 and subjects[1] > v:  # "X advises Y" with Y mislabelled as a second subject
             return subjects[1:]
@@ -771,6 +973,24 @@ class _Rules:
             return self._kids(self.head[v], "dobj")
         return []
 
+    def _gapped(self, v: int, first: int) -> list[int]:
+        """'bought A in 2014 and B in 2018', 'in 2017 it bought A, and in 2020 B': the verb is not repeated, so the parser hangs B on
+        it as if B were another clause, or on the date."""
+        if (m := self.at[first]) is None:
+            return []
+        loose = [k for k in self._kids(v, "conj", "npadvmod", "dep") if k > first]
+        for p in [q for k in self._kids(v, "prep") for q in [k, *self._kids(k, "conj")] if q > first]:
+            objects = self._kids(p, "pobj")
+            loose += objects[1:] if objects and self.tag[objects[0]] == "CD" else []
+        out = []
+        for k in loose:
+            if (other := self.at[k]) is None or self.names[other][1] != self.names[m][1]:
+                continue
+            before = self.span[other][0] - 1
+            if self.low[before] in ("and", ",") or self.tag[before] == "CD":
+                out.append(k)
+        return out
+
     def _preps(self, v: int) -> dict[str, list[int]]:
         out: dict[str, list[int]] = {}
         queue = self._kids(v, "prep", "agent")
@@ -784,8 +1004,9 @@ class _Rules:
             if not objects and self.dep[v] == "relcl":  # "the lab that Mira works for"
                 objects = [self.head[v]]
             for o in objects:
-                if self.at[o] is None and self.low[o] == "top":  # "on top of X"
-                    out.setdefault(word, []).extend(x for p in self._kids(o, "prep") for x in self._kids(p, "pobj"))
+                if self.at[o] is None and self.low[o] in ("top", "aid", "help", "means"):  # "on top of X", "with the help of X"
+                    onward = [x for p in self._kids(o, "prep") for x in self._kids(p, "pobj")]
+                    out.setdefault("with" if self.low[o] == "means" else word, []).extend(onward)
                 else:
                     out.setdefault(word, []).append(o)
         if self.dep[v] == "relcl" and any(self.low[k] == "where" for k in self.kids[v]):
@@ -801,6 +1022,7 @@ class _Rules:
             out.uncertain |= a.uncertain
             out.neither |= a.neither
             out.coref |= a.coref
+            out.counted |= a.counted
         return out
 
     def verbs(self) -> None:
@@ -822,6 +1044,9 @@ class _Rules:
             for word, tokens in self._preps(o).items():
                 if self.at[o] is None and word in ("from", "in", "to") or key in P.DATED_VERBS and word == "with":
                     preps.setdefault(word, tokens)
+        if passive and "by" not in preps:  # "is used for surveys by X": the phrase may hang on the noun before it
+            for tokens in list(preps.values()):
+                preps.setdefault("by", []).extend(x for o in tokens if self.at[o] is None for x in self._preps(o).get("by", []))
         slots: dict[str, list[int]] = dict(preps)
         slots["subj"] = preps.get("by", []) if passive else subjects
         slots["obj"] = subjects if passive else self._objects(v)
@@ -835,26 +1060,86 @@ class _Rules:
             obj = filled["obj"]
             self.dated[v] = (P.DATED_VERBS[key], [m for m, flip in obj.mentions if not flip], obj.coref)
         before = len(self.facts)
+        # "moved its accounts to Atlas", not "moved to Lisbon" or "moved its office to Lisbon"
+        moves_data = bool(slots["obj"]) and not any(self._noun(o) in P.SITES for o in slots["obj"])
         done: set[tuple[int, int]] = set()
-        for relation, s, t in known:
-            if s in filled and t in filled:
-                if relation == "BORN_IN" and len(slots[t]) > 1:  # "born in Porto, in Rose Street": one birthplace
-                    places = filled[t].mentions
-                    filled[t].mentions = [x for x in places if x[1]] + [x for x in places if not x[1]][:1]
-                self._link(v, st, relation, filled[s], filled[t], "" if t in ("subj", "obj") else t, passive, key, done)
+        role = "obj" if passive else "subj"
+        self._link_all(v, st, known, filled, slots, passive, key, done, moves_data)
+        if len(self.facts) == before and self.dep[v] in ("relcl", "acl") and (higher := self._higher(v)).mentions:
+            self._link_all(v, st, known, {**filled, role: higher}, slots, passive, key, done, moves_data)
         if st.neg and key in P.DENIED_LINKS and "with" in filled:
             owner = filled["obj"] if passive or not filled["subj"].mentions else filled["subj"]
             self._link(v, st, "PARTNERS_WITH", owner, filled["with"], "with", passive, key, done)
-        if not known and key not in P.NOT_INSTRUMENT and slots["obj"] and "with" in filled and not passive:
-            tools = [x for x in filled["with"].mentions if self.names[x[0]][1] in ("PRODUCT", "TECHNOLOGY")]
-            self._link(v, st, "USES", filled["subj"], _Args(tools, filled["with"].uncertain), "with", passive, key, done)
+        if len(self.facts) == before and key not in P.NOT_INSTRUMENT and not passive:
+            for prep in ("with", "on", "in") if key in P.TASKS else ("with",):
+                if (
+                    prep in filled
+                    or key in P.TASKS
+                    and (tokens := [x for o in slots["obj"] if self.at[o] is None for x in self._preps(o).get(prep, [])])
+                ):
+                    tool = filled.get(prep) or self._gather(tokens)
+                    tools = [x for x in tool.mentions if self.names[x[0]][1] in ("PRODUCT", "TECHNOLOGY")]
+                    if key not in P.TASKS and any(self.names[m][1] == _PERSON for m, _ in filled["subj"].mentions):
+                        continue
+                    self._link(
+                        v, st, "USES", filled["subj"], _Args(tools, tool.uncertain, coref=tool.coref), prep, passive, key, done
+                    )
         both = filled["subj"]
         if key in P.SYMMETRIC_VERBS and len(self.facts) == before and not both.uncertain:
             relation = known[0][0]
             for (a, _), (b, _) in combinations(both.mentions, 2):
                 self._add(a, relation, b, self._raw(v, ""), v, st.anchors, _VERB, neg=st.neg or both.neither, coref=both.coref)
         if len(self.facts) == before:
+            self._hint(
+                [
+                    (r, filled[a], filled[b])
+                    for r, a, b in known
+                    if a in filled and b in filled and (passive or a not in ("at", "in")) and (key != "move" or moves_data)
+                ]
+            )
             self._other(v, st, filled, slots, passive)
+
+    def _hint(self, options: list[tuple[str, _Args, _Args]]) -> None:
+        """A predicate whose one end fits says what the other end must be: what somebody founded is an organization."""
+        for relation, src, tgt in options:
+            wanted = P.FRAME_TYPES.get(relation)
+            for a, _ in src.mentions if wanted else []:
+                for b, _ in tgt.mentions:
+                    fits = (
+                        self.names[a][1] in ontology.RELATIONS[relation].source,
+                        self.names[b][1] in ontology.RELATIONS[relation].target,
+                    )
+                    if fits == (True, False):
+                        self.hints.append((self.names[b][0], wanted[1]))
+                    elif fits == (False, True):
+                        self.hints.append((self.names[a][0], wanted[0]))
+            if self.hints:
+                return
+
+    def _link_all(
+        self, v: int, st: _Status, known: list[tuple[str, str, str]], filled: dict[str, _Args], slots: dict[str, list[int]], passive: bool,
+        key: str, done: set, moves_data: bool,
+    ) -> None:  # fmt: skip
+        for relation, s, t in known:
+            if (
+                relation == "DEVELOPS" and s in ("at", "in") and (not passive or filled["subj"].mentions)
+            ):  # "was designed at Acme"
+                continue
+            if key == "move" and relation == "USES" and not moves_data:
+                continue
+            if (relation, s, t) == ("USES", "subj", "on") and filled["obj"].mentions:  # "runs Atlas on Kafka": Atlas does
+                continue
+            if s in filled and t in filled:
+                if relation == "BORN_IN" and len(slots[t]) > 1:  # "born in Porto, in Rose Street": one birthplace
+                    places = filled[t].mentions
+                    filled[t].mentions = [x for x in places if x[1]] + [x for x in places if not x[1]][:1]
+                self._link(v, st, relation, filled[s], filled[t], "" if t in ("subj", "obj") else t, passive, key, done)
+
+    def _higher(self, v: int) -> _Args:
+        """'The array in Skerry Sound, which comprises ...': a clause that cannot be about the nearest name is about the one above."""
+        h = self.head[v]
+        up = self.head[self.head[h]]
+        return self._single(up, 0) if self.dep[h] == "pobj" and self.at[up] is not None else _Args()
 
     def _link(
         self, v: int, st: _Status, relation: str, src: _Args, tgt: _Args, prep: str, passive: bool, key: str, done: set
@@ -865,6 +1150,16 @@ class _Rules:
         ending = st.stop or key in P.ENDING
         for a, flip_a in src.mentions:
             for b, flip_b in tgt.mentions:
+                if relation == "PART_OF" and src.counted and self._fits("USES", b, a):  # "the array comprises 24 Atlas units"
+                    self._add(
+                        b, "USES", a, self._raw(v, prep, st), v, st.anchors, _VERB, neg=negative, coref=src.coref or tgt.coref
+                    )
+                    continue
+                if relation == "ACQUIRED" and tgt.counted:  # forty buses are not a takeover
+                    continue
+                if relation == "MEMBER_OF" and key == "belong" and self.names[a][1] == _ORG:
+                    if not P.ASSOCIATIONS & set(self._full(b).lower().split()):  # a company belongs to its owner
+                        relation = "SUBSIDIARY_OF"
                 if (a, b) in done or not self._fits(relation, a, b):
                     continue
                 done.add((a, b))
@@ -902,6 +1197,8 @@ class _Rules:
     # ---------- noun rules ----------
     def _noun(self, i: int) -> str | None:
         word, before = self.lemma[i], self.low[i - 1] if i else ""
+        if before == "-" and word == "general" and i > 1 and self.low[i - 2] in ("director", "secretary"):
+            return "president"  # leads it
         if word in ("officer", "executive") and "chief" in self.low[max(0, i - 2) : i]:
             follows = i + 1 < self.n and self.low[i + 1] == "officer"
             return None if follows else "ceo" if before in ("executive", "chief") else "officer"
@@ -909,7 +1206,11 @@ class _Rules:
             return "parent"
         if word == "office" and before == "head":
             return "headquarters"
-        return word if word in P.NOUNS or word in P.SITES else None
+        if word in P.NOUNS or word in P.SITES:
+            return word
+        if word == "charge" and before == "in":
+            return "lead"
+        return "engineer" if P.PROFESSION.fullmatch(word) or before in P.RANKS and P.AGENT.fullmatch(word) else None
 
     def nouns(self) -> None:
         for i in range(self.n):
@@ -943,7 +1244,7 @@ class _Rules:
                         break
         if not complement.mentions:
             complement, prep = fallback, "of" if fallback.mentions else ""
-        if not complement.mentions and i and self.low[i - 1] == "the":
+        if not complement.mentions and "the" in self.low[max(0, i - 2) : i]:
             complement, prep = self._only_organization(i), "of"
         if not complement.mentions and holder.mentions:  # "Its co-founder Mira continues as chief executive"
             first = self.span[holder.mentions[0][0]][0]
@@ -953,7 +1254,40 @@ class _Rules:
                 if self.low[k] == "its" and self.dep[k] == "poss" and self.unit[k] == self.unit[i]
             ]
             complement, prep = self._gather(owners), "of"
-        candidates = P.NOUNS[noun]
+        if (
+            not complement.mentions
+            and noun in ("ceo", "president", "head", "chair", "lead", "director")
+            and self.dep[i] in ("attr", "pobj")
+        ):
+            complement, prep = self._in_paragraph(i), "of"
+        if (
+            not complement.mentions
+            and self.subject
+            and self.subject[1] == _ORG
+            and P.NOUNS[noun][0][0] in ("WORKS_FOR", "LEADS", "HAS_CEO")
+        ):
+            complement, prep = self._about_title(i), "of"
+        candidates, every = P.NOUNS[noun], False
+        if prep == "of" and candidates[0][0] in ("AUTHORED", "DEVELOPS"):  # the author of something does not work for it
+            candidates = candidates[:1]
+        if noun in ("director", "manager") and P.HEAD_OF_ORGANIZATION.fullmatch(role) and not modifiers & P.DEPUTY:
+            candidates = [("LEADS", True), ("WORKS_FOR", True)]
+            every = True
+        elif candidates[0][0] == "WORKS_FOR" and P.HEAD_OF_ORGANIZATION.fullmatch(role):  # "head teacher"
+            candidates, every = [("LEADS", True), ("WORKS_FOR", True)], True
+        elif (
+            complement.mentions
+            and self._kids(i, "prep")
+            and prep
+            and self.low[self._kids(i, "prep")[0]] == "of"
+            and not any(
+                x in complement.mentions
+                for p in self._kids(i, "prep")[:1]
+                for o in self._kids(p, "pobj")
+                for x in self.args(o).mentions
+            )
+        ):  # "head of research at Acme" does not lead Acme
+            candidates = [("WORKS_FOR", True)]
         if noun == "ceo" and modifiers & P.DEPUTY:
             candidates = [("WORKS_FOR", True)]
         past = bool(modifiers & P.PAST_MODIFIERS) or self._former(i)
@@ -968,15 +1302,57 @@ class _Rules:
                     self._add(a, relation, b, raw, i, st.anchors | {i}, _NOUN, neg=(st.neg or holder.neither) != (flip_h or flip_c),
                               role=role if relation in P.ROLE_RELATIONS else None, ending=ending, inceptive=st.begin,
                               coref=holder.coref or complement.coref)  # fmt: skip
-                    break
+                    if not every:
+                        break
+        self._two_levels(i, holder, st)
+        if len(self.facts) == before:
+            self._hint([(r, *((holder, complement) if forward else (complement, holder))) for r, forward in candidates])
         if len(self.facts) == before and candidates[0][0] in ("PARTNERS_WITH", "COMPETES_WITH") and not complement.mentions:
             for (a, _), (b, _) in combinations(holder.mentions, 2):  # "A and B are partners"
                 if self._fits(candidates[0][0], a, b):
                     self._add(a, candidates[0][0], b, raw, i, st.anchors | {i}, _NOUN, neg=st.neg or holder.neither)
 
+    def _two_levels(self, i: int, holder: _Args, st: _Status) -> None:
+        """'Mira, head of the Systems Group at Acme': the group is part of Acme, where Mira works."""
+        unit = self._gather(o for p in self._kids(i, "prep") if self.low[p] == "of" for o in self._kids(p, "pobj"))
+        whole = self._gather(o for p in self._kids(i, "prep") if self.low[p] == "at" for o in self._kids(p, "pobj"))
+        for a, _ in unit.mentions:
+            for b, _ in whole.mentions if not st.neg and not unit.coref | whole.coref | unit.uncertain | whole.uncertain else []:
+                if self.names[a][1] == self.names[b][1] == _ORG:
+                    self._add(a, "PART_OF", b, "at", i, {i}, _STATED)
+                    for h, _ in holder.mentions:
+                        self._add(h, "WORKS_FOR", b, f"{self.low[i]} at", i, st.anchors | {i}, _NOUN, coref=holder.coref)
+
+    def _in_paragraph(self, i: int) -> _Args:
+        """'Acme has changed its boss. Mira Okafor has been chief executive since May.': the one organization of the paragraph."""
+        u = self.unit[i]
+        first = next(v for v in range(len(self.units)) if self.paragraph[v] == self.paragraph[u])
+        names, mention = self._compatible(self.units[first][0], self.units[u][1], {_ORG})
+        before = len(names) == 1 and u - self.unit[self.span[mention][0]] <= 3 and self.span[mention][0] < i
+        return _Args([(mention, False)], coref=True) if before else _Args()
+
+    def _about_title(self, i: int) -> _Args:
+        """'Mira Okafor has been head of research since 2022', in a document about one organization and a passage that names no other."""
+        if any(self.lemma[o] in P.ORG_NOUNS | P.ORG_HEADS for p in self._kids(i, "prep") for o in self._kids(p, "pobj")):
+            return _Args()  # "the head of the grid authority" names its organization, if not by name
+        under = P.TEAM_HEADING.fullmatch(self._heading(self.unit[i]).strip("#: "))  # "Our team" above "Mira Okafor, director"
+        about = self.title is not None and self.subject is not None and self.title.strip() == self.subject[0]
+        if about and not self._compatible(self.units[self.unit[i]][0], i, {_ORG})[0]:
+            under = under or re.match("", "")  # the whole document is about this organization
+        if not under and any(
+            self.names[m][1] == _ORG and not self._is_titled(m) for m in range(len(self.names)) if m not in self.borrowed
+        ):
+            return _Args()
+        if titles.someone_speaks(self.text, self.start[i]):
+            return _Args()
+        m = self._titled(i)
+        return _Args([(self._borrow(i) if m is None else m, False)], coref=True)
+
     def _only_organization(self, i: int) -> _Args:
         """'It comes from Helios, where the founder, Mira, ...': a bare title belongs to the one organization named before it."""
         names, mention = self._compatible(self.units[self.unit[i]][0], i, {_ORG})
+        if not names and self.subject and self.subject[1] == _ORG:
+            return self._about_title(i)
         return _Args([(mention, False)], coref=True) if len(names) == 1 else _Args()
 
     def attachments(self) -> None:
@@ -987,8 +1363,15 @@ class _Rules:
             top, type_ = self._top(m), self.names[m][1]
             if self.unit[top] < 0 or self.question[self.unit[top]]:
                 continue
+            self._belongings(m)
             for p in self._kids(top, "prep"):
-                if p != self.span[m][1]:  # only right after the name
+                end = self.span[m][1]
+                comma = (
+                    end < len(self.low) and self.low[end] == "," and p == self.span[m][1] + 1 and self.low[p] in ("from", "by")
+                )
+                if (
+                    p != self.span[m][1] and not comma or type_ == "PRODUCT" and self.low[p] == "from" and not comma
+                ):  # only right after the name
                     continue
                 words, objects = {self.low[p]}, self._kids(p, "pobj")
                 while not objects and (onward := self._kids(p, "prep")):  # "over in"
@@ -998,14 +1381,23 @@ class _Rules:
                 target = self._gather(objects)
                 if target.uncertain or target.coref:
                     continue
-                if type_ == _PERSON and words & {"of", "at", "from"}:
+                if type_ == "PRODUCT" and words & {"from", "by"} and any(self.names[b][1] == _ORG for b, _ in target.mentions):
+                    relation, wanted = "MADE_BY", _ORG  # "the controller was Atlas, from Acme"
+                elif type_ == _PERSON and words & {"of", "at", "from"}:
                     relation, wanted = "WORKS_FOR", _ORG
-                elif type_ in (_ORG, "PROJECT", "EVENT") and words & {"in", "at", "near"}:
+                elif type_ == _ORG and words & {"at", "within"} and any(self.names[b][1] == _ORG for b, _ in target.mentions):
+                    relation, wanted = "PART_OF", _ORG  # "the Systems Group at Acme"
+                elif type_ in (_ORG, "PROJECT", "EVENT") and words & (
+                    {"in", "at", "near", "of"} if type_ == _ORG else {"in", "at", "near"}
+                ):
                     relation, wanted = "LOCATED_IN", _LOC
                 else:
                     continue
                 for b, flip in target.mentions:
-                    if self.names[b][1] == wanted and not flip:
+                    if relation == "MADE_BY":
+                        if self.names[b][1] == wanted and not flip:
+                            self._add(b, "DEVELOPS", m, self.low[p], top, {top}, _STATED)
+                    elif self.names[b][1] == wanted and not flip:
                         self._add(m, relation, b, self.low[p], top, {top}, _STATED)
         for i in range(self.n):
             if self.at[i] is None and self.unit[i] >= 0 and not self.question[self.unit[i]]:
@@ -1013,6 +1405,11 @@ class _Rules:
                 self._own_work(i)
                 self._deal(i)
                 self._apart(i)
+                self._unlinked(i)
+                self._stake(i)
+                self._tenure(i)
+                self._without(i)
+                self._alliance(i)
 
     def _company_phrase(self, i: int) -> None:
         """'Helios, the Lisbon company behind Atlas'."""
@@ -1044,19 +1441,60 @@ class _Rules:
                 self._add(a, "DEVELOPS", b, f"{self.low[i]} behind", i, {i}, _NOUN, coref=owners.coref)
 
     def _own_work(self, i: int) -> None:
-        """'Her first book, The Long Winter, ...'."""
+        """'Her first book, The Long Winter, ...', 'its Atlas crawler', 'Mira's work on Atlas'."""
         owners = self._gather(self._kids(i, "poss"))
-        if self.lemma[i] not in P.WORK_NOUNS or not owners.mentions:
+        if not owners.mentions or owners.uncertain:
             return
-        works = [k for k in self._kids(i, "appos", "compound") if self.at[k] is not None]
+        noun = self.lemma[i]
+        works = [k for k in self._kids(i, "appos", "compound", "nmod", "amod") if self.at[k] is not None]
         h = self.head[i]
         if self.dep[i] == "nsubj" and self.lemma[h] in _BE and not (st := self.status(h)).skip and not st.neg:
             works += self._kids(h, "attr")
         if self.at[h] is not None and self.dep[i] in ("compound", "nmod"):
             works.append(h)
+        if noun == "work":
+            works += [o for p in self._kids(i, "prep") if self.low[p] == "on" for o in self._kids(p, "pobj")]
+        elif noun not in P.WORK_NOUNS | P.UNITS | P.GENERIC:
+            return
         for a, _ in owners.mentions:
             for b, _ in self._gather(works).mentions:
-                self._add(a, "AUTHORED", b, f"'s {self.low[i]}", i, {i}, _NOUN, coref=owners.coref)
+                owner, kind = self.names[a][1], self.names[b][1]
+                relation = "AUTHORED" if kind == "WORK" else "PARTICIPATED_IN" if kind == "PROJECT" else "DEVELOPS"
+                if (
+                    kind == "WORK"
+                    and noun in P.WORK_NOUNS
+                    or kind != "WORK"
+                    and (noun == "work" or owner == _ORG and noun not in P.WORK_NOUNS)
+                ):
+                    self._add(a, relation, b, f"'s {self.low[i]}", i, {i}, _NOUN, coref=owners.coref)
+
+    def _belongings(self, m: int) -> None:
+        """'whose Atlas crawls along the wall', 'Acme's Atlas', 'its Atlas', 'Long Winter, a novel by Mira Okafor'."""
+        top, type_ = self._top(m), self.names[m][1]
+        if type_ in ("PRODUCT", "WORK"):
+            for k in self._outer_kids(top):
+                if self.dep[k] != "poss":
+                    continue
+                owner = self._gather(
+                    [self.head[self.head[top]]] if self.low[k] == "whose" and self.dep[self.head[top]] == "relcl" else [k]
+                )
+                for a, _ in owner.mentions[:1]:
+                    relation = "AUTHORED" if type_ == "WORK" else "DEVELOPS"
+                    if self.names[a][1] == (_PERSON if type_ == "WORK" else _ORG):
+                        self._add(a, relation, m, "'s", top, {top}, _NOUN, coref=owner.coref)
+        if type_ == "WORK":
+            by = [
+                p for k in [top, *self._kids(top, "appos", "acl")] for p in self._kids(k, "prep", "agent") if self.low[p] == "by"
+            ]
+            for a, _ in self._gather(o for p in by for o in self._kids(p, "pobj")).mentions:
+                self._add(a, "AUTHORED", m, "by", top, {top}, _NOUN)
+            p = self.head[top]
+            if self.dep[top] == "pobj" and self.low[p] == "for" and self.low[self.head[p]] in ("known", "famous", "remembered"):
+                known = self.head[p]
+                who = self._gather(self._kids(known, *_SUBJECT) or self._kids(self.head[known], *_SUBJECT))
+                for a, _ in who.mentions[:1] if not self.status(known).skip else []:
+                    if self.names[a][1] == _PERSON:
+                        self._add(a, "AUTHORED", m, "known for", known, {known}, _NOUN, coref=who.coref)
 
     def _deal(self, i: int) -> None:
         """'Helios completed its acquisition of Vega', 'the acquisition of Vega by Helios was completed'."""
@@ -1099,6 +1537,228 @@ class _Rules:
                         a, "PART_OF", b, f"is {self.low[i]} from", v, st.anchors, _NOUN, neg=True, coref=one.coref or other.coref
                     )
 
+    def _unlinked(self, i: int) -> None:
+        """'Acme has nothing to do with Vega', 'has no connection to Vega', 'is unrelated to Vega', 'not to be confused with Vega'."""
+        word, h = self.low[i], self.head[i]
+        objects: list[int] = []
+        if word in P.UNLINKED or word == "confused" and "not" in self.low[max(0, i - 4) : i]:
+            at = [i, h]
+        elif word == "nothing" and (do := [k for k in self._kids(i, "relcl", "acl") if self.lemma[k] == "do"]):
+            at = [i, *do]
+        elif self.lemma[i] in P.LINK_NOUNS and any(self.low[k] == "no" for k in self._kids(i, "det")):
+            at = [i]
+        else:
+            return
+        links = [p for k in at for p in self._kids(k, "prep") if self.low[p] in ("with", "to")]
+        links += [q for p in links for q in self._kids(p, "conj") if self.tag[q] == "IN"]  # "with A or with B"
+        objects = [o for p in links for o in self._kids(p, "pobj")]
+        v = h
+        while not self.verb[v] and self.lemma[v] not in {*_BE, "have"} and self.head[v] != v:
+            v = self.head[v]
+        owner = self._gather(self._subjects(v))
+        if not owner.mentions and word == "confused":  # "Acme (not to be confused with Vega)"
+            owner = _Args([(m, False) for m in self.at[self.units[self.unit[i]][0] : i] if m is not None][-1:])
+        other = self._gather(objects)
+        if self.status(v).skip and word != "confused":
+            return
+        self._hint([("PARTNERS_WITH", owner, other)])
+        for a, _ in owner.mentions[:1]:
+            for b, _ in other.mentions:
+                if self.names[a][1] == self.names[b][1] == _ORG:
+                    self._add(a, "PARTNERS_WITH", b, f"{word} {self.low[self.head[objects[0]]]}", i, {i}, _NOUN, neg=True,
+                              coref=owner.coref or other.coref)  # fmt: skip
+
+    def _stake(self, i: int) -> None:
+        """'holds no stake in Vega', 'holds a majority stake in Vega'."""
+        if self.lemma[i] not in ("stake", "share", "interest", "holding", "shareholding") or self.dep[i] != "dobj":
+            return
+        v, before = self.head[i], {self.low[k] for k in self.kids[i] if k < i}
+        st = self.status(v)
+        if st.skip or not before & {"no", "majority", "controlling"}:
+            return
+        owner = self._gather(self._subjects(v))
+        held = self._gather(
+            o for k in (i, v) for p in self._kids(k, "prep") if self.low[p] == "in" for o in self._kids(p, "pobj")
+        )
+        for a, _ in owner.mentions if not owner.uncertain and not held.uncertain else []:
+            for b, _ in held.mentions:
+                self._add(b, "SUBSIDIARY_OF", a, f"{self.low[v]} {self.low[i]} in", v, {v}, _NOUN, neg=st.neg != ("no" in before),
+                          coref=owner.coref or held.coref)  # fmt: skip
+
+    def affiliations(self) -> None:
+        """Facts stated by punctuation: 'Mira Okafor (Acme)', 'Mira Okafor, chief engineer, Acme.', 'Acme (Lisbon)'."""
+        order = sorted((m for m in range(len(self.names)) if m not in self.borrowed), key=lambda m: self.span[m][0])
+        for m in order:  # "Mira Okafor (born 4 May 1971 in Porto)", "Acme (founded 1999)"
+            at, type_ = self.span[m][1] - 1, self.names[m][1]
+            if self.unit[at] >= 0 and (t := P.DATED.match(self.text, self.end[at])) and (date := P.iso_date(t["date"])):
+                relation = "BORN_ON" if t["what"][0] == "b" else "FOUNDED_ON"
+                if ontology.signature_ok(relation, type_, None):
+                    self.facts.append(_Fact(m, relation, None, t["what"], at, set(), _STATED, literal=date))
+        for m, n in zip(order, order[1:], strict=False):
+            a, b = self.span[m][1], self.span[n][0]
+            u = self.unit[a - 1]
+            if u < 0 or u != self.unit[b] or self.question[u]:
+                continue
+            between = self.text[self.end[a - 1] : self.start[b]]
+            after = self.text[self.end[self.span[n][1] - 1] :][:1]
+            kinds = self.names[m][1], self.names[n][1]
+            if kinds == (_PERSON, _ORG) and (t := P.AFFILIATION.fullmatch(between)):
+                if (
+                    not t["open"]
+                    and not t["job"]
+                    or t["open"]
+                    and after not in (")", ",", ";")
+                    or not t["open"]
+                    and after not in ("", ".", ";", "\n", ")", ",")
+                ):
+                    continue
+                job = (t["job"] or "").strip().lower()
+                noun = "president" if job.endswith("-general") else re.split(r"[ -]", job)[-1]
+                if not job:
+                    relation = "WORKS_FOR"
+                elif noun in ("executive", "ceo") and job in ("ceo", "chief executive") or job == "chief executive officer":
+                    relation = "HAS_CEO"
+                elif (
+                    noun not in P.NOUNS and not P.AGENT.fullmatch(noun) or {"former", "incoming", "designate"} & set(job.split())
+                ):
+                    continue
+                else:
+                    heads = (
+                        P.HEAD_OF_ORGANIZATION.fullmatch(job) or noun == "president" and not {"vice", "deputy"} & set(job.split())
+                    )
+                    relation = "LEADS" if heads else "WORKS_FOR"
+                x, y = (n, m) if relation == "HAS_CEO" else (m, n)
+                self._add(x, relation, y, job or "(", self.span[m][1] - 1, set(), _STATED, role=job or None)
+            elif kinds[0] == _PERSON and kinds[1] == _LOC and P.BORN.fullmatch(between):
+                self._add(m, "BORN_IN", n, "born in", self.span[m][1] - 1, set(), _STATED)
+            elif kinds == (_ORG, _LOC) and between == " (" and after == ")":
+                self._add(m, "LOCATED_IN", n, "(", self.span[m][1] - 1, set(), _STATED)
+
+    def programme(self) -> None:
+        """A timed programme under a title that names an event: '09:30 Keynote. Mira Okafor, head of research, Acme.'"""
+        if (event := titles.event(self.title)) is None:
+            return
+        slots = {self.paragraph[self.unit[i]] for i in range(self.n) if self.unit[i] >= 0 and P.CLOCK.match(self.text, self.start[i])
+                 and (i == 0 or "\n" in self.text[self.end[i - 1] - 1 : self.start[i]])}  # fmt: skip
+        for m, (_, type_) in enumerate(list(self.names)):
+            top = self._top(m)
+            u = self.unit[top]
+            if type_ not in (_PERSON, _ORG) or u < 0 or self.question[u]:
+                continue
+            if (
+                self.paragraph[u] not in slots
+                and "with us" not in self.text[self.start[self.units[u][0]] : self.end[self.units[u][1] - 1]]
+            ):
+                continue
+            first, head = self.units[u][0], self.head[top]
+            opens = self.span[m][0] == first or self.dep[top] in _SUBJECT and not any(self._unreal(k) for k in (head,))
+            led = self.dep[top] == "pobj" and self.low[head] in ("by", "with") and self.lemma[self.head[head]] in P.ON_STAGE
+            said = self.text[self.start[first] : self.end[self.units[u][1] - 1]]
+            if opens and P.STAYED_AWAY.search(said):
+                self._event(m, event, first, top, neg=True)
+            if (
+                type_ != _PERSON
+                or not (opens or led)
+                or any(self._is_neg(t) or self.low[t] in P.ABSENT for t in range(*self.units[u]))
+            ):
+                continue
+            self._event(m, event, first, top)
+
+    def _event(self, m: int, event: tuple[str, str], first: int, top: int, neg: bool = False) -> None:
+        self.names.append(event)
+        self.span.append((first, first + 1))
+        self.borrowed.add(len(self.names) - 1)
+        self._add(m, "PARTICIPATED_IN", len(self.names) - 1, "in the programme", top, {top}, _COREF, neg=neg)
+
+    def lists(self) -> list[RawRelation]:
+        """'Maintainers', 'Requirements' or 'Our partners:' above nothing but names: a relation to the subject of the document."""
+        if self.subject is None:
+            return []
+        out = []
+        for heading, parts in records.headed_lists(self.text, P.HEADERS):
+            for a, z in parts:
+                block = self.text[self.text.rfind("\n\n", 0, a) + 1 : (self.text.find("\n\n", z) + 1 or len(self.text) + 1) - 1]
+                if P.DIRECTIVE.search(block):
+                    continue
+                inside = self._inside_cell(a, z)
+                for entity, s, e in inside:
+                    lead = records.leading_name(self.text, a, z, s, e, [x[1:] for x in inside])
+                    if not lead or entity[0] == self.subject[0]:
+                        continue
+                    for relation, forward in P.HEADERS[heading]:
+                        x, y = (self.subject, entity) if forward else (entity, self.subject)
+                        if ontology.RELATIONS[relation].literal or not ontology.signature_ok(relation, x[1], y[1]):
+                            continue
+                        out.append(RawRelation(source=x[0], source_type=x[1], relation=relation, target=y[0], target_type=y[1],
+                                               raw_predicate=heading, quote=self.text[a:z], start=a, end=z, confidence=_COREF,
+                                               title_endpoint="source" if forward else "target"))  # fmt: skip
+                        break
+        return out
+
+    def succession(self) -> None:
+        """'The chief executive was Ingrid until March, when Marcus replaced her': the office passes on with the verb."""
+        for f in [f for f in self.facts if f.relation == "SUCCEEDED_BY" and not f.neg and f.target is not None]:
+            for g in [g for g in self.facts if g.relation == "HAS_CEO" and not g.neg and self.unit[g.at] == self.unit[f.at]]:
+                if g.target is not None and self._full(g.target) == self._full(f.source) and f.target is not None:
+                    self._add(g.source, "HAS_CEO", f.target, f.raw, f.at, f.anchors, _COREF, coref=True, inceptive=True)
+
+    def _tenure(self, i: int) -> None:
+        """'After eleven years at Acme, Mira left ...', 'spent four years at Acme'."""
+        if self.lemma[i] not in P.TENURE or self.dep[i] not in ("pobj", "dobj", "npadvmod"):
+            return
+        v = self.head[i] if self.dep[i] != "pobj" else self.head[self.head[i]]
+        if not self.verb[v] or self.dep[i] == "dobj" and self.lemma[v] not in ("spend", "serve", "complete", "do"):
+            return
+        st = self.status(v)
+        where = [o for p in self._kids(i, "prep") if self.low[p] in ("at", "with") for o in self._kids(p, "pobj")]
+        where += self._preps(v).get("at", []) if self.dep[i] == "dobj" else []
+        who, place = self._gather(self._subjects(v)), self._gather(where)
+        for a, _ in who.mentions if not st.skip and not st.neg else []:
+            for b, _ in place.mentions if not place.uncertain else []:
+                self._add(a, "WORKS_FOR", b, f"{self.low[i]} at", i, {i}, _NOUN, coref=who.coref or place.coref)
+
+    def _alliance(self, i: int) -> None:
+        """'Acme and Vega have formed a partnership', 'Acme signed an agreement with Vega'."""
+        v = self.head[i]
+        if self.lemma[i] not in P.ALLIANCES or self.dep[i] not in ("dobj", "pobj"):
+            return
+        v = v if self.dep[i] == "dobj" else self.head[v]
+        if not self.verb[v] and self.lemma[v] != "have" or self.lemma[v] not in P.ALLYING or (st := self.status(v)).skip:
+            return
+        if any(self.low[k] == "no" for k in self._kids(i, "det")):
+            return
+        one = self._gather(self._subjects(v))
+        other = self._gather([*self._preps(i).get("with", []), *self._preps(v).get("with", [])])
+        pairs = [(a, b) for a, _ in one.mentions for b, _ in other.mentions] or list(
+            combinations([m for m, _ in one.mentions], 2)
+        )
+        for a, b in pairs if not one.uncertain and not other.uncertain else []:
+            self._add(
+                a,
+                "PARTNERS_WITH",
+                b,
+                f"{self.low[v]} {self.low[i]}",
+                v,
+                st.anchors | {i},
+                _NOUN,
+                neg=st.neg,
+                coref=one.coref or other.coref,
+            )
+
+    def _without(self, i: int) -> None:
+        """'Atlas cannot run without Redis'."""
+        v = self.head[i]
+        if self.low[i] != "without" or self.lemma[v] not in ("work", "run", "start", "function", "operate", "build", "boot"):
+            return
+        if not any(self._is_neg(k) for k in self.kids[v]) or not any(
+            self.tag[k] == "MD" or self.lemma[k] == "do" for k in self.kids[v]
+        ):
+            return
+        one, other = self._gather(self._subjects(v)), self._gather(self._kids(i, "pobj"))
+        for a, _ in one.mentions:
+            for b, _ in other.mentions if not other.uncertain else []:
+                self._add(a, "DEPENDS_ON", b, f"cannot {self.low[v]} without", v, {v}, _VERB, coref=one.coref or other.coref)
+
     def _former(self, i: int) -> bool:
         """'Former Helios CEO Mira': the adjective hangs on the name, not on the title."""
         j = i - 1
@@ -1123,17 +1783,24 @@ class _Rules:
                 return holder, st, self._gather(t for p in ("of", "at", "for") for t in preps.get(p, [])), False
         for k in named:
             if self.dep[k] == "appos":  # "Helios's CEO, Mira"
-                return self.args(k), _Status(anchors={i}), none, False
+                return self.args(k), _Status(skip=self.unit[i] in self.denied, anchors={i}), none, False
         if d == "appos":
             holder = self._single(h, 0)
-            return (holder, _Status(anchors={i}), none, False) if holder.mentions else None
+            return (holder, _Status(skip=self.unit[i] in self.denied, anchors={i}), none, False) if holder.mentions else None
         if d in ("compound", "nmod", "amod") and self.at[h] is not None and i < h:  # "Helios CEO Mira"
-            return _Args([(self.at[h], False)]), _Status(anchors={i}), self._before(i, h), False
+            return _Args([(self.at[h], False)]), _Status(skip=self.unit[i] in self.denied, anchors={i}), self._before(i, h), False
         if d == "conj" and self.at[h] is None and self._noun(h):
             return self._holder(h)
         as_prep = d == "pobj" and self.low[h] == "as"
         v = self.head[h] if as_prep else h
+        if as_prep and self.lemma[v] in P.TENURE and self.dep[v] == "pobj":  # "retired after nine years as director"
+            v = self.head[self.head[v]]
+        if d == "pobj" and self.low[i] == "charge":  # "Mira stays in charge of research"
+            v = self.head[h]
+            return self._gather(self._subjects(v)), self.status(v), none, False
         key = self._key(v) if self.verb[v] else ""
+        if as_prep and key not in P.AS_ROLE and h < v and self.verb[v]:  # "who as head of Acme opens the meeting"
+            return self._gather(self._subjects(v)), _Status(skip=self.unit[i] in self.denied, anchors={i}), none, False
         if not (as_prep and key in P.AS_ROLE or d in ("oprd", "dobj", "attr", "ccomp") and key in P.APPOINT):
             return None
         st = self.status(v)
@@ -1211,7 +1878,8 @@ class _Rules:
         """'headquarters in Lisbon', 'offices in Oslo', 'moved its headquarters to Lisbon'."""
         h, d = self.head[i], self.dep[i]
         st = _Status(anchors={i})
-        places = [o for p in self._kids(i, "prep") if self.low[p] in ("in", "at") for o in self._kids(p, "pobj")]
+        joined = [i, *self._kids(i, "conj"), *([h] if d == "conj" else [])]  # "its head office and workshop in Lisbon"
+        places = [o for k in joined for p in self._kids(k, "prep") if self.low[p] in ("in", "at") for o in self._kids(p, "pobj")]
         owners = [k for k in self._kids(i, "poss", "compound", "nmod") if self.at[k] is not None or self.dep[k] == "poss"]
         owners += [o for p in self._kids(i, "prep") if self.low[p] in ("of", "for") for o in self._kids(p, "pobj")]
         key = self._key(h) if self.verb[h] or self.lemma[h] in _BE | {"have"} else ""
@@ -1221,15 +1889,22 @@ class _Rules:
             places += [*preps.get("in", []), *preps.get("at", []), *self._kids(h, "attr")]
         elif d == "dobj" and key in P.SITE_VERBS | P.MOVE_VERBS:
             st = self.status(h)
+            if key in P.MOVE_VERBS and not st.skip and not st.neg:
+                left = self._gather([*self._preps(h).get("from", []), *self._preps(i).get("from", [])])
+                for a, _ in self._gather(owners if self._gather(owners).mentions else self._subjects(h)).mentions:
+                    for b, _ in left.mentions:
+                        self._add(a, relation, b, f"{self.low[i]} from", h, st.anchors | {i}, _NOUN, ending=True, coref=True)
             places = self._preps(h).get("to", []) if key in P.MOVE_VERBS else places + self._preps(h).get("in", [])
             st.begin |= key in P.MOVE_VERBS or key in ("open", "establish")
             if not self._gather(owners).mentions:
                 owners = self._subjects(h)
         elif d == "pobj" and self.low[h] == "with":
-            owners = owners or [self.head[h]] if self.at[self.head[h]] is not None else self._subjects(self.head[h])
+            owners = owners or ([self.head[h]] if self.at[self.head[h]] is not None else self._subjects(self.head[h]))
         if st.skip:
             return
         organizations, locations = self._gather(owners), self._gather(places)
+        if d in (*_SUBJECT, "dobj"):
+            self._hint([(relation if relation in P.FRAME_TYPES else "HEADQUARTERED_IN", organizations, locations)])
         if locations.uncertain:
             return
         for a, _ in organizations.mentions:
@@ -1276,62 +1951,14 @@ class _Rules:
                             coref=subject.coref,
                         )
 
-    # ---------- table rows ----------
+    # ---------- table rows and records ----------
     def tables(self) -> list[RawRelation]:
-        out: list[RawRelation] = []
-        for start, end in self.rows:
-            if not self.text.startswith("Columns:", start):
-                out += self._row(start, end)
-        return out
+        safe = [r for r in self.records if not P.DIRECTIVE.search(self.text[r.start : r.end])]
+        return [r for record in safe for r in records.record_relations(self.text, record, self._inside_cell, self.subject)]
 
-    def _row(self, start: int, end: int) -> list[RawRelation]:
-        cells: list[tuple[str, int, int]] = []  # header, value start, value end
-        pos = start
-        for piece in P.CELL_SPLIT.split(self.text[start:end]):
-            if m := P.CELL.fullmatch(piece):
-                cells.append((m[1].lower(), pos + m.start(2), pos + m.end(2)))
-            elif cells:  # a value that itself contains a separator
-                cells[-1] = (cells[-1][0], cells[-1][1], pos + len(piece.rstrip()))
-            pos += len(piece) + 1
-        values = [self._cell_entities(a, z) for _, a, z in cells]
-        if not cells or cells[0][0] not in P.SUBJECT_HEADERS or len(values[0]) != 1:
-            return []
-        subject = values[0][0]
-        role = next((self.text[a:z] for h, a, z in cells[1:] if h in P.ROLE_HEADERS and z - a <= 60), None)
-        line = self.text[start:end]
-        quote = line.strip()
-        q = start + line.index(quote)
-        out = []
-        for (header, a, z), mentions in zip(cells[1:], values[1:], strict=True):
-            if header not in P.HEADERS:
-                continue
-            relation, forward = P.HEADERS[header]
-            base = {"raw_predicate": header, "quote": quote, "start": q, "end": q + len(quote), "confidence": _STATED}
-            if ontology.RELATIONS[relation].literal:
-                date = P.iso_date(self.text[a:z])
-                if date and ontology.signature_ok(relation, subject[1], None):
-                    out.append(RawRelation(source=subject[0], source_type=subject[1], relation=relation, literal=date, **base))
-                continue
-            for other in mentions:
-                (s, t), name = ((subject, other) if forward else (other, subject)), relation
-                if relation == "WORKS_FOR" and role and re.fullmatch(r"(?i)ceo|chief executive(?: officer)?", role):
-                    s, t, name = other, subject, "HAS_CEO"
-                if s[0] != t[0] and ontology.signature_ok(name, s[1], t[1]):
-                    out.append(RawRelation(source=s[0], source_type=s[1], relation=name, target=t[0], target_type=t[1],
-                                           role=role if name == "WORKS_FOR" else None, **base))  # fmt: skip
-        return out
-
-    def _cell_entities(self, a: int, z: int) -> list[tuple[str, str]]:
-        """Entities of a cell, only if the cell is nothing but a list of entities."""
-        found, rest, pos = [], [], a
-        for m, (first, last) in enumerate(self.span):
-            s, e = self.start[first], self.end[last - 1]
-            if a <= s and e <= z:
-                found.append(self.names[m])
-                rest.append(self.text[pos:s])
-                pos = e
-        rest.append(self.text[pos:z])
-        return found if all(P.LIST_GLUE.fullmatch(r) for r in rest) else []
+    def _inside_cell(self, a: int, z: int) -> list[tuple[tuple[str, str], int, int]]:
+        spans = [(self.names[m], self.start[first], self.end[last - 1]) for m, (first, last) in enumerate(self.span)]
+        return [(name, s, e) for name, s, e in spans if a <= s and e <= z]
 
     # ---------- facts ----------
     def _fits(self, relation: str, a: int, b: int) -> bool:
@@ -1347,10 +1974,13 @@ class _Rules:
     def _raw(self, v: int, prep: str, st: _Status | None = None) -> str:
         """The predicate's own words, e.g. 'was founded by', 'does not use', 'stopped using'."""
         group = {v, *(k for k in self.kids[v] if self.dep[k] in ("aux", "auxpass", "neg", "prt") and abs(k - v) < 6)}
+        group |= {k for k in self._kids(v, "dobj") if self.lemma[k] in ("part", "place")}
         if st:
             group |= {a for a in st.anchors if a < v}
         words = [self.low[t] for t in sorted(group)]
-        if st and st.neg and not any(self._is_neg(k) for a in st.anchors for k in self.kids[a]):  # "did not join A or lead B"
+        if (
+            st and st.neg and not any(self.lemma[a] in P.REFUSE or any(map(self._is_neg, self.kids[a])) for a in st.anchors)
+        ):  # "did not join A or lead B"
             words.insert(0, "not")
         return " ".join([*words, prep] if prep else words)
 
@@ -1372,9 +2002,11 @@ class _Rules:
             for t in f.anchors:
                 anchors.setdefault(t, []).append(f)
         token_at = {s: i for i, s in enumerate(self.start)}
-        for date in P.find_dates(self.text):
+        found = P.find_dates(self.text)
+        paired = self._paired(anchors, [(i, d) for d in found if (i := token_at.get(d.start)) is not None])
+        for date in found:
             i = token_at.get(date.start)
-            if i is None or self.at[i] is not None or self.unit[i] < 0:
+            if i in paired or i is None or self.at[i] is not None or self.unit[i] < 0:
                 continue
             if date.bare_year and self.dep[i] == "nummod" and not date.second and self.at[self.head[i]] is None:
                 continue  # "2000 employees"
@@ -1390,6 +2022,21 @@ class _Rules:
                 if self.verb[cur] or self.head[cur] == cur:
                     break
                 cur = self.head[cur]
+
+    def _paired(self, anchors: dict[int, list[_Fact]], dates: list[tuple[int, P.DateSpan]]) -> set[int]:
+        """'bought A in 2017 and B in 2020': as many dates as joined names means one each."""
+        done: set[int] = set()
+        for v, facts in anchors.items():
+            targets = sorted({f.target for f in facts if f.at == v and f.target is not None}, key=lambda m: self.span[m][0])
+            inside = [(i, d) for i, d in dates if self.unit[i] == self.unit[v] and not d.second and i not in done]
+            if len(targets) < 2 or len(inside) != len(targets) or len({f.source for f in facts}) > 1:
+                continue
+            for m, (i, d) in zip(targets, inside, strict=True):
+                done.add(i)
+                for f in facts:
+                    if f.target == m:
+                        _apply(f, d)
+        return done
 
     def _literal(self, v: int, date: P.DateSpan) -> None:
         relation, mentions, coref = self.dated[v]
@@ -1408,6 +2055,8 @@ class _Rules:
             if f.relation == "OTHER" and (self.unit[f.at], frozenset((f.source, f.target))) in typed:
                 continue
             first, last = self.units[self.unit[f.at]]
+            if self.unit[f.at] in self.denied:
+                last = self.units[self.unit[f.at] + 1][1]
             if f.coref:
                 used = [self.unit[self.span[m][0]] for m in (f.source, f.target) if m is not None]
                 first = self.units[min(used)][0]
@@ -1450,6 +2099,17 @@ def _apply(f: _Fact, date: P.DateSpan) -> None:
             f.valid_from = f.valid_to = date.first
 
 
+def type_hints(text: str, entities: Sequence[RawEntity], aliases: Sequence[RawAlias], title: str | None) -> list[tuple[str, str]]:
+    """(name, type) where a predicate fits only if the name has another type than the one given."""
+    rules = _Rules(text, entities, aliases, title)
+    rules.verbs()
+    rules.nouns()
+    for i in range(rules.n):
+        if rules.at[i] is None and rules.unit[i] >= 0:
+            rules._unlinked(i)
+    return rules.hints
+
+
 def offline_relations(
     text: str, entities: Sequence[RawEntity], aliases: Sequence[RawAlias] = (), title: str | None = None
 ) -> list[RawRelation]:
@@ -1461,8 +2121,11 @@ def offline_relations(
     rules.nouns()
     rules.copulas()
     rules.attachments()
+    rules.affiliations()
+    rules.succession()
+    rules.programme()
     rules.dates()
-    return sorted(rules.result() + rules.tables(), key=lambda r: r.start)
+    return sorted(rules.result() + rules.tables() + rules.lists(), key=lambda r: r.start)
 
 
 # ---------- LLM ----------
@@ -1633,6 +2296,8 @@ def make_relation_extractor(settings: Settings, cache: Cache, llm: LLM | None) -
         sources = (
             __file__,
             P.__file__,
+            records.__file__,
+            nlp.__file__,
             titles.__file__,
             str(Path(__file__).with_name("entities.py")),
         )  # all that decide a result

@@ -526,3 +526,31 @@ def test_terms():
     assert content_terms("Who is the CEO of Acme's C++ team?") == ["ceo", "acme", "c", "team"]
     assert fts_query(["near", "or"]) == '"near" OR "or"'
     assert normalise(" a\u00a0 b\n") == "a b"
+
+
+# ---------- questions for a list ----------
+def add_list_document(engine, name, group, kinds):
+    """One document whose passages are given as (kind, text)."""
+    with engine.db.write() as con:
+        add_chunk(con, engine.embedder, f"{name}-0", group, kinds[0][1])
+        owner = con.execute("SELECT document_id FROM chunks WHERE id=?", (f"{name}-0",)).fetchone()[0]
+        con.execute("UPDATE chunks SET kind=? WHERE id=?", (kinds[0][0], f"{name}-0"))
+        for n, (kind, text) in enumerate(kinds[1:], 1):
+            con.execute(
+                "INSERT INTO chunks(id, document_id, ordinal, text, sha256, kind) VALUES(?,?,?,?,?,?)",
+                (f"{name}-{n}", owner, n, text, hashlib.sha256(text.encode()).hexdigest(), kind),
+            )
+        bump_index_version(con)
+
+
+def test_a_question_for_a_list_brings_the_rest_of_the_table(engine):
+    rows = [("table", f"Columns: Parcel boat; Port\nParcel boat: Boat {n}; Port: Lisbon") for n in range(4)]
+    add_list_document(engine, "boats", "default", rows)
+    add_list_document(engine, "hidden", "secret", [("table", "Columns: Parcel boat; Port\nParcel boat: Ghost; Port: Lisbon")])
+    listed = engine.retrieve("Which parcel boats are in Lisbon?", DEFAULT, top_k=2)
+    assert {f"boats-{n}" for n in range(4)} <= set(ids(listed)) and "hidden-0" not in ids(listed)
+    single = engine.retrieve("Where is the parcel boat Boat 1?", DEFAULT, top_k=2)
+    assert len(ids(single)) == 2 and ids(listed)[:2] == ids(
+        engine.retrieve("Which parcel boats are in Lisbon?", DEFAULT, "local", top_k=2)
+    )
+    assert "lists" in stages(listed) and "lists" not in stages(single)

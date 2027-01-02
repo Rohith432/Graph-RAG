@@ -44,6 +44,17 @@ def content_terms(question: str) -> list[str]:
     return [t for t in dict.fromkeys(terms) if t not in STOPWORDS]
 
 
+_SEVERAL = re.compile(
+    r"\bhow many\b|\b(?:which|what|the|all|every)\s+(?:[\w-]+\s+){0,2}[\w-]*[^\Wsui]s\b.*\?|\bwho (?:all )?(?:is|was|are|were|has been|have been)\b|^\W*what (?:has|have|does|did) |\bwhat (?:software|hardware|equipment) |\bwho (?:attended|joined|spoke|participated|took part)\b|^\W*(?:list|name)\b",
+    re.IGNORECASE,
+)
+
+
+def asks_for_several(question: str) -> bool:
+    """Wording that may ask for every member of a set. Being wrong costs a few more passages, not a wrong answer."""
+    return bool(_SEVERAL.search(question))
+
+
 def fts_query(terms: list[str]) -> str:
     """Terms hold letters and digits only, and quoting makes AND/OR/NOT/NEAR plain words, so no FTS5 syntax survives."""
     return " OR ".join(f'"{t}"' for t in terms)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from functools import lru_cache
 
 from ..models import LinkedEntity
 from .statements import GENERIC, intents_of
@@ -26,8 +27,14 @@ DAY = re.compile(
     r"\b(?:\d{1,2} )?(?:January|February|March|April|May|June|July|August|September|October|November|December)(?: \d{1,2},)? (?:1[5-9]|20)\d\d\b"
     r"|\b(?:1[5-9]|20)\d\d(?:-\d\d){0,2}\b"
 )
-_NUMBER_WORDS = "one two three four five six seven eight nine ten eleven twelve twenty thirty forty fifty hundred thousand million billion dozen"
+_NUMBER_WORDS = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million billion dozen"
 NUMBER = re.compile(r"\d|\b(?:" + _NUMBER_WORDS.replace(" ", "|") + r")\b", re.I)
+# A number and the words after it: "two former subsidiaries", but not "2024 subsidiaries".
+NUMBER_PHRASE = re.compile(
+    r"\b(?!(?:1[5-9]|20)\d\d\b)(?:\d{1,3}(?:[,.]\d{3})+|\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozens?|hundreds?"
+    r"|thousands?)\b((?:\s+[\w-]+){1,3})",
+    re.I,
+)
 _PLACE = re.compile(r"\b(?:in|at|near|from|to|into|of)\s+(?:the\s+)?[A-Z]")
 _NAME = re.compile(r"(?:[A-Z][\w&.'-]*|[A-Za-z]*\d[\w.-]*)(?:\s+(?:(?:of|de|van|von)\s+)?(?:[A-Z][\w&.'-]*|\d[\w.-]*))*")
 
@@ -45,6 +52,7 @@ def sentences(text: str, kind: str = "text") -> list[str]:
     return [s for s in (s.strip() for s in out) if s]
 
 
+@lru_cache(maxsize=65536)
 def stem(word: str) -> str:
     word = word.lower().removesuffix("'s").removesuffix("’s")
     if len(word) > 4 and word.endswith("ies"):
@@ -65,9 +73,31 @@ def terms(text: str) -> set[str]:
     }
 
 
+_IRREGULAR = dict(
+    pair.split("=")
+    for pair in "mad=mak built=build held=hold led=lead bought=buy sold=sell wrot=writ written=writ ran=run gav=giv taught=teach won=win".split()
+)
+
+
+def akin(a: str, b: str) -> bool:
+    """One word family: "operate" and "operator", "planned" and "plan", but not "contract" and "control"."""
+    a, b = _IRREGULAR.get(a, a), _IRREGULAR.get(b, b)
+    if a == b:
+        return True
+    n = next((i for i, (x, y) in enumerate(zip(a, b, strict=False)) if x != y), min(len(a), len(b)))
+    return n >= 4 and n >= 0.72 * max(len(a), len(b))
+
+
+def akin_to(word: str, words: set[str] | frozenset[str]) -> bool:
+    return stem(word) in words or any(akin(stem(word), w) for w in words)
+
+
 def squash(text: str) -> str:
     """Lower-case words separated by single spaces, for containment tests on whole words."""
     return " " + " ".join(re.findall(r"\w+", re.sub(r"['’]s\b", "", text.lower()))) + " "
+
+
+name_form = lru_cache(maxsize=65536)(squash)  # the names of a whole corpus are needed for every question
 
 
 @dataclass(frozen=True)
@@ -101,7 +131,7 @@ def foreign_names(sentence: str, forms: set[str]) -> bool:
 _MONTHS = {m: f"{i:02}" for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split(), 1)}
 _MONTH = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*"
 _PERIOD = re.compile(
-    rf"\b(?:(in|during|since|as of|by|until|before|after|from|on)\s+)?(?:the\s+)?(?:(?:early|mid|late|end of|start of)[\s-]+)?"
+    rf"\b(?:(in|during|since|as of|by|until|before|after|from|on|at(?=\s+the\s+(?:end|start|beginning)\b))\s+)?(?:the\s+)?(?:(?:early|mid|late|end of|start of|beginning of)[\s-]+)?"
     rf"(?:\d{{1,2}}\s+)?(?:({_MONTH})\.?\s+(?:\d{{1,2}},?\s+)?)?\b((?:1[5-9]|20)\d\d)\b",
     re.I,
 )
@@ -130,7 +160,7 @@ def _time(text: str) -> tuple[str | None, str | None, bool, str]:
 
 def _expects(q: str) -> str | None:
     q = q.lower()
-    if re.search(r"\bhow (?:many|much)\b|\bwhat (?:number|percentage|amount)\b", q):
+    if re.search(r"\bhow (?:many|much|large|big|high|long|tall|deep|heavy|far|fast)\b|\bwhat (?:number|percentage|amount)\b", q):
         return "number"
     if re.search(r"\bwhen\b|\b(?:what|which) (?:year|date|month|day)\b", q):
         return "when"
@@ -159,6 +189,14 @@ def read_question(full: str, links: list[LinkedEntity]) -> Question:
             ):
                 words = words[1:]
             words = [w for w in words if not re.fullmatch(r"(?:1[5-9]|20)\d\d", w)]  # a year is a time, not a name
+            while (
+                words
+                and words[-1][:3].lower() in _MONTHS
+                and re.search(rf"\b{re.escape(words[-1])}\s+(?:\d+,?\s+)?\d{{4}}\b", text)
+            ):
+                words.pop()
+                while words and words[-1] in ("of", "de"):
+                    words.pop()
             if words:
                 names.append(" ".join(words))
     # Linked by similarity only is not proof that the question's name exists in the corpus.

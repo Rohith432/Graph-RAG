@@ -1,0 +1,203 @@
+{
+ "task": "E1 offline extraction, round 3",
+ "date": "2027-01-02",
+ "metric": "strict relations over the full ingestion pipeline",
+ "folds": "document index modulo 3 (d01=0, d02=1, d03=2, ...), 8 documents each",
+ "missed_before": {
+  "total": 254,
+  "of_which_denied": 22,
+  "main_cause": {
+   "coreference, other sentence, 'we', title": 85,
+   "table, record or list layout": 52,
+   "implied or world knowledge": 30,
+   "nominal, possessive, apposition, punctuation, fragment": 26,
+   "verb or noun not in the lexicon": 22,
+   "event programme (participation implied by the slot)": 16,
+   "entity missing or wrong type": 12,
+   "dependency path or ellipsis": 11
+  },
+  "fixed_by_cause": {
+   "coreference": 28,
+   "layout": 38,
+   "implied": 0,
+   "nominal": 13,
+   "lexicon": 11,
+   "programme": 12,
+   "entity": 10,
+   "path": 4
+  },
+  "note": "one main cause per fact, assigned by hand; an end with a wrong or missing type was also present in 90 of the 254; the fixed counts were taken just before the last three small changes"
+ },
+ "relations": {
+  "before": {
+   "fold0": {
+    "precision": 1.0,
+    "recall": 0.231,
+    "right": 30,
+    "found": 30,
+    "gold": 130
+   },
+   "fold1": {
+    "precision": 1.0,
+    "recall": 0.345,
+    "right": 30,
+    "found": 30,
+    "gold": 87
+   },
+   "fold2": {
+    "precision": 1.0,
+    "recall": 0.227,
+    "right": 22,
+    "found": 22,
+    "gold": 97
+   },
+   "dev": {
+    "precision": 1.0,
+    "recall": 0.432,
+    "right": 38,
+    "found": 38,
+    "gold": 88
+   },
+   "test": {
+    "precision": 1.0,
+    "recall": 0.195,
+    "right": 44,
+    "found": 44,
+    "gold": 226
+   },
+   "all": {
+    "precision": 1.0,
+    "recall": 0.261,
+    "right": 82,
+    "found": 82,
+    "gold": 314
+   }
+  },
+  "fold2_before_it_was_analysed": {
+   "precision": 0.963,
+   "recall": 0.268,
+   "right": 26,
+   "found": 27,
+   "gold": 97
+  },
+  "after": {
+   "fold0": {
+    "precision": 1.0,
+    "recall": 0.615,
+    "right": 80,
+    "found": 80,
+    "gold": 130
+   },
+   "fold1": {
+    "precision": 1.0,
+    "recall": 0.701,
+    "right": 61,
+    "found": 61,
+    "gold": 87
+   },
+   "fold2": {
+    "precision": 1.0,
+    "recall": 0.495,
+    "right": 48,
+    "found": 48,
+    "gold": 97
+   },
+   "dev": {
+    "precision": 1.0,
+    "recall": 0.545,
+    "right": 48,
+    "found": 48,
+    "gold": 88
+   },
+   "test": {
+    "precision": 1.0,
+    "recall": 0.624,
+    "right": 141,
+    "found": 141,
+    "gold": 226
+   },
+   "all": {
+    "precision": 1.0,
+    "recall": 0.602,
+    "right": 189,
+    "found": 189,
+    "gold": 314
+   }
+  }
+ },
+ "denied_recall": {
+  "before": "2/24",
+  "after": "11/24"
+ },
+ "entities": {
+  "before": {
+   "precision": 0.734,
+   "recall": 0.818,
+   "right": 342,
+   "found": 466,
+   "gold": 418
+  },
+  "after": {
+   "precision": 0.838,
+   "recall": 0.914,
+   "right": 382,
+   "found": 456,
+   "gold": 418
+  }
+ },
+ "relation_rules_with_gold_entities": {
+  "before_folds_0_1": "62/217",
+  "after_folds_0_1": "148/217"
+ },
+ "rotation": "only one clean rotation: folds 0 and 1 were analysed first and fold 2 checked; afterwards all folds had been read",
+ "fresh_check": {
+  "file": "backend/tests/extraction_fresh.py",
+  "passages": 30,
+  "labelled_facts": 126,
+  "domains": [
+   "health care",
+   "sport",
+   "arts",
+   "local government",
+   "shipping",
+   "agriculture",
+   "education"
+  ],
+  "first_run_frozen_code": {
+   "precision": 0.894,
+   "recall": 0.468,
+   "right": 59,
+   "found": 66,
+   "gold": 126,
+   "denied": "6/7/8 (right/found/gold)",
+   "traps_stated": 0
+  },
+  "old_code_same_passages": {
+   "precision": 0.902,
+   "recall": 0.365,
+   "right": 46,
+   "found": 51,
+   "gold": 126,
+   "denied": "4/4/8",
+   "traps_stated": 0
+  },
+  "rerun_after_later_changes": {
+   "precision": 0.87,
+   "recall": 0.476,
+   "right": 60,
+   "found": 69,
+   "gold": 126,
+   "traps_stated": 0
+  },
+  "note": "after the first run only causes from the practice corpus and the ellipsis named in the task were changed (event years, one-word titles, 'which' clauses, gapped objects, fact tables); labels and passages were not touched"
+ },
+ "recorded_claude_sonnet": "unchanged: dev 0.981/0.591, test 0.951/0.602",
+ "ms_per_200_words_beyond_parsing": {
+  "relations": 2.5,
+  "entities": 5.7,
+  "before": {
+   "relations": 4.6,
+   "entities": 3.5
+  }
+ }
+}

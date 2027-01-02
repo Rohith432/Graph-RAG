@@ -3,6 +3,7 @@
 ```
 python -m evaluation.validate_gold                      # quotes, signatures, splits; prints dataset statistics
 python -m evaluation.build_corpus OUT_DIR               # writes the 24 files, including DOCX, XLSX, PPTX, PDF and a scan
+python -m evaluation.run lists --split dev              # questions for every member of a set, or their number
 python -m evaluation.external                           # downloads HotpotQA and MuSiQue samples (not committed)
 python -m evaluation.run retrieval --split dev          # also: graph, answers, external, ablation
 python -m evaluation.run intents --split dev            # the message classifier; needs no index
@@ -11,6 +12,10 @@ python -m evaluation.perf                               # speed, memory and size
 ```
 
 Tune on `dev` only. Run `test` once per release and keep every run.
+
+`graph`, `retrieval`, `answers`, `lists`, `intents`, `conversations`, `ablation`, `validate_gold` and `build_corpus` accept `--suite PATH`:
+another folder with `corpus/documents.jsonl`, `corpus/sources/` and `gold/`, named as here. The default is this folder. A suite may have one split only.
+Results go to `runs/` inside the suite. A document row may have an `author` for the PDF properties.
 
 ## Corpus
 Twenty-four original, fictional documents about an invented energy sector. `corpus/sources/` holds the text, and
@@ -28,6 +33,10 @@ has checked them and there is no agreement figure.
   `endpoints_in_quote` is false when a pronoun or a table title stands for one end. `OTHER` is not labelled.
 - `questions_dev.jsonl` (40), `questions_test.jsonl` (60): evidence rows with the same `fact` number are alternatives, and any one
   of them is enough. No evidence quote is shared between the splits. `groups` is what the reader may see.
+
+- `lists_dev.jsonl` (15 lists, 8 counts): `list.items` is the complete set for both forms, `optional` items are not scored, and the
+  evidence names every item. Practice data, so there is no `lists_test.jsonl` here. Items are counted as in the conversations (below);
+  a count is right if the number is in the first line of the answer. Every question is one message to `ChatService` without a conversation.
 
 ## Intents
 `intents_dev.jsonl` (100 messages) and `intents_test.jsonl` (200), written by the same author without reading the classifier or its

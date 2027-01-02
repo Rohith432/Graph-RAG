@@ -1,7 +1,8 @@
-"""Check the gold files against the sources and the ontology: python -m evaluation.validate_gold"""
+"""Check the gold files against the sources and the ontology: python -m evaluation.validate_gold [--suite PATH]"""
 
 from __future__ import annotations
 
+import argparse
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -12,7 +13,16 @@ from graphrag.models import Gate, Route  # noqa: E402
 from graphrag.ontology import ENTITY_TYPES, RELATIONS, signature_ok  # noqa: E402
 from rapidfuzz import fuzz, process  # noqa: E402
 
-from .corpus_text import GOLD, SOURCES, documents, named_entities, normalise, read_jsonl, source_text  # noqa: E402
+from .corpus_text import (  # noqa: E402
+    ROOT,
+    documents,
+    gold_rows,
+    named_entities,
+    normalise,
+    source_text,
+    sources,
+    use_suite,
+)
 
 MODALITIES = {"asserted", "planned", "rumour", "injected"}
 QUESTION_TYPES = {"single_fact", "two_hop", "three_hop", "alias", "global", "conflicting", "temporal", "unanswerable"}
@@ -38,17 +48,20 @@ TOO_SIMILAR = 80  # word-order-free similarity (0 to 100) that counts as a near-
 def load() -> dict[str, Any]:
     return {
         "documents": documents(),
-        "entities": read_jsonl(GOLD / "entities.jsonl"),
-        "clusters": {row["id"]: row for row in read_jsonl(GOLD / "clusters.jsonl")},
-        "relations": read_jsonl(GOLD / "relations.jsonl"),
-        "questions": {split: read_jsonl(GOLD / f"questions_{split}.jsonl") for split in SPLITS},
-        "intents": {split: read_jsonl(GOLD / f"intents_{split}.jsonl") for split in SPLITS},
-        "conversations": {split: read_jsonl(GOLD / f"conversations_{split}.jsonl") for split in SPLITS},
+        "entities": gold_rows("entities"),
+        "clusters": {row["id"]: row for row in gold_rows("clusters")},
+        "relations": gold_rows("relations"),
+        "questions": {split: gold_rows(f"questions_{split}") for split in SPLITS},
+        "lists": {split: gold_rows(f"lists_{split}") for split in SPLITS},
+        "intents": {split: gold_rows(f"intents_{split}") for split in SPLITS},
+        "conversations": {split: gold_rows(f"conversations_{split}") for split in SPLITS},
     }
 
 
 def _near_duplicates(what: str, texts: dict[str, list[str]]) -> list[str]:
     dev, test = ([normalise(text) for text in texts[split]] for split in SPLITS)
+    if not dev or not test:
+        return []
     scores = process.cdist(dev, test, scorer=fuzz.token_sort_ratio)
     return [
         f"{what}: dev and test share a near-duplicate: {texts['dev'][i]!r}"
@@ -165,11 +178,54 @@ def _question_turn_problems(
     return found
 
 
+def list_problems(
+    row: dict[str, Any], split: str, docs: dict[str, Any], texts: dict[str, str], clusters: dict[str, Any], positive: set[tuple]
+) -> list[str]:
+    """`list` holds the complete set for both forms; the answers are its members, or their number for a count."""
+    found, where, gold = [], f"list question {row['id']}", row["list"]
+    if row["split"] != split or row["form"] not in ("list", "count") or not row["answerable"] or not gold["items"]:
+        found.append(f"{where}: bad split or form, or an empty set")
+    if {e["fact"] for e in row["evidence"]} != set(range(len({e["fact"] for e in row["evidence"]}))):
+        found.append(f"{where}: facts are not numbered from 0")
+    for e in row["evidence"]:
+        if not e["quote"] or e["quote"] not in texts.get(e["document"], ""):
+            found.append(f"{where}: quote is not verbatim in {e['document']}")
+        elif docs[e["document"]]["access_group"] not in row["groups"]:
+            found.append(f"{where}: evidence is outside the reader's groups")
+    if {*gold["items"], *gold["optional"]} - set(clusters) or len({*gold["items"], *gold["optional"]}) != len(
+        gold["items"] + gold["optional"]
+    ):
+        return [*found, f"{where}: unknown or repeated items"]
+    evidence = f" {normalise(' '.join(e['quote'] for e in row['evidence']))} "
+    for item in gold["items"]:
+        if clusters[item]["type"] not in gold["types"]:
+            found.append(f"{where}: {item} has another type")
+        if not any(f" {normalise(name)} " in evidence for name in (clusters[item]["name"], *clusters[item]["aliases"])):
+            found.append(f"{where}: {item} is not in the evidence")
+    if row["form"] == "count":
+        if row["count"] != len(gold["items"]) or str(row["count"]) not in row["answers"][0]:
+            found.append(f"{where}: the count disagrees with the answer or the set")
+    elif row["count"] is not None or len(row["answers"]) != len(gold["items"]):
+        found.append(f"{where}: the answers do not match the set")
+    else:
+        for item, aliases in zip(gold["items"], row["answers"], strict=True):
+            names = [normalise(name) for name in (clusters[item]["name"], *clusters[item]["aliases"])]
+            if not any(normalise(aliases[0]) in name for name in names):
+                found.append(f"{where}: answer {aliases[0]!r} is in another position")
+    ends = {edge[key] for edge in row["path"] for key in ("source", "target")}
+    for edge in row["path"]:
+        if (edge["source"], edge["relation"], edge["target"] or edge["literal"], edge["polarity"]) not in positive:
+            found.append(f"{where}: path edge {edge['source']} {edge['relation']} is not in relations.jsonl")
+    if row["path"] and not set(gold["items"]) <= ends:
+        found.append(f"{where}: the path does not reach every item")
+    return found
+
+
 def problems(gold: dict[str, Any]) -> list[str]:
     found: list[str] = []
     docs, clusters = gold["documents"], gold["clusters"]
     texts = {doc_id: source_text(doc["source"]) for doc_id, doc in docs.items()}
-    if {doc["source"] for doc in docs.values()} != {path.name for path in SOURCES.iterdir()}:
+    if {doc["source"] for doc in docs.values()} != {path.name for path in sources().iterdir()}:
         found.append("documents.jsonl and sources/ differ")
 
     def quote_ok(where: str, document: str, quote: str) -> None:
@@ -232,6 +288,10 @@ def problems(gold: dict[str, Any]) -> list[str]:
             for edge in q["path"]:
                 if (edge["source"], edge["relation"], edge["target"] or edge["literal"], edge["polarity"]) not in positive:
                     found.append(f"{where}: path edge {edge['source']} {edge['relation']} is not in relations.jsonl")
+    for split, rows in gold["lists"].items():
+        for row in rows:
+            ids[row["id"]] += 1
+            found += list_problems(row, split, docs, texts, clusters, positive)
     found += [f"question {q}: duplicate id" for q, n in ids.items() if n > 1]
     found += [f"evidence shared by dev and test in {key[0]}" for key, splits in quotes.items() if len(splits) > 1]
     found += intent_problems(gold["intents"])
@@ -256,8 +316,13 @@ def statistics(gold: dict[str, Any]) -> dict[str, Any]:
         "relations_by_modality": Counter(r["modality"] for r in relations),
         "required_with_both_names_in_the_sentence": sum(r["endpoints_in_quote"] and not r["optional"] for r in asserted),
         "questions": {split: Counter(q["type"] for q in qs) for split, qs in gold["questions"].items()},
-        **{f"intents_{split}": _intent_statistics(rows) for split, rows in gold["intents"].items()},
-        **{f"conversations_{split}": _conversation_statistics(rows, gold) for split, rows in gold["conversations"].items()},
+        "lists": {split: Counter(row["form"] for row in rows) for split, rows in gold["lists"].items()},
+        **{f"intents_{split}": _intent_statistics(rows) for split, rows in gold["intents"].items() if rows},
+        **{
+            f"conversations_{split}": _conversation_statistics(rows, gold)
+            for split, rows in gold["conversations"].items()
+            if rows
+        },
     }
 
 
@@ -288,6 +353,9 @@ def _conversation_statistics(rows: list[dict[str, Any]], gold: dict[str, Any]) -
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--suite", type=Path, default=ROOT, help="folder with corpus/ and gold/")
+    use_suite(parser.parse_args().suite)
     data = load()
     errors = problems(data)
     for name, value in statistics(data).items():
