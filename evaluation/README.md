@@ -22,6 +22,10 @@ Twenty-four original, fictional documents about an invented energy sector. `corp
 `corpus/documents.jsonl` the file name, format, access group, date and extraction split (8 dev, 16 test). Two documents are
 in the group `restricted`. `d16` contains a prompt-injection attempt.
 
+`suite_b/` is a second set: 16 fictional documents from other fields, written by one agent and kept sealed until the code was frozen. It was
+run once (`suite_b/runs/this-round`, and `released-before` for the code before that round, scored with the same evaluation code). It is
+practice data from now on. Run it with `--suite evaluation/suite_b --split test`.
+
 ## Gold labels
 Written by one language-model author from the sources, not from the extracted graph, then reviewed a second time. No human
 has checked them and there is no agreement figure.

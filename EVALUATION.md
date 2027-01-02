@@ -1,6 +1,6 @@
 # Evaluation
 
-Every number comes from a recorded run in [evaluation/runs/](evaluation/runs). Method and datasets: [evaluation/README.md](evaluation/README.md).
+Every number comes from a recorded run in [evaluation/runs/](evaluation/runs) or [evaluation/suite_b/runs/](evaluation/suite_b/runs). Method and datasets: [evaluation/README.md](evaluation/README.md).
 Code was frozen before the held-out runs. Intervals are 95% paired bootstrap; p is a sign-flip test, Holm-adjusted.
 
 **Rerun on 2 January 2027.** Ranking ties used to be broken by random document ids, so results varied slightly between runs. Ids are now
@@ -12,6 +12,9 @@ stable and the test split of our corpus was run again, with no tuning in between
 - **Finding evidence: the graph helps.** On public multi-hop questions nobody tuned on, all needed passages were in the top 5 far more often.
 - **Answering: depends on extraction and on the writer.** With LLM-quality extraction the graph improves answers. The offline
   writer is weak on hard questions and mostly declines.
+
+- **Without a key, answering fails on unfamiliar documents.** On a new, unseen set (section 3) search finds most of the evidence, but the
+  offline writer gives the full answer to 8 of 51 questions and declines 36. Scores on our first corpus were far too optimistic.
 
 ## 1. Retrieval on reserved public questions (offline extraction)
 
@@ -27,7 +30,7 @@ stable and the test split of our corpus was run again, with no tuning in between
 Small samples of each dataset with their own small passage pools, so these are not comparable with published scores.
 On MuSiQue, plain vector search matches `auto` closely (0.582 vs 0.586 and 0.543 vs 0.574 recall@5).
 
-## 2. Our corpus, held-out test split (24 documents, 60 questions, 51 answerable)
+## 2. Our first corpus, held-out test split, earlier code (24 documents, 60 questions, 51 answerable)
 
 Extraction source is the only thing that changes between columns. "Claude" columns replay outputs recorded from Claude agents,
 not provider API calls. Answers always come from the offline writer.
@@ -45,35 +48,48 @@ not provider API calls. Answers always come from the offline writer.
 Recall@5 gains here are consistent but not significant at this size (p = 0.29 to 0.49). The Sonnet answer gain is +0.144
 (0.026 to 0.268), p = 0.039 before and 0.116 after adjustment. Keyword search alone is strong on this corpus (0.866).
 
-## 3. Conversations and intent (held-out, run once on 2 January 2027)
+## 3. A second, unseen set (suite B, run once on 2 January 2027)
 
-200 single messages, and 16 conversations with 100 turns. Development scores were much better than these: the features
-generalise only partly to new wording.
+The first corpus had been used up as a test, so one agent wrote a new one and nobody else opened it until the code was frozen (commit
+`746ddc1`): 16 documents from other fields (hospital, port, theatre, football club), 60 questions, 30 list and count questions, 220 messages,
+16 conversations. "Before" is the released code on the same data with the same scoring. No API key, offline extraction. Nothing was tuned afterwards.
+Data and runs: [evaluation/suite_b/](evaluation/suite_b).
 
-**Follow-up questions** (80 answerable turns). "Raw" searches the message as typed; "ideal" searches a hand-written full question.
+| | Before | Now |
+|---|---|---|
+| Kind of message, macro F1 (chance 0.09) | 0.283 (0.210 to 0.344) | **0.717** (0.640 to 0.780) |
+| Search route, macro F1 (chance 0.14) | 0.549 (0.422 to 0.649) | **0.816** (0.726 to 0.890) |
+| Lists: precision / recall of items (20 lists, 53 items) | 0.625 / 0.094 | 0.867 / 0.245 |
+| Lists complete without a wrong item | 0 of 20 | 2 of 20 |
+| Counts right | 0 of 10 | 3 of 10 |
+| Relationships: precision / recall | 0.882 / 0.112 | 0.885 / 0.172 |
+| Entity F1 (name and type) | 0.592 | 0.647 |
+| Recall@5, `auto` (plain hybrid: 0.820) | 0.748 | 0.748 |
+| **Answer contains the gold answer, `auto`** | **0.170** | **0.170** |
+| Answerable questions declined | 0.706 | 0.706 |
+| Unanswerable questions declined | 8 of 9 | 7 of 9 |
+| Follow-ups, recall@5: as typed / in the app / ideal wording | 0.616 / 0.569 / 0.804 | 0.651 / 0.663 / 0.839 |
+| Follow-ups, answer contains the gold answer: as typed / in the app | 0.280 / 0.180 | 0.284 / 0.261 |
+| Restricted passages shown to a reader without access | 0 | 0 |
 
-| | Raw | App | Ideal |
-|---|---|---|---|
-| Recall@5, offline extraction | 0.637 | 0.706 | 0.856 |
-| Recall@5, Claude Sonnet extraction | 0.644 | **0.744** (p = 0.043) | 0.869 |
-| Answer contains the gold answer, offline | 0.327 | 0.265 (not significant) | 0.446 |
+- **Better:** commands and question types. No real question was taken for a command (94 of 94). Of 21 each, 10 "remember", 11 "forget",
+  12 "recall", 12 feedback and 15 help messages were recognised; the released version recognised 0, 0, 5, 2 and 5.
+- **Somewhat better, still weak:** lists, counts and relationships.
+- **Not better: plain questions.** 8 of 51 fully right, 1 partly, 6 wrong, 36 declined. None of the 18 two- and three-hop questions was answered.
+  The wrong ones mostly quote a true sentence about another person, date or rumour.
+- **The graph did not help search here.** `auto` is below plain hybrid search, because offline extraction finds too few relationships.
+- **Follow-ups:** the app no longer hurts, but resolving "it" or "she" brings no measurable gain over searching the message as typed.
 
-- Without an LLM the rewrite helps search but **does not improve answers**; the app declines more often (0.55 vs 0.34).
-- It carried over 30% of the names it should have, and 76% of those it carried were right.
-- It asked back 6 times; 3 of the 5 needed cases were covered.
-- List questions: 10% of the expected items found. Counts: 3 of 10 right.
+On the old corpus the same code gets 0.515 and 0.608 for answers. That gap is the cost of tuning on one corpus, and the reason to trust this section
+more than section 2 for use without a key.
 
-**Intent** (macro F1, majority baseline in brackets): kind of message 0.66 (0.11), search route 0.65 (0.13), depends on history 0.92 (0.46).
-No real question was mistaken for a command (126 of 126). Commands in unusual words are often missed and treated as questions:
-found were 5 of 12 "remember", 3 of 11 "forget", 8 of 16 help requests. The page has buttons for deleting.
+Earlier held-out results for conversations on the first corpus are in the history of this file and in `evaluation/runs/`.
 
-**Isolation:** 0 changes, names, facts or turns crossed between users in 75 attempts.
+**Wrong-subject answers.** A hand check found answers that quoted a fact about another company. In a probe of 287 questions over the first
+corpus, 27 answers by the released version cited nothing that named the asked subject, 36 after the other changes of this round, and 10 after a
+quote had to be about the asked subject. The probe is a rough filter, not a gold set, and the rule was made with it.
 
-The LLM versions of intent and rewriting exist but have not been run with a real provider.
-Section 2 was rerun on the new code: retrieval, relationship and merging scores are the same within 0.006. With Sonnet extraction the
-answer gain over hybrid is now +0.163 (0.059 to 0.281), p = 0.035, because the hybrid baseline fell from 0.248 to 0.228.
-
-## 4. Integrity checks (test split)
+## 4. Integrity checks (first corpus, test split)
 
 | Check | Result |
 |---|---|
@@ -86,9 +102,9 @@ answer gain over hybrid is now +0.163 (0.059 to 0.281), p = 0.035, because the h
 
 ## 5. What is weak
 
-- **The offline writer declines too often**: 41 to 47% of answerable questions on our corpus, 65 to 85% on public ones. On public questions
+- **The offline writer declines too often**: 71% of answerable questions on suite B, 41 to 47% on the first corpus, 65 to 85% on public ones. On public questions
   its answers contain the gold answer 13 to 18% (HotpotQA) and 3% (MuSiQue) of the time. Use an LLM provider for real answering.
-- **Offline relationship recall is 19%** on unseen documents (43% on the dev documents it was tuned on).
+- **Offline relationship recall is 17%** on suite B.
 - **Denied facts** are mostly missed: recall 0.07 to 0.33.
 - Three-hop questions: 0.33 or below.
 

@@ -19,8 +19,10 @@ On 120 reserved HotpotQA questions, every passage needed for the answer was in t
 65 to 67% for keyword and vector search without the graph. On our held-out questions, answers covered more of the evidence when
 extraction was done by a Claude model (0.45 vs 0.27).
 
-**The no-key answer writer is limited.** It quotes your documents, declines often, and answers few hard questions. Live LLM providers are
-implemented but **have not been tested against the real services**. Follow-up questions work for common wording and often fail for unusual wording. Full results and weaknesses: [EVALUATION.md](EVALUATION.md).
+**Without a key, expect search with quotes, not a reliable answerer.** On a new set of documents the offline writer fully answered 8 of 51
+questions, was wrong on 6 and declined 36, although search had usually found the evidence. There the graph did not improve search either.
+Live LLM providers are implemented but **have not been tested against the real services**. Follow-up questions and commands work for most
+common wording. Full results and weaknesses: [EVALUATION.md](EVALUATION.md).
 
 ## Run it
 
@@ -37,7 +39,7 @@ Open the printed link, add documents, ask. To use a provider, copy `.env.example
 ```bash
 .venv/bin/python -m graphrag.cli ingest path/to/folder
 .venv/bin/python -m graphrag.cli ask "Who leads the project?"
-make test                      # 823 backend and 56 web tests; no network or key needed
+make test                      # 907 backend and 56 web tests; no network or key needed
 make backup                    # data/backups/<time>.tar
 rm -rf data                    # remove everything you added
 ```

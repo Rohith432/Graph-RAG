@@ -11,11 +11,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 - STANDARDS.md, PRIVACY.md, an OpenAPI description and a software bill of materials.
 - "We" and "the company" can refer to the name in the document title.
 
+- Lists and counts are also read from tables, bullet lists and sentences, not only from the graph.
+- `graphrag user rotate NAME` replaces a leaked token.
+- A second evaluation set (`evaluation/suite_b`), a `lists` evaluation command and `--suite PATH`.
+
 ### Changed
+- Offline extraction reads more sentence forms and "key: value" records. Commands and question types are recognised in more varied wording.
 - Errors use RFC 9457 `application/problem+json`; the message is still in `detail`.
 - Names are merged within an access group only, so hidden documents no longer influence what others see. Existing data is upgraded at start.
 
 ### Fixed
+- An answer could quote a fact about another company or person; a quote now has to be about the asked subject.
+- A document title in an answer could be taken for the topic of the next question.
 - Office, HTML, XML and other files are read in a limited child process, as PDFs already were.
 - Text of deleted documents could remain in unused parts of the database file.
 

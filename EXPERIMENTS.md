@@ -10,9 +10,13 @@
 | Fusion redesign | Keep the top two text hits, add bridge passages, stop ranking weak paths | Recall@5 0.733 → 0.850 |
 | Answer writer | Follow relationships, answer type, refuse unknown names | With Sonnet extraction: 0.382 → 0.618 |
 
+| No-key round: extraction, lists, intent, subject rule | More sentence forms, lists from text, quotes must be about the asked thing | First corpus (both splits now practice): relationship recall on the old test split 0.19 → 0.62, list F1 0.93. Suite B, unseen: 0.11 → 0.17, list F1 0.16 → 0.38, answers unchanged at 0.170 |
+
+The last row shows how little of a gain on practice documents carries over to new ones.
+
 Dev numbers are tuned and optimistic. Held-out results: [EVALUATION.md](EVALUATION.md).
 
-Logs, including what failed: [retrieval](experiments/retrieval_tuning.json), [generation](experiments/generation_tuning.json).
+Logs, including what failed: [retrieval](experiments/retrieval_tuning.json), [generation](experiments/generation_tuning.json), [extraction](experiments/extraction_tuning.json), [lists](experiments/list_tuning.json), [conversations](experiments/conversation_tuning.json).
 
 ## Ablations (test split, Claude Sonnet extraction)
 

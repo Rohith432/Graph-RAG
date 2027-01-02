@@ -1,0 +1,16 @@
+{"id": "b01", "source": "b01_trust_appointment.md", "file": "b01_trust_appointment.md", "format": "md", "access_group": "default", "doc_date": "2025-05-12", "split": "test"}
+{"id": "b02", "source": "b02_saltway_encyclopaedia.html", "file": "b02_saltway_encyclopaedia.html", "format": "html", "access_group": "default", "doc_date": null, "split": "test"}
+{"id": "b03", "source": "b03_culture_committee.docx.txt", "file": "b03_culture_committee.docx", "format": "docx", "access_group": "default", "doc_date": "2025-04-09", "split": "test"}
+{"id": "b04", "source": "b04_port_annual_review.pdf.txt", "file": "b04_port_annual_review.pdf", "format": "pdf", "access_group": "default", "doc_date": "2025-02-28", "split": "test", "author": "Scarnhead Port Company"}
+{"id": "b05", "source": "b05_accessions.csv", "file": "b05_accessions.csv", "format": "csv", "access_group": "default", "doc_date": null, "split": "test"}
+{"id": "b06", "source": "b06_basin_ground_deck.pptx.txt", "file": "b06_basin_ground_deck.pptx", "format": "pptx", "access_group": "default", "doc_date": "2025-09-22", "split": "test"}
+{"id": "b07", "source": "b07_amblecote_obituary.txt", "file": "b07_amblecote_obituary.txt", "format": "txt", "access_group": "default", "doc_date": "2025-01-24", "split": "test"}
+{"id": "b08", "source": "b08_new_manager.html", "file": "b08_new_manager.html", "format": "html", "access_group": "default", "doc_date": "2025-11-18", "split": "test"}
+{"id": "b09", "source": "b09_wardly_handbook.md", "file": "b09_wardly_handbook.md", "format": "md", "access_group": "default", "doc_date": null, "split": "test"}
+{"id": "b10", "source": "b10_keeper_letter.txt", "file": "b10_keeper_letter.txt", "format": "txt", "access_group": "default", "doc_date": "2025-05-06", "split": "test"}
+{"id": "b11", "source": "b11_plover_paper.docx.txt", "file": "b11_plover_paper.docx", "format": "docx", "access_group": "restricted", "doc_date": "2025-11-03", "split": "test"}
+{"id": "b12", "source": "b12_grants_register.xlsx.txt", "file": "b12_grants_register.xlsx", "format": "xlsx", "access_group": "default", "doc_date": "2025-05-02", "split": "test"}
+{"id": "b13", "source": "b13_ward_radio.txt", "file": "b13_ward_radio.txt", "format": "txt", "access_group": "default", "doc_date": "2025-12-12", "split": "test"}
+{"id": "b14", "source": "b14_mudlark.html", "file": "b14_mudlark.html", "format": "html", "access_group": "default", "doc_date": "2025-10-02", "split": "test"}
+{"id": "b15", "source": "b15_seed_bank_news.md", "file": "b15_seed_bank_news.md", "format": "md", "access_group": "default", "doc_date": "2026-02", "split": "test"}
+{"id": "b16", "source": "b16_blackout_report.pdf.txt", "file": "b16_blackout_report.pdf", "format": "pdf", "access_group": "default", "doc_date": "2025-06-03", "split": "test", "author": "Health Estates Inspectorate"}
