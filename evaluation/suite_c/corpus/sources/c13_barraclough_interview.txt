@@ -1,0 +1,29 @@
+THE LONG WAY ROUND
+Nkechi Barraclough on timetables, toast and why she left the railway
+Pellbridge Courier, 20 June 2026. Interview: Osric Tennant
+
+Nkechi Barraclough was born in Thornwick and grew up, as she puts it, "between two platforms". Her father was a signalman. She spent nine years planning timetables at Vesper Rail before she founded Copperleaf Software in 2014. We met in the firm's office in Pellbridge, above a launderette.
+
+Why did you leave the railway?
+Because I did the same sum every night by hand and nobody wanted to hear that a computer could do it. I left on a Friday. On the Monday I had a folding table and no customers.
+
+And the first customer was?
+Vesper Rail. Of course. They bought Signalbox in 2016 and they have run their trains with it ever since.
+
+What does Signalbox actually do?
+It decides which vehicle and which driver go where, and it changes its mind politely when something breaks down. Inside there is a rules engine called Flint. Linus Fairweather, our technical director, wrote Flint in his first winter with us. Milkround has the same engine in it. So if Flint has a bad day, trains and milk both have a bad day.
+
+Who keeps you awake?
+Railwise Systems. They make Junction, which does much the same as Signalbox, and their salesmen have better shoes. We lost the Port of Aldersea to them last year.
+
+People say you are about to sell.
+People have been saying that since 2019. Nobody has bought us and nobody is going to. I own 60 per cent, Linus has 15 and the staff have the rest.
+
+What comes next?
+Signalbox 4. It will be out in September, if Linus stops improving it. And we are taking on six people, which means a bigger table.
+
+You sit on the board of the Halcyon Trust as well.
+I do, since last year. They paid for my evening classes when I was nineteen. It seemed rude to say no.
+
+Last question. What do you do when you are not working?
+I bake bread, badly, and I repair radios at Project Thimble on Saturdays. My own radio is still broken.

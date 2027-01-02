@@ -5,6 +5,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 ## [Unreleased]
 
 ### Added
+- Questions are understood before the search: spelling, wrapping words, short forms, other wordings, and two-step questions. The page shows how a
+  question was read.
+- A local answer model that chooses a sentence when the rules find none. Run `make setup` again to download it (91 MB).
+- A third evaluation set with messy questions (`evaluation/suite_c`).
 - Conversations: follow-up questions, questions back, remembered facts, export, retention and deletion.
 - Intent classification, and direct answers to list, count and comparison questions.
 - Versioned system prompts with a check that a changed prompt gets a new version.

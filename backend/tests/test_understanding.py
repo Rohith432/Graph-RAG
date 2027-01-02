@@ -98,6 +98,14 @@ def test_the_typed_question_is_kept(farm):
     assert response.understanding.corrections == [("Harvet", "harvest"), ("suger cane", "sugarcane")]
 
 
+def test_a_verb_with_a_capital_is_no_name_even_if_no_document_has_it(tmp_path):
+    """Found by hand on the page: here the only document says "cutting", never "harvest"."""
+    made = services(tmp_path, {"cane.md": (CANE, "default")}, embedder="hashing")
+    understand = made.pipeline.understander.understand("when to Harvet suger cane", ANYONE)
+    assert understand.question == "When should you harvest sugarcane?" and any("cutting" in a for a in understand.alternatives)
+    assert made.pipeline.understander.plain("Who works with Brandtt?", ANYONE).question == "Who works with Brandtt?"
+
+
 # ---------- wording ----------
 @pytest.mark.parametrize(
     ("typed", "asked"),

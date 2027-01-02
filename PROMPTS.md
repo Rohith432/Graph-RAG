@@ -11,6 +11,7 @@ Every system prompt is one file in `backend/graphrag/prompts/<name>.toml`: versi
 | `answer` | 2 | Claims with quotes, or "not answerable". Also the first step of a global answer | Evidence blocks `[C1]` between marker lines, then the question | `generation/llm_generator.py` | medium |
 | `global_reduce` | 2 | Merges findings into one global answer | Findings `[P1]` between marker lines, then the question | `generation/llm_generator.py` | medium |
 | `intent` | 3 | Labels one message: gate, route, three flags | Whether earlier turns exist, then the message between marker lines | `conversation/intent.py` | small |
+| `understand` | 1 | Cleans up a question and offers other wordings and simpler parts to search for. Never answers | The question between marker lines | `understanding/__init__.py` | small |
 | `rewrite` | 1 | Makes a follow-up question self-contained, or asks which thing is meant. Never answers | Earlier turns, saved notes and the newest message between marker lines | `conversation/rewrite.py` | small |
 
 `entities` and `relations` get the types and relations of `ontology.py` through the variables declared in the file.

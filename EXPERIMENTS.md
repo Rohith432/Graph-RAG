@@ -12,7 +12,9 @@
 
 | No-key round: extraction, lists, intent, subject rule | More sentence forms, lists from text, quotes must be about the asked thing | First corpus (both splits now practice): relationship recall on the old test split 0.19 → 0.62, list F1 0.93. Suite B, unseen: 0.11 → 0.17, list F1 0.16 → 0.38, answers unchanged at 0.170 |
 
-The last row shows how little of a gain on practice documents carries over to new ones.
+| Question understanding and answer model | See EVALUATION.md, section 4 | Practice: suite B 8 → 14 of 51 right, everyday questions 13 → 28 of 34 within the round. Suite C, unseen: 15 → 25 of 75 right, wrong 1 → 5 |
+
+The last two rows show how little of a gain on practice documents carries over to new ones.
 
 Dev numbers are tuned and optimistic. Held-out results: [EVALUATION.md](EVALUATION.md).
 

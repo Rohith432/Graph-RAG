@@ -1,0 +1,47 @@
+# Brisling 140 pressure washer: operating manual
+
+Made by Ardent Pump Works. Edition 3, for machines built from 2024.
+
+## Before you start
+
+Connect the machine to a cold tap with a hose at least 13 mm wide. The water going in must not be hotter than 40 degrees. Plug it straight into the wall, never into a cable reel that is still wound up.
+
+Squeeze the trigger and let water run for a minute before you switch on. A pump that starts dry wears out its seals in seconds.
+
+## Choosing a nozzle
+
+Red gives a jet of 0 degrees and cuts like a knife; keep it for stone and steel. Yellow is 15 degrees and strips loose paint. Green is 25 degrees and suits paving and garden walls. White is 40 degrees and is the one for cars and windows.
+
+Hold the lance at least 30 cm from painted surfaces. Never point it at people, animals, sockets or tyres.
+
+## While it runs
+
+Do not let the machine run for more than two minutes with the trigger closed. The water in the pump heats up and damages it. After 45 minutes of work, give the motor a rest of 15.
+
+The noise at the operator's ear is 84 decibels, so wear ear protection.
+
+## Looking after it
+
+Change the pump oil after the first 50 hours and then every 200 hours. It takes 0.35 litres of SAE 15W-40. Rinse the inlet filter once a month. Grease the lance coupling twice a season.
+
+Before the first frost, disconnect both hoses, run the pump for five seconds to empty it, and draw in half a litre of antifreeze. Frost damage is not covered by the guarantee.
+
+## Fault codes
+
+E1: no water is reaching the pump. Open the tap and look for a kink in the hose.
+
+E2: the motor is too hot. Switch off and wait 30 minutes.
+
+E3: the pressure is too high. The nozzle is blocked; clear it with the pin supplied.
+
+E4: a leak on the outlet side. Replace the O-ring in the lance coupling.
+
+E5: an electrical fault. Unplug the machine and call the service line.
+
+If the pressure rises and falls without any code, there is air in the supply. Run the machine without a nozzle until the stream is smooth.
+
+## Guarantee and spares
+
+The guarantee runs for two years. It is extended to five years for the pump if you register the machine within 30 days of buying it. Keep the receipt. Spare parts are supplied for ten years after a model is discontinued.
+
+The machine weighs 23 kg, draws 2.8 kilowatts and delivers 140 bar.

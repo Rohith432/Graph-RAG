@@ -1,0 +1,153 @@
+{
+ "run": {
+  "command": "graph",
+  "suite": "heldout-c",
+  "split": "test",
+  "started": "2027-01-02T09:36:48+00:00",
+  "commit": "db6dcf068b7c8a0165366a7ef4d3c256ff16574c",
+  "uncommitted_changes": true,
+  "hardware": {
+   "cpu": "Intel(R) Xeon(R) Processor",
+   "cpus": 2,
+   "memory_gb": 7.8,
+   "system": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39"
+  },
+  "software": {
+   "python": "3.13.18",
+   "numpy": "2.6.0",
+   "spacy": "3.8.21",
+   "onnxruntime": "1.32.0",
+   "networkx": "3.7"
+  },
+  "dataset": {
+   "sources_sha256": "892e8bb7bf61daafd7268c4f9753d73ee2d973495b3cba22e9ac3177e3f9b268",
+   "graph_gold_sha256": "7ce9cc3558c51d785180607ac228ba572a649f843b6b57c8f21c78eb0e66cae6",
+   "questions_sha256": {
+    "test": "938591d9ea5ab6d79f04e6cc612300c190f725cbf416320c8628ed8f9785cfa0"
+   },
+   "lists_sha256": {
+    "test": "57a2990bd0ade5e6183064180f88626f83c77573cadd38f22c57caa2427eb347"
+   },
+   "intents_sha256": {},
+   "conversations_sha256": {}
+  }
+ },
+ "settings": {
+  "host": "127.0.0.1",
+  "port": 8000,
+  "provider": "offline",
+  "model_small": "",
+  "model_medium": "",
+  "model_large": "",
+  "embedder": "auto",
+  "model_dir": "models",
+  "max_upload_mb": 25,
+  "max_pages": 500,
+  "max_ocr_pages": 50,
+  "max_chars": 5000000,
+  "chunk_tokens": 220,
+  "chunk_overlap_sentences": 1,
+  "top_k": 10,
+  "rrf_k": 60,
+  "ppr_damping": 0.5,
+  "ppr_passage_weight": 1.0,
+  "max_seeds": 5,
+  "max_hops": 3,
+  "context_tokens": 6000,
+  "abstain_dense": 0.3,
+  "abstain_coverage": 0.34,
+  "history_turns": 6,
+  "conversation_days": 30,
+  "max_facts": 50,
+  "cache_max_mb": 512,
+  "answer_ttl_s": 86400,
+  "cache_enabled": true
+ },
+ "embedder": "all-MiniLM-L6-v2-int8@afdb6f1a0e45+mean256",
+ "generator": "offline-extractive",
+ "ingest_seconds": 6.684633460999976,
+ "graph": {
+  "documents": 16,
+  "extraction": {
+   "entity_strict": {
+    "precision": 0.608433734939759,
+    "recall": 0.643312101910828,
+    "f1": 0.6253869969040248
+   },
+   "relation_strict": {
+    "precision": 0.9032258064516129,
+    "recall": 0.23333333333333334,
+    "f1": 0.3708609271523179
+   },
+   "entity_relaxed": {
+    "precision": 0.6181818181818182,
+    "recall": 0.6496815286624203,
+    "f1": 0.6335403726708075
+   },
+   "relation_relaxed": {
+    "precision": 0.9032258064516129,
+    "recall": 0.23333333333333334,
+    "f1": 0.3708609271523179
+   },
+   "entity_untyped": {
+    "precision": 0.8373493975903614,
+    "recall": 0.8853503184713376,
+    "f1": 0.8606811145510835
+   },
+   "relation_untyped": {
+    "precision": 0.9393939393939394,
+    "recall": 0.2672413793103448,
+    "f1": 0.4161073825503355
+   }
+  },
+  "relation_recall_when_both_names_are_in_the_sentence": 0.42857142857142855,
+  "negated_recall": 0.0,
+  "other_relations_not_scored": 1,
+  "traps": {
+   "planned_total": 5,
+   "planned_asserted_as_fact": 0,
+   "negated_total": 5,
+   "negated_asserted_as_fact": 0,
+   "rumour_total": 1,
+   "rumour_asserted_as_fact": 0
+  },
+  "resolution": {
+   "scored_mentions": 195,
+   "system": {
+    "pairwise": {
+     "precision": 1.0,
+     "recall": 0.7743362831858407,
+     "f1": 0.8728179551122195
+    },
+    "b_cubed": {
+     "precision": 1.0,
+     "recall": 0.8874643874643877,
+     "f1": 0.9403773584905661
+    }
+   },
+   "exact_name_baseline": {
+    "pairwise": {
+     "precision": 1.0,
+     "recall": 0.672566371681416,
+     "f1": 0.8042328042328042
+    },
+    "b_cubed": {
+     "precision": 1.0,
+     "recall": 0.8374277574277577,
+     "f1": 0.9115218315849164
+    }
+   },
+   "duplicate_entity_rate": 0.1346153846153846
+  },
+  "provenance_coverage": 1.0,
+  "whole_graph": {
+   "chunks": 102,
+   "entities": 124,
+   "assertions": 32,
+   "integrity_problems": 0,
+   "conflicts": 1,
+   "communities": 9
+  }
+ },
+ "total_seconds": 7.489687192000019
+}

@@ -1,0 +1,16 @@
+{"id": "c01", "source": "c01_five_crops.md", "file": "c01_five_crops.md", "format": "md", "access_group": "default", "doc_date": "2026-03-01", "split": "test"}
+{"id": "c02", "source": "c02_fix_it.html", "file": "c02_fix_it.html", "format": "html", "access_group": "default", "doc_date": "2025-10-04", "split": "test"}
+{"id": "c03", "source": "c03_kitchen_basics.txt", "file": "c03_kitchen_basics.txt", "format": "txt", "access_group": "default", "doc_date": null, "split": "test"}
+{"id": "c04", "source": "c04_washday_notes.txt", "file": "c04_washday_notes.txt", "format": "txt", "access_group": "default", "doc_date": "2026-01-01", "split": "test"}
+{"id": "c05", "source": "c05_staff_handbook.docx.txt", "file": "c05_staff_handbook.docx", "format": "docx", "access_group": "default", "doc_date": "2026-02-01", "split": "test"}
+{"id": "c06", "source": "c06_brisling_manual.pdf.txt", "file": "c06_brisling_manual.pdf", "format": "pdf", "access_group": "default", "doc_date": null, "split": "test", "author": "Ardent Pump Works"}
+{"id": "c07", "source": "c07_travel_rules.html", "file": "c07_travel_rules.html", "format": "html", "access_group": "default", "doc_date": "2026-01-15", "split": "test"}
+{"id": "c08", "source": "c08_mallowfield_timetable.csv", "file": "c08_mallowfield_timetable.csv", "format": "csv", "access_group": "default", "doc_date": null, "split": "test"}
+{"id": "c09", "source": "c09_quenby_pannier_release.md", "file": "c09_quenby_pannier_release.md", "format": "md", "access_group": "default", "doc_date": "2026-03-03", "split": "test"}
+{"id": "c10", "source": "c10_fernhollow.html", "file": "c10_fernhollow.html", "format": "html", "access_group": "default", "doc_date": null, "split": "test"}
+{"id": "c11", "source": "c11_greenway_minutes.docx.txt", "file": "c11_greenway_minutes.docx", "format": "docx", "access_group": "default", "doc_date": "2026-03-12", "split": "test"}
+{"id": "c12", "source": "c12_supplier_register.xlsx.txt", "file": "c12_supplier_register.xlsx", "format": "xlsx", "access_group": "default", "doc_date": "2026-01-05", "split": "test"}
+{"id": "c13", "source": "c13_barraclough_interview.txt", "file": "c13_barraclough_interview.txt", "format": "txt", "access_group": "default", "doc_date": "2026-06-20", "split": "test"}
+{"id": "c14", "source": "c14_signalbox4_briefing.pptx.txt", "file": "c14_signalbox4_briefing.pptx", "format": "pptx", "access_group": "default", "doc_date": "2026-07-02", "split": "test"}
+{"id": "c15", "source": "c15_vesper_board_memo.txt", "file": "c15_vesper_board_memo.txt", "format": "txt", "access_group": "restricted", "doc_date": "2026-05-22", "split": "test"}
+{"id": "c16", "source": "c16_library_annual_report.pdf.txt", "file": "c16_library_annual_report.pdf", "format": "pdf", "access_group": "default", "doc_date": "2026-01-30", "split": "test", "author": "Pellbridge Library Service"}

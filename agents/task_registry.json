@@ -329,6 +329,41 @@
    "tier": "large",
    "status": "done",
    "tokens_reported": 150422
+  },
+  {
+   "id": "R9",
+   "role": "Research: query rewriting with models",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 86148
+  },
+  {
+   "id": "R10",
+   "role": "Research: query repair without a model",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 128135
+  },
+  {
+   "id": "R11",
+   "role": "Research: choosing an answer without a model",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 98257
+  },
+  {
+   "id": "R12",
+   "role": "Research report: question rewriting",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 99789
+  },
+  {
+   "id": "T2",
+   "role": "Third evaluation set, messy questions",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 175459
   }
  ]
 }

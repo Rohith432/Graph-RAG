@@ -1,0 +1,29 @@
+{
+ "note": "Practice data only: first corpus, suite B, 42 everyday questions (backend/tests/question_fresh.py).",
+ "JUDGE_MIN": {
+  "tried": {
+   "2": "suite B 13 right, 7 wrong",
+   "3": "13 right, 7 wrong",
+   "4": "13 right, 7 wrong",
+   "5": "13 right, 5 wrong"
+  },
+  "chosen": 3.0
+ },
+ "JUDGE_VETO": {
+  "chosen": -0.3,
+  "why": "all right quotes of the practice sets scored above 0, 5 of 21 wrong ones below -0.3"
+ },
+ "JUDGE_ALONE_and_GAP": {
+  "chosen": [
+   -3.6,
+   4.5
+  ],
+  "why": "in the everyday questions right sentences stood 4.5 or more above all others; no trap did"
+ },
+ "sentence_with_its_neighbour": "suite B 13 -> 14 right",
+ "relation_check_for_named_things": "added after existing tests failed: 'founding member' for 'when founded', COO for CFO",
+ "not_kept": {
+  "all_synonyms_in_one_extra_query": "replaced by one reworded question per synonym: 'watering' -> 'irrigation' raised the right sentence from 2.4 to 7.7",
+  "int8_quantised_model": "3 times faster, but would need the onnx package at setup"
+ }
+}

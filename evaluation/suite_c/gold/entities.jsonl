@@ -1,0 +1,197 @@
+{"document": "c01", "entity": "MGC", "name": "Marram Growers' Circle", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c01", "entity": "cMA", "name": "Maize", "aliases": [], "type": "CONCEPT", "optional": true}
+{"document": "c01", "entity": "cON", "name": "Onions", "aliases": [], "type": "CONCEPT", "optional": true}
+{"document": "c01", "entity": "cCH", "name": "Chickpeas", "aliases": [], "type": "CONCEPT", "optional": true}
+{"document": "c01", "entity": "cTU", "name": "Turmeric", "aliases": [], "type": "CONCEPT", "optional": true}
+{"document": "c01", "entity": "cPO", "name": "Potatoes", "aliases": [], "type": "CONCEPT", "optional": true}
+{"document": "c02", "entity": "HT", "name": "The Handy Tenant", "aliases": [], "type": "WORK", "optional": true}
+{"document": "c02", "entity": "jTA", "name": "Dripping tap", "aliases": [], "type": "CONCEPT", "optional": true}
+{"document": "c02", "entity": "jDO", "name": "Sticking door", "aliases": ["door that sticks"], "type": "CONCEPT", "optional": true}
+{"document": "c02", "entity": "jHO", "name": "Hole in plasterboard", "aliases": [], "type": "CONCEPT", "optional": true}
+{"document": "c02", "entity": "jRA", "name": "Cold radiator", "aliases": ["radiator that is cold"], "type": "CONCEPT", "optional": true}
+{"document": "c02", "entity": "jSI", "name": "Blocked sink", "aliases": [], "type": "CONCEPT", "optional": true}
+{"document": "c02", "entity": "jFL", "name": "Squeaking floorboard", "aliases": [], "type": "CONCEPT", "optional": true}
+{"document": "c04", "entity": "CCR", "name": "Coppice Court residents' association", "aliases": ["Coppice Court"], "type": "ORGANIZATION", "optional": false}
+{"document": "c04", "entity": "JA", "name": "Jonty Abasolo", "aliases": ["Abasolo"], "type": "PERSON", "optional": false}
+{"document": "c05", "entity": "QB", "name": "Quenby Bicycles", "aliases": ["Quenby"], "type": "ORGANIZATION", "optional": false}
+{"document": "c05", "entity": "BK", "name": "Bettina Krol", "aliases": ["Krol"], "type": "PERSON", "optional": false}
+{"document": "c05", "entity": "HP", "name": "Hamish Petrakis", "aliases": ["Petrakis"], "type": "PERSON", "optional": false}
+{"document": "c05", "entity": "DRY", "name": "Dray", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "c06", "entity": "APW", "name": "Ardent Pump Works", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c06", "entity": "BRI", "name": "Brisling 140", "aliases": ["Brisling"], "type": "PRODUCT", "optional": false}
+{"document": "c06", "entity": "fE1", "name": "E1", "aliases": [], "type": "CONCEPT", "optional": true}
+{"document": "c06", "entity": "fE2", "name": "E2", "aliases": [], "type": "CONCEPT", "optional": true}
+{"document": "c06", "entity": "fE3", "name": "E3", "aliases": [], "type": "CONCEPT", "optional": true}
+{"document": "c06", "entity": "fE4", "name": "E4", "aliases": [], "type": "CONCEPT", "optional": true}
+{"document": "c06", "entity": "fE5", "name": "E5", "aliases": [], "type": "CONCEPT", "optional": true}
+{"document": "c07", "entity": "VR", "name": "Vesper Rail", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c07", "entity": "pTW", "name": "Thornwick", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "c07", "entity": "pSS", "name": "Station Square", "aliases": [], "type": "LOCATION", "optional": true}
+{"document": "c08", "entity": "PB", "name": "Pellbridge Baths", "aliases": [], "type": "LOCATION", "optional": true}
+{"document": "c08", "entity": "tFE", "name": "Ms Ferreday", "aliases": ["Ferreday"], "type": "PERSON", "optional": false}
+{"document": "c08", "entity": "tOS", "name": "Mr Osei-Lamb", "aliases": ["Osei-Lamb"], "type": "PERSON", "optional": false}
+{"document": "c08", "entity": "tVA", "name": "Dr Vantongeren", "aliases": ["Vantongeren"], "type": "PERSON", "optional": false}
+{"document": "c08", "entity": "tDE", "name": "Mme Delacourt", "aliases": ["Delacourt"], "type": "PERSON", "optional": false}
+{"document": "c08", "entity": "tTU", "name": "Mr Tunnicliffe", "aliases": ["Tunnicliffe"], "type": "PERSON", "optional": false}
+{"document": "c08", "entity": "tRO", "name": "Ms Rowntree-Adeola", "aliases": ["Rowntree-Adeola"], "type": "PERSON", "optional": false}
+{"document": "c08", "entity": "tLI", "name": "Ms Liefting", "aliases": ["Liefting"], "type": "PERSON", "optional": false}
+{"document": "c08", "entity": "tAB", "name": "Mr Abernethy-Sy", "aliases": ["Abernethy-Sy"], "type": "PERSON", "optional": false}
+{"document": "c08", "entity": "tHA", "name": "Mrs Haverkamp", "aliases": ["Haverkamp"], "type": "PERSON", "optional": false}
+{"document": "c08", "entity": "sFR", "name": "French", "aliases": [], "type": "CONCEPT", "optional": true}
+{"document": "c08", "entity": "sSW", "name": "Swimming", "aliases": [], "type": "CONCEPT", "optional": true}
+{"document": "c08", "entity": "sMA", "name": "Mathematics", "aliases": [], "type": "CONCEPT", "optional": true}
+{"document": "c08", "entity": "sAR", "name": "Art", "aliases": [], "type": "CONCEPT", "optional": true}
+{"document": "c08", "entity": "sCH", "name": "Chemistry", "aliases": [], "type": "CONCEPT", "optional": true}
+{"document": "c08", "entity": "sHI", "name": "History", "aliases": [], "type": "CONCEPT", "optional": true}
+{"document": "c08", "entity": "sEN", "name": "English", "aliases": [], "type": "CONCEPT", "optional": true}
+{"document": "c08", "entity": "sGE", "name": "Geography", "aliases": [], "type": "CONCEPT", "optional": true}
+{"document": "c09", "entity": "QB", "name": "Quenby Bicycles", "aliases": ["Quenby"], "type": "ORGANIZATION", "optional": false}
+{"document": "c09", "entity": "PW", "name": "Pannier Works", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c09", "entity": "VOL", "name": "Voltacre", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c09", "entity": "CC", "name": "Cartwheel Cycles", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c09", "entity": "SO", "name": "Saskia Oduya", "aliases": ["Oduya"], "type": "PERSON", "optional": false}
+{"document": "c09", "entity": "TQ", "name": "Teodor Quill", "aliases": ["Quill"], "type": "PERSON", "optional": false}
+{"document": "c09", "entity": "RL", "name": "Rafferty Lund", "aliases": ["Lund"], "type": "PERSON", "optional": false}
+{"document": "c09", "entity": "WT", "name": "Winifred Tak", "aliases": ["Tak"], "type": "PERSON", "optional": false}
+{"document": "c09", "entity": "JM", "name": "Jolyon Mbeki", "aliases": ["Mbeki"], "type": "PERSON", "optional": false}
+{"document": "c09", "entity": "DAW", "name": "Delia Anstruther-Webb", "aliases": ["Anstruther-Webb"], "type": "PERSON", "optional": false}
+{"document": "c09", "entity": "DRY", "name": "Dray", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "c09", "entity": "DRM", "name": "Dray Mini", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "c09", "entity": "HOP", "name": "Hopper", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "c09", "entity": "OX", "name": "Ox", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "c09", "entity": "pPB", "name": "Pellbridge", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "c09", "entity": "pTW", "name": "Thornwick", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "c09", "entity": "pTR", "name": "Tanner's Row", "aliases": [], "type": "LOCATION", "optional": true}
+{"document": "c10", "entity": "COP", "name": "Copperleaf Software", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c10", "entity": "FDC", "name": "Fernhollow Dairy Co-operative", "aliases": ["Fernhollow", "Churn"], "type": "ORGANIZATION", "optional": false}
+{"document": "c10", "entity": "LHF", "name": "Larch Hill Foods", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c10", "entity": "KC", "name": "Kestle Creamery", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c10", "entity": "MFA", "name": "Marram Food Alliance", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c10", "entity": "NMB", "name": "National Milk Board", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c10", "entity": "ALMK", "name": "Marram County Almanack", "aliases": [], "type": "WORK", "optional": true}
+{"document": "c10", "entity": "OB", "name": "Odalys Brenner", "aliases": ["Brenner"], "type": "PERSON", "optional": false}
+{"document": "c10", "entity": "GM", "name": "Gregor Maddern", "aliases": ["Maddern"], "type": "PERSON", "optional": false}
+{"document": "c10", "entity": "CR", "name": "Caspian Rowe", "aliases": ["Rowe"], "type": "PERSON", "optional": false}
+{"document": "c10", "entity": "DRY", "name": "Dray", "aliases": ["Dray cargo bicycles"], "type": "PRODUCT", "optional": false}
+{"document": "c10", "entity": "HB", "name": "Hollow Blue", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "c10", "entity": "MG", "name": "Marram Gold", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "c10", "entity": "OAT", "name": "Oatmoon", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "c10", "entity": "MIL", "name": "Milkround", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "c10", "entity": "pPB", "name": "Pellbridge", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "c10", "entity": "pTW", "name": "Thornwick", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "c10", "entity": "pSH", "name": "Sallow Hythe", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "c10", "entity": "pNC", "name": "Nether Coombe", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "c10", "entity": "pMA", "name": "Marram", "aliases": [], "type": "LOCATION", "optional": true}
+{"document": "c11", "entity": "QB", "name": "Quenby Bicycles", "aliases": ["Quenby"], "type": "ORGANIZATION", "optional": false}
+{"document": "c11", "entity": "VOL", "name": "Voltacre", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c11", "entity": "CC", "name": "Cartwheel Cycles", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c11", "entity": "FDC", "name": "Fernhollow Dairy Co-operative", "aliases": ["Fernhollow"], "type": "ORGANIZATION", "optional": false}
+{"document": "c11", "entity": "HTW", "name": "Holloway Timberworks", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c11", "entity": "HAL", "name": "Halcyon Trust", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c11", "entity": "MCC", "name": "Marram County Council", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c11", "entity": "VR", "name": "Vesper Rail", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c11", "entity": "PLS", "name": "Pellbridge Library Service", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c11", "entity": "SO", "name": "Saskia Oduya", "aliases": ["Oduya"], "type": "PERSON", "optional": false}
+{"document": "c11", "entity": "CR", "name": "Caspian Rowe", "aliases": ["Rowe", "Mr Rowe"], "type": "PERSON", "optional": false}
+{"document": "c11", "entity": "LM", "name": "Leontyne Marsh", "aliases": ["Marsh", "Ms Marsh"], "type": "PERSON", "optional": false}
+{"document": "c11", "entity": "AS", "name": "Aurelio Stannard", "aliases": ["Stannard", "Mr Stannard"], "type": "PERSON", "optional": false}
+{"document": "c11", "entity": "IV", "name": "Imogen Vasko", "aliases": ["Vasko", "Ms Vasko", "Imogen"], "type": "PERSON", "optional": false}
+{"document": "c11", "entity": "PL", "name": "Perpetua Lyle", "aliases": ["Lyle", "Ms Lyle"], "type": "PERSON", "optional": false}
+{"document": "c11", "entity": "TW", "name": "Tobiah Wynn", "aliases": ["Wynn"], "type": "PERSON", "optional": false}
+{"document": "c11", "entity": "TAL", "name": "Tally", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "c11", "entity": "GWL", "name": "Greenway Link", "aliases": [], "type": "PROJECT", "optional": false}
+{"document": "c11", "entity": "ORL", "name": "Orchard Line", "aliases": [], "type": "PROJECT", "optional": false}
+{"document": "c11", "entity": "WB", "name": "Wend bridge", "aliases": [], "type": "PROJECT", "optional": true}
+{"document": "c11", "entity": "pPB", "name": "Pellbridge", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "c11", "entity": "pTW", "name": "Thornwick", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "c11", "entity": "pSH", "name": "Sallow Hythe", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "c11", "entity": "pNC", "name": "Nether Coombe", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "c11", "entity": "pWE", "name": "Wend", "aliases": [], "type": "LOCATION", "optional": true}
+{"document": "c12", "entity": "QB", "name": "Quenby Bicycles", "aliases": ["Quenby"], "type": "ORGANIZATION", "optional": false}
+{"document": "c12", "entity": "PW", "name": "Pannier Works", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c12", "entity": "VOL", "name": "Voltacre", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c12", "entity": "COP", "name": "Copperleaf Software", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c12", "entity": "CC", "name": "Cartwheel Cycles", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c12", "entity": "FDC", "name": "Fernhollow Dairy Co-operative", "aliases": ["Fernhollow"], "type": "ORGANIZATION", "optional": false}
+{"document": "c12", "entity": "LHF", "name": "Larch Hill Foods", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c12", "entity": "HTW", "name": "Holloway Timberworks", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c12", "entity": "APW", "name": "Ardent Pump Works", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c12", "entity": "HAL", "name": "Halcyon Trust", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c12", "entity": "MCC", "name": "Marram County Council", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c12", "entity": "SO", "name": "Saskia Oduya", "aliases": ["Oduya"], "type": "PERSON", "optional": false}
+{"document": "c12", "entity": "WT", "name": "Winifred Tak", "aliases": ["Tak"], "type": "PERSON", "optional": false}
+{"document": "c12", "entity": "OB", "name": "Odalys Brenner", "aliases": ["Brenner"], "type": "PERSON", "optional": false}
+{"document": "c12", "entity": "DR", "name": "Dagny Rasmussen", "aliases": ["Rasmussen"], "type": "PERSON", "optional": false}
+{"document": "c12", "entity": "NB", "name": "Nkechi Barraclough", "aliases": ["Barraclough", "Nkechi"], "type": "PERSON", "optional": false}
+{"document": "c12", "entity": "EP", "name": "Evander Pross", "aliases": ["Pross"], "type": "PERSON", "optional": false}
+{"document": "c12", "entity": "MS", "name": "Marguerite Sowande", "aliases": ["Sowande"], "type": "PERSON", "optional": false}
+{"document": "c12", "entity": "IH", "name": "Ingram Holloway", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "c12", "entity": "CY", "name": "Cressida Yarrow", "aliases": ["Yarrow"], "type": "PERSON", "optional": false}
+{"document": "c12", "entity": "BA", "name": "Benedikta Arkwright", "aliases": ["Arkwright"], "type": "PERSON", "optional": false}
+{"document": "c12", "entity": "DRY", "name": "Drays", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "c12", "entity": "SBX", "name": "Signalbox", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "c12", "entity": "BRI", "name": "Brisling", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "c12", "entity": "GWL", "name": "Greenway Link", "aliases": [], "type": "PROJECT", "optional": false}
+{"document": "c12", "entity": "pPB", "name": "Pellbridge", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "c12", "entity": "pTW", "name": "Thornwick", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "c12", "entity": "pSH", "name": "Sallow Hythe", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "c12", "entity": "pNC", "name": "Nether Coombe", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "c13", "entity": "COP", "name": "Copperleaf Software", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c13", "entity": "HAL", "name": "Halcyon Trust", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c13", "entity": "VR", "name": "Vesper Rail", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c13", "entity": "RWS", "name": "Railwise Systems", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c13", "entity": "PAL", "name": "Port of Aldersea", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c13", "entity": "PCO", "name": "Pellbridge Courier", "aliases": [], "type": "ORGANIZATION", "optional": true}
+{"document": "c13", "entity": "NB", "name": "Nkechi Barraclough", "aliases": ["Barraclough", "Nkechi"], "type": "PERSON", "optional": false}
+{"document": "c13", "entity": "OT", "name": "Osric Tennant", "aliases": ["Tennant"], "type": "PERSON", "optional": false}
+{"document": "c13", "entity": "LF", "name": "Linus Fairweather", "aliases": ["Fairweather", "Linus"], "type": "PERSON", "optional": false}
+{"document": "c13", "entity": "MIL", "name": "Milkround", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "c13", "entity": "SBX", "name": "Signalbox", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "c13", "entity": "SB4", "name": "Signalbox 4", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "c13", "entity": "FLI", "name": "Flint", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "c13", "entity": "JUN", "name": "Junction", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "c13", "entity": "THI", "name": "Project Thimble", "aliases": [], "type": "PROJECT", "optional": false}
+{"document": "c13", "entity": "pPB", "name": "Pellbridge", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "c13", "entity": "pTW", "name": "Thornwick", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "c14", "entity": "COP", "name": "Copperleaf Software", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c14", "entity": "KC", "name": "Kestle Creamery", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c14", "entity": "MCC", "name": "Marram County Council", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c14", "entity": "VR", "name": "Vesper Rail", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c14", "entity": "UAL", "name": "University of Aldersea", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c14", "entity": "NB", "name": "Nkechi", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "c14", "entity": "LF", "name": "Linus Fairweather", "aliases": ["Fairweather", "Linus"], "type": "PERSON", "optional": false}
+{"document": "c14", "entity": "YB", "name": "Yolanda Brisbane-Achebe", "aliases": ["Brisbane-Achebe", "Yolanda"], "type": "PERSON", "optional": false}
+{"document": "c14", "entity": "SBX", "name": "Signalbox", "aliases": [], "type": "PRODUCT", "optional": true}
+{"document": "c14", "entity": "SB4", "name": "Signalbox 4", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "c14", "entity": "SB3", "name": "Signalbox 3", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "c14", "entity": "SB2", "name": "Signalbox 2", "aliases": [], "type": "PRODUCT", "optional": true}
+{"document": "c14", "entity": "WHI", "name": "Whistle", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "c14", "entity": "LAR", "name": "Larder", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "c14", "entity": "pPB", "name": "Pellbridge", "aliases": [], "type": "LOCATION", "optional": true}
+{"document": "c15", "entity": "VR", "name": "Vesper Rail", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c15", "entity": "SKW", "name": "Skarholt Wagon", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c15", "entity": "NGM", "name": "Northgate Mobility", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c15", "entity": "MIN", "name": "Ministry", "aliases": [], "type": "ORGANIZATION", "optional": true}
+{"document": "c15", "entity": "IV", "name": "Imogen Vasko", "aliases": ["Vasko", "Imogen"], "type": "PERSON", "optional": false}
+{"document": "c15", "entity": "CA", "name": "Cornelius Adebayo", "aliases": ["Adebayo"], "type": "PERSON", "optional": false}
+{"document": "c15", "entity": "LO", "name": "Lysander Okafor-Bell", "aliases": ["Okafor-Bell", "Lysander"], "type": "PERSON", "optional": false}
+{"document": "c15", "entity": "PLU", "name": "Plumline", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "c15", "entity": "ORL", "name": "Orchard Line", "aliases": [], "type": "PROJECT", "optional": false}
+{"document": "c15", "entity": "pTW", "name": "Thornwick", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "c15", "entity": "pNC", "name": "Nether Coombe", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "c15", "entity": "pSS", "name": "Station Square", "aliases": [], "type": "LOCATION", "optional": true}
+{"document": "c16", "entity": "PW", "name": "Pannier Works", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c16", "entity": "HAL", "name": "Halcyon Trust", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c16", "entity": "MCC", "name": "Marram County Council", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c16", "entity": "PLS", "name": "Pellbridge Library Service", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c16", "entity": "RWS", "name": "Railwise Systems", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "c16", "entity": "CSB", "name": "Cooper Street branch", "aliases": ["Cooper Street"], "type": "ORGANIZATION", "optional": true}
+{"document": "c16", "entity": "WT", "name": "Winifred Tak", "aliases": ["Tak"], "type": "PERSON", "optional": false}
+{"document": "c16", "entity": "PL", "name": "Perpetua Lyle", "aliases": ["Lyle"], "type": "PERSON", "optional": false}
+{"document": "c16", "entity": "EW", "name": "Ezra Whitlock", "aliases": ["Whitlock"], "type": "PERSON", "optional": false}
+{"document": "c16", "entity": "CF", "name": "CardFile", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "c16", "entity": "SHM", "name": "Shelfmark", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "c16", "entity": "BLU", "name": "Bluebell", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "c16", "entity": "THI", "name": "Project Thimble", "aliases": [], "type": "PROJECT", "optional": false}
+{"document": "c16", "entity": "pPB", "name": "Pellbridge", "aliases": [], "type": "LOCATION", "optional": true}
+{"document": "c16", "entity": "pNC", "name": "Nether Coombe", "aliases": [], "type": "LOCATION", "optional": false}

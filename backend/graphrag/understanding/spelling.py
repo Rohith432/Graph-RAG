@@ -218,7 +218,9 @@ class Speller:
         limit = 1 if len(word) < 5 else 2
         near = {w: int(d) for w, d, _ in extract(word, known.counts.keys(), scorer=OSA.distance, score_cutoff=limit, limit=40)}
         # A capital inside the question may be a name that is not in the documents; only their own words can show what was meant.
-        name = typed[:1].isupper() and i > 0
+        # After "when to" stands a verb, so a capital there is a slip of the keyboard.
+        verb = i > 1 and low[i - 1] == "to" and low[i - 2] in ("when", "how", "where", "what", "time", "way", "place")
+        name = typed[:1].isupper() and i > 0 and not verb
         for w, d, _ in extract(word, english().keys(), scorer=OSA.distance, score_cutoff=limit, limit=40):
             near.setdefault(w, int(d))
         if name:

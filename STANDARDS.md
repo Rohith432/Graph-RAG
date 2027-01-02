@@ -172,7 +172,7 @@ read); [SemVer 2.0.0](https://semver.org/spec/v2.0.0.html); [Keep a Changelog 1.
 | OpenAPI 3.1 (document says 3.1.0) | Generated from the app and kept current. Structure is checked by our own test, not against the published schema; many replies have no body schema | `docs/openapi.json`, `test_standards.py::test_openapi_file_is_current`, `test_standards.py::test_openapi_has_3_1_structure` | partly |
 | Semantic Versioning 2.0.0 | One X.Y.Z version (0.y.z, initial development) in Python and web. The specification requires a declared public API; none is declared. No release tags were checked | `test_standards.py::test_semver_versions_agree` | partly |
 | Keep a Changelog 1.1.0 | Unreleased section, dated versions, the standard change types, SemVer stated. Versions are not links | `CHANGELOG.md`, `test_standards.py::test_changelog_uses_the_standard_headings` | partly |
-| CycloneDX 1.6 | SBOM of both lock files and both models, checked against the 1.6 schema. System programs are not listed | `docs/sbom.cdx.json`, `test_standards.py::test_sbom_matches_the_cyclonedx_1_6_schema`, `test_standards.py::test_sbom_file_is_current` | met |
+| CycloneDX 1.6 | SBOM of both lock files and every model, checked against the 1.6 schema. System programs are not listed | `docs/sbom.cdx.json`, `test_standards.py::test_sbom_matches_the_cyclonedx_1_6_schema`, `test_standards.py::test_sbom_file_is_current` | met |
 
 Refresh after changing routes, models or lock files:
 `.venv/bin/python scripts/export_openapi.py` and `.venv/bin/python scripts/make_sbom.py`.

@@ -1,7 +1,7 @@
 # Development guide
 
 ```bash
-make setup     # Python and web dependencies, embedding model, web build
+make setup     # Python and web dependencies, two local models, web build
 make dev       # API on 127.0.0.1:8000, web page with live reload on 127.0.0.1:5173
 make test      # backend and frontend tests: no network, no key
 make check     # lint, tests, known vulnerabilities, index integrity

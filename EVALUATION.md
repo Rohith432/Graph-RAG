@@ -1,6 +1,6 @@
 # Evaluation
 
-Every number comes from a recorded run in [evaluation/runs/](evaluation/runs) or [evaluation/suite_b/runs/](evaluation/suite_b/runs). Method and datasets: [evaluation/README.md](evaluation/README.md).
+Every number comes from a recorded run in [evaluation/runs/](evaluation/runs) [evaluation/suite_b/runs/](evaluation/suite_b/runs) or [evaluation/suite_c/runs/](evaluation/suite_c/runs). Method and datasets: [evaluation/README.md](evaluation/README.md).
 Code was frozen before the held-out runs. Intervals are 95% paired bootstrap; p is a sign-flip test, Holm-adjusted.
 
 **Rerun on 2 January 2027.** Ranking ties used to be broken by random document ids, so results varied slightly between runs. Ids are now
@@ -13,8 +13,9 @@ stable and the test split of our corpus was run again, with no tuning in between
 - **Answering: depends on extraction and on the writer.** With LLM-quality extraction the graph improves answers. The offline
   writer is weak on hard questions and mostly declines.
 
-- **Without a key, answering fails on unfamiliar documents.** On a new, unseen set (section 3) search finds most of the evidence, but the
-  offline writer gives the full answer to 8 of 51 questions and declines 36. Scores on our first corpus were far too optimistic.
+- **Without a key, answering is weak on unfamiliar documents.** On the newest unseen set (section 4) the app fully answers 25 of 75 questions
+  (15 before this change), is wrong on 5 and declines 45, although search finds most of the evidence. Scores on our first corpus were far
+  too optimistic.
 
 ## 1. Retrieval on reserved public questions (offline extraction)
 
@@ -91,7 +92,42 @@ Earlier held-out results for conversations on the first corpus are in the histor
 corpus, 27 answers by the released version cited nothing that named the asked subject, 36 after the other changes of this round, and 10 after a
 quote had to be about the asked subject. The probe is a rough filter, not a gold set, and the rule was made with it.
 
-## 4. Integrity checks (first corpus, test split)
+## 4. Messy questions on a third unseen set (suite C, run once on 2 January 2027)
+
+Written by an agent that did not see the code, and opened only after the code was frozen (commit `3b0e043`): 16 documents, half of them everyday
+how-to texts (farming, repairs, rules), and 90 questions: clean, misspelled, telegraphic, in other words, or chatty. 75 can be answered.
+"Before" is the previous version of this branch. No API key. Nothing was tuned afterwards. Data and runs: [evaluation/suite_c/](evaluation/suite_c).
+
+| | Before | Now | Without understanding | Without the answer model |
+|---|---|---|---|---|
+| Fully right (of 75) | 15 | **25** | 22 | 18 |
+| Wrong (of 75) | 1 | 5 | 3 | 3 |
+| Declined (of 75) | 59 | 45 | 50 | 54 |
+| Unanswerable, declined (of 15) | 14 | 11 | 12 | 14 |
+| Median time per question | 13 ms | 117 ms | 37 ms | 16 ms |
+
+Right answers by wording:
+
+| | Clean (21) | Misspelled (13) | Telegraphic (12) | Other words (17) | Chatty (12) |
+|---|---|---|---|---|---|
+| Before | 8 | 0 | 6 | 0 | 1 |
+| Now | 11 | 4 | 5 | 2 | 3 |
+
+- **The gain is real but modest:** +0.133 (0.040 to 0.227), p = 0.012. Most comes from the local answer model (+0.093, 0.013 to 0.187, p = 0.07).
+  Repairing and rephrasing adds +0.040 (-0.013 to 0.107), which is not significant at this size; it shows in misspelled questions, 1 to 4 of 13.
+- **The price is more wrong answers:** 9 of 90 questions instead of 2. Of the answers given to answerable questions 83% are right, before 94%.
+- **Rephrasing does not find more passages.** Evidence in the top 5: 0.787 before, 0.782 now. The published studies say the same about good search.
+- Questions in other words than the source remain the weakest: 15 of 17 declined.
+- Lists: 0.957 precision, 0.524 recall (before 1.000 and 0.405). Counts 2 of 6, unchanged. Restricted passages shown: 0. Relationships are unchanged
+  (precision 0.903, recall 0.233): this change does not touch extraction.
+- On our own 34 everyday practice questions the same code gets 28 right. That was the practice set, so it says little.
+
+After this run one fault was fixed that a try by hand had shown: "when to Harvet ..." with a capital was taken for a name. Asked again, 0 of the 90
+answers changed.
+
+The path with an API key has only been tested with a stand-in for the provider.
+
+## 5. Integrity checks (first corpus, test split)
 
 | Check | Result |
 |---|---|
@@ -102,15 +138,15 @@ quote had to be about the asked subject. The probe is a rough filter, not a gold
 | Planted false claims stored as facts (dev) | 0 of 2 |
 | Unanswerable questions declined (9) | 8 offline and Sonnet, 9 Haiku |
 
-## 5. What is weak
+## 6. What is weak
 
-- **The offline writer declines too often**: 71% of answerable questions on suite B, 41 to 47% on the first corpus, 65 to 85% on public ones. On public questions
+- **The offline writer declines too often**: 60% of answerable questions on suite C, 71% on suite B with earlier code, 41 to 47% on the first corpus, 65 to 85% on public ones. On public questions
   its answers contain the gold answer 13 to 18% (HotpotQA) and 3% (MuSiQue) of the time. Use an LLM provider for real answering.
 - **Offline relationship recall is 17%** on suite B.
 - **Denied facts** are mostly missed: recall 0.07 to 0.33.
 - Three-hop questions: 0.33 or below.
 
-## 6. Limits of this evaluation
+## 7. Limits of this evaluation
 
 - Gold labels were written and re-checked by a language model; **no human has verified them**.
 - Answer scores are text matches, not judged correctness. Faithfulness and relevancy need a judge model and were not measured.
@@ -118,7 +154,7 @@ quote had to be about the asked subject. The probe is a rough filter, not a gold
 - Dev and test questions share documents. Extraction for the Claude columns was done in batches, not one call per passage.
 - The entity-merging work accidentally saw three gold cluster rows that span test documents (disclosed by the agent).
 
-## 7. Speed (2 CPUs, 8 GB, no GPU)
+## 8. Speed (2 CPUs, 8 GB, no GPU)
 
 | Documents | 24 | 250 | 1000 |
 |---|---|---|---|

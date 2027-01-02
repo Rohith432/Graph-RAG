@@ -26,6 +26,9 @@ in the group `restricted`. `d16` contains a prompt-injection attempt.
 run once (`suite_b/runs/this-round`, and `released-before` for the code before that round, scored with the same evaluation code). It is
 practice data from now on. Run it with `--suite evaluation/suite_b --split test`.
 
+`suite_c/` is a third set, made the same way: 16 documents, half of them how-to texts, and 90 questions with a `style` (clean, typo, keyword,
+paraphrase, chatty). Also run once, in four versions (`suite_c/runs/`), and practice data since. It has no intents and no conversations.
+
 ## Gold labels
 Written by one language-model author from the sources, not from the extracted graph, then reviewed a second time. No human
 has checked them and there is no agreement figure.
