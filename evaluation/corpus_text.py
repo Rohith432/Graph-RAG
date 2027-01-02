@@ -1,0 +1,56 @@
+"""Loading the evaluation corpus and gold files, and the text normalisation shared by validation and scoring."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import unicodedata
+from functools import cache
+from pathlib import Path
+from typing import Any
+
+from bs4 import BeautifulSoup
+
+ROOT = Path(__file__).parent
+SOURCES = ROOT / "corpus" / "sources"
+GOLD = ROOT / "gold"
+
+
+def read_jsonl(path: Path) -> list[dict[str, Any]]:
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def write_jsonl(path: Path, rows: list[dict[str, Any]]) -> None:
+    path.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
+
+
+def documents() -> dict[str, dict[str, Any]]:
+    return {row["id"]: row for row in read_jsonl(ROOT / "corpus" / "documents.jsonl")}
+
+
+@cache
+def source_text(source: str) -> str:
+    """The text a reader sees: the committed source, with HTML tags removed."""
+    raw = (SOURCES / source).read_text(encoding="utf-8")
+    if not source.endswith(".html"):
+        return raw
+    soup = BeautifulSoup(raw, "html.parser")
+    for block in soup.find_all(["p", "h1", "h2", "tr", "blockquote", "div", "title", "footer", "nav"]):
+        block.append("\n")
+    for cell in soup.find_all(["td", "th"]):
+        cell.append(" | ")
+    return soup.get_text()
+
+
+def normalise(text: str) -> str:
+    """Lower-case words and numbers joined by single spaces, so labels survive reformatting and line wrapping."""
+    text = unicodedata.normalize("NFKC", text).casefold()
+    return " ".join(re.findall(r"\w+", text.replace("_", " ")))
+
+
+def file_hash(*paths: Path) -> str:
+    digest = hashlib.sha256()
+    for path in sorted(paths):
+        digest.update(path.name.encode() + b"\0" + path.read_bytes() + b"\0")
+    return digest.hexdigest()

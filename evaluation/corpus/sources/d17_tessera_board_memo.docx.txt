@@ -1,0 +1,25 @@
+# Board memorandum: confidential
+
+To: the directors of Tessera Tidal. From: Marcus Oyelaran, chief executive. Date: 9 September 2024. Circulation restricted to board members and the company secretary.
+
+## 1. Supplier of the turbine controller
+
+Since the Skerry Point incident we have carried a dependency that I am no longer comfortable with. I propose that we develop our own controller, under the working name Project Halyard, and stop buying Kelpie once Tidewheel 5 is certified. Project Halyard is led by Katarzyna Wendt, whom we hired from Corvane Hydro in July. She has a team of six. Fennimore Labs has not been told and should not hear about it from the trade press.
+
+To be clear about the status: no code from Project Halyard is running on any turbine at sea, and Tidewheel 5 as it stands still uses Kelpie.
+
+## 2. Head office
+
+The board asked for costs. Moving the headquarters from Port Halvern to Ostmere would take about forty people and save 11 million crowns over five years, mainly on travel. Manufacturing stays where it is in every scenario. I recommend we proceed, with the move completed in January 2025. Ingrid Solvay has recorded her objection, and it is attached.
+
+## 3. Approach from a third party
+
+On 21 August Corvane Hydro wrote to the chair proposing a merger of the two companies. The letter values Tessera Tidal at 480 million crowns. Our adviser, Ashgrove Capital, considers this low. I recommend that we decline. No reply has been sent, and nothing has been agreed with Corvane.
+
+## 4. Certification
+
+The Northlight Grid Authority accepted our application for Tidewheel 5 on 2 September. The review will be run by Mireille Castagne's department. She has asked for the full watchdog test record, which is reasonable and which we do not yet have.
+
+## 5. Personnel
+
+I have told the chair privately that I do not expect to stay beyond the certification. The board should begin to think about a successor. Nadia Ferreira-Kolb, our operations director, is the obvious internal candidate and does not know that I have written this.

@@ -1,0 +1,441 @@
+{"document": "d01", "entity": "TT", "name": "Tessera Tidal", "aliases": ["Halden Marine Systems"], "type": "ORGANIZATION", "optional": false}
+{"document": "d01", "entity": "MPG", "name": "Meridian Power Group", "aliases": ["Meridian"], "type": "ORGANIZATION", "optional": false}
+{"document": "d01", "entity": "SPA", "name": "Skerry Point Array", "aliases": [], "type": "PROJECT", "optional": false}
+{"document": "d01", "entity": "TA", "name": "Tessera Analytics", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d01", "entity": "MO", "name": "Marcus Oyelaran", "aliases": ["Oyelaran"], "type": "PERSON", "optional": false}
+{"document": "d01", "entity": "IS", "name": "Ingrid Solvay", "aliases": ["Solvay"], "type": "PERSON", "optional": false}
+{"document": "d01", "entity": "TB", "name": "Tomasz Brandt", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d01", "entity": "pPH", "name": "Port Halvern", "aliases": ["PORT HALVERN"], "type": "LOCATION", "optional": false}
+{"document": "d01", "entity": "TW4", "name": "Tidewheel 4", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d01", "entity": "TW5", "name": "Tidewheel 5", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d01", "entity": "TW7", "name": "Tidewheel 7", "aliases": [], "type": "PRODUCT", "optional": true}
+{"document": "d01", "entity": "pQR", "name": "Quay Road", "aliases": [], "type": "LOCATION", "optional": true}
+{"document": "d01", "entity": "pVE", "name": "Vellin", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d02", "entity": "TT", "name": "Tessera Tidal", "aliases": ["HMS", "Halden Marine Systems"], "type": "ORGANIZATION", "optional": false}
+{"document": "d02", "entity": "OGF", "name": "Open Grid Foundation", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d02", "entity": "SPA", "name": "Skerry Point Array", "aliases": [], "type": "PROJECT", "optional": false}
+{"document": "d02", "entity": "TA", "name": "Tessera Analytics", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d02", "entity": "MO", "name": "Marcus Oyelaran", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d02", "entity": "FL", "name": "Fennimore Labs", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d02", "entity": "CH", "name": "Corvane Hydro", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d02", "entity": "IS", "name": "Ingrid Solvay", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d02", "entity": "TB", "name": "Tomasz Brandt", "aliases": ["Brandt"], "type": "PERSON", "optional": false}
+{"document": "d02", "entity": "pPH", "name": "Port Halvern", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d02", "entity": "pSS", "name": "Skerry Sound", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d02", "entity": "TW3", "name": "Tidewheel 3", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d02", "entity": "TW4", "name": "Tidewheel 4", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d02", "entity": "pKB", "name": "Kestrel Bay", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d02", "entity": "TW", "name": "Tidewheel", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d02", "entity": "BB", "name": "Brineback", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d02", "entity": "pAL", "name": "Aldermark", "aliases": [], "type": "LOCATION", "optional": true}
+{"document": "d02", "entity": "KE", "name": "Kelpie", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d03", "entity": "TY", "name": "Tidal Yield Forecasting under Uncertain Inflow", "aliases": [], "type": "WORK", "optional": false}
+{"document": "d03", "entity": "NGA", "name": "Northlight Grid Authority", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d03", "entity": "MPG", "name": "Meridian Power Group", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d03", "entity": "OGF", "name": "Open Grid Foundation", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d03", "entity": "OU", "name": "Ostmere University", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d03", "entity": "TA", "name": "Tessera Analytics", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d03", "entity": "PRG", "name": "Priya Raghunathan", "aliases": ["Raghunathan"], "type": "PERSON", "optional": false}
+{"document": "d03", "entity": "TT", "name": "Tessera Tidal", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d03", "entity": "TB", "name": "Tomasz Brandt", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d03", "entity": "SD", "name": "SpindleDB", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d03", "entity": "pBR", "name": "Brannick", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d03", "entity": "HW", "name": "Harrow", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d03", "entity": "pVE", "name": "Vellin", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d04", "entity": "CV", "name": "Corrin Valley Institute for Energy Storage", "aliases": ["CVIES", "Institute"], "type": "ORGANIZATION", "optional": false}
+{"document": "d04", "entity": "NGA", "name": "Northlight Grid Authority", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d04", "entity": "MPG", "name": "Meridian Power Group", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d04", "entity": "FCG", "name": "Flow Chemistry Group", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d04", "entity": "HG", "name": "Hydrodynamics Group", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d04", "entity": "OU", "name": "Ostmere University", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d04", "entity": "MLC", "name": "Mei-Lin Castellane", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d04", "entity": "QB", "name": "Quillon Batteries", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d04", "entity": "IF", "name": "iron-flow cells", "aliases": [], "type": "TECHNOLOGY", "optional": true}
+{"document": "d04", "entity": "PL", "name": "Project Lantern", "aliases": [], "type": "PROJECT", "optional": false}
+{"document": "d04", "entity": "ID", "name": "The Iron Decade", "aliases": [], "type": "WORK", "optional": false}
+{"document": "d04", "entity": "HL", "name": "Hana Lindqvist", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d04", "entity": "SG", "name": "Systems Group", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d04", "entity": "TB", "name": "Tomasz Brandt", "aliases": ["Dr Brandt"], "type": "PERSON", "optional": false}
+{"document": "d04", "entity": "pCV", "name": "Corrin Valley", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d04", "entity": "PB", "name": "Paul Brandt", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d04", "entity": "LO", "name": "Lena Okonjo", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d04", "entity": "BA", "name": "Bertil Aune", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d04", "entity": "DM", "name": "Davit Maro", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d04", "entity": "IL", "name": "Ironleaf", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d04", "entity": "LG", "name": "Loomgrid", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d04", "entity": "pBR", "name": "Brannick", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d05", "entity": "NGA", "name": "Northlight Grid Authority", "aliases": ["NGA"], "type": "ORGANIZATION", "optional": false}
+{"document": "d05", "entity": "MPG", "name": "Meridian Power Group", "aliases": ["Meridian"], "type": "ORGANIZATION", "optional": false}
+{"document": "d05", "entity": "QB", "name": "Quillon Batteries", "aliases": ["Quillon"], "type": "ORGANIZATION", "optional": false}
+{"document": "d05", "entity": "MC", "name": "Mireille Castagne", "aliases": ["Castagne"], "type": "PERSON", "optional": false}
+{"document": "d05", "entity": "JA", "name": "Jonas Achterberg", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d05", "entity": "PL", "name": "Project Lantern", "aliases": [], "type": "PROJECT", "optional": false}
+{"document": "d05", "entity": "FL", "name": "Fennimore Labs", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d05", "entity": "HL", "name": "Hana Lindqvist", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d05", "entity": "EL", "name": "Erik Lindqvist", "aliases": ["Lindqvist"], "type": "PERSON", "optional": false}
+{"document": "d05", "entity": "CV", "name": "the institute", "aliases": ["CVIES"], "type": "ORGANIZATION", "optional": false}
+{"document": "d05", "entity": "PB", "name": "Paul Brandt", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d05", "entity": "LO", "name": "Lena Okonjo", "aliases": ["Okonjo"], "type": "PERSON", "optional": false}
+{"document": "d05", "entity": "DM", "name": "Davit Maro", "aliases": ["Maro"], "type": "PERSON", "optional": false}
+{"document": "d05", "entity": "ED", "name": "Storm Edda", "aliases": [], "type": "EVENT", "optional": false}
+{"document": "d05", "entity": "IL", "name": "Ironleaf", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d05", "entity": "LG", "name": "Loomgrid", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d05", "entity": "pBR", "name": "Brannick", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d05", "entity": "pOS", "name": "Ostmere", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d05", "entity": "HW", "name": "Harrow", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d05", "entity": "pVE", "name": "Vellin", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d06", "entity": "NGA", "name": "Northlight Grid Authority", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d06", "entity": "TT", "name": "Tessera Tidal", "aliases": ["Halden Marine Systems"], "type": "ORGANIZATION", "optional": false}
+{"document": "d06", "entity": "MPG", "name": "Meridian Power Group", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d06", "entity": "OGF", "name": "Open Grid Foundation", "aliases": ["OGF"], "type": "ORGANIZATION", "optional": false}
+{"document": "d06", "entity": "DI", "name": "Deepwell Instruments", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d06", "entity": "OU", "name": "Ostmere University", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d06", "entity": "ADF", "name": "Amara Diallo-Finch", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d06", "entity": "TA", "name": "Tessera Analytics", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d06", "entity": "QB", "name": "Quillon Batteries", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d06", "entity": "PRG", "name": "Priya Raghunathan", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d06", "entity": "MC", "name": "Mireille Castagne", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d06", "entity": "PR", "name": "Pelagic Robotics", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d06", "entity": "SR", "name": "Sofia Reyes-Hart", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d06", "entity": "RE", "name": "Rosalind Ekwueme", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d06", "entity": "FL", "name": "Fennimore Labs", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d06", "entity": "EL", "name": "Erik Lindqvist", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d06", "entity": "CH", "name": "Corvane Hydro", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d06", "entity": "IS", "name": "Ingrid Solvay", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d06", "entity": "pPH", "name": "Port Halvern", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d06", "entity": "BA", "name": "Bertil Aune", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d06", "entity": "DM", "name": "Davit Maro", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d06", "entity": "pLT", "name": "Lower Tarn", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d06", "entity": "SD", "name": "SpindleDB", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d06", "entity": "GW", "name": "Gridwords", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d06", "entity": "LG", "name": "Loomgrid", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d06", "entity": "pBR", "name": "Brannick", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d06", "entity": "pOS", "name": "Ostmere", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d06", "entity": "pVE", "name": "Vellin", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d07", "entity": "ASP", "name": "Aldermark Storage Programme", "aliases": [], "type": "PROJECT", "optional": false}
+{"document": "d07", "entity": "MMI", "name": "Meridian Marine Insurance", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d07", "entity": "MPG", "name": "Meridian Power Group", "aliases": ["MPG"], "type": "ORGANIZATION", "optional": false}
+{"document": "d07", "entity": "CSB", "name": "Coastal Safety Board", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d07", "entity": "SPA", "name": "Skerry Point Array", "aliases": [], "type": "PROJECT", "optional": false}
+{"document": "d07", "entity": "QB", "name": "Quillon Batteries", "aliases": ["Quillon"], "type": "ORGANIZATION", "optional": false}
+{"document": "d07", "entity": "OB", "name": "Ottilie Brandvold", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d07", "entity": "PR", "name": "Pelagic Robotics", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d07", "entity": "MR", "name": "Meridian Retail", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d07", "entity": "MO", "name": "Marcus Oyelaran", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d07", "entity": "PL", "name": "Project Lantern", "aliases": [], "type": "PROJECT", "optional": false}
+{"document": "d07", "entity": "HL", "name": "Hana Lindqvist", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d07", "entity": "EL", "name": "Erik Lindqvist", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d07", "entity": "TT", "name": "Tessera Tidal", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d07", "entity": "CVA", "name": "Conrad Vale", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d07", "entity": "LF", "name": "Lanternfish", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d07", "entity": "BB", "name": "Brineback", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d07", "entity": "pAL", "name": "Aldermark", "aliases": [], "type": "LOCATION", "optional": true}
+{"document": "d07", "entity": "IL", "name": "Ironleaf", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d07", "entity": "pBR", "name": "Brannick", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d07", "entity": "pOS", "name": "Ostmere", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d07", "entity": "HW", "name": "Harrow", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d07", "entity": "CV", "name": "CVIES", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d08", "entity": "HMD", "name": "Harbour Mouth Demonstrator", "aliases": [], "type": "PROJECT", "optional": false}
+{"document": "d08", "entity": "NGA", "name": "Northlight Grid Authority", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d08", "entity": "SPX", "name": "Skerry Point Extension", "aliases": [], "type": "PROJECT", "optional": false}
+{"document": "d08", "entity": "SPI", "name": "Skerry Point incident", "aliases": [], "type": "EVENT", "optional": false}
+{"document": "d08", "entity": "MPG", "name": "Meridian Power Group", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d08", "entity": "OU", "name": "Ostmere University", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d08", "entity": "SPA", "name": "Skerry Point Array", "aliases": [], "type": "PROJECT", "optional": false}
+{"document": "d08", "entity": "LTB", "name": "Lower Tarn Barrage", "aliases": [], "type": "PROJECT", "optional": false}
+{"document": "d08", "entity": "KBP", "name": "Kestrel Bay Pilot", "aliases": [], "type": "PROJECT", "optional": false}
+{"document": "d08", "entity": "VLT", "name": "Vellin Lock Trial", "aliases": [], "type": "PROJECT", "optional": false}
+{"document": "d08", "entity": "FL", "name": "Fennimore Labs", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d08", "entity": "TT", "name": "Tessera Tidal", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d08", "entity": "CH", "name": "Corvane Hydro", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d08", "entity": "pPH", "name": "Port Halvern", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d08", "entity": "pSS", "name": "Skerry Sound", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d08", "entity": "TW3", "name": "Tidewheel 3", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d08", "entity": "TW4", "name": "Tidewheel 4", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d08", "entity": "TW5", "name": "Tidewheel 5", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d08", "entity": "pKB", "name": "Kestrel Bay", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d08", "entity": "pGR", "name": "Gannet Race", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d08", "entity": "D2", "name": "Corvane D2", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d08", "entity": "pLT", "name": "Lower Tarn", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d08", "entity": "BB", "name": "Brineback", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d08", "entity": "KE", "name": "Kelpie", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d08", "entity": "pVE", "name": "Vellin", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d09", "entity": "NGA", "name": "Northlight Grid Authority", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d09", "entity": "MPG", "name": "Meridian Power Group", "aliases": ["MPG"], "type": "ORGANIZATION", "optional": false}
+{"document": "d09", "entity": "QB", "name": "Quillon Batteries", "aliases": ["Quillon"], "type": "ORGANIZATION", "optional": false}
+{"document": "d09", "entity": "AC", "name": "Ashgrove Capital", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d09", "entity": "FL", "name": "Fennimore Labs", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d09", "entity": "HL", "name": "Hana Lindqvist", "aliases": ["Lindqvist"], "type": "PERSON", "optional": false}
+{"document": "d09", "entity": "IF", "name": "iron-flow cell", "aliases": [], "type": "TECHNOLOGY", "optional": true}
+{"document": "d09", "entity": "CVA", "name": "Conrad Vale", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d09", "entity": "DM", "name": "Davit Maro", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d09", "entity": "pAL", "name": "Aldermark", "aliases": [], "type": "LOCATION", "optional": true}
+{"document": "d09", "entity": "IL", "name": "Ironleaf", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d09", "entity": "LG", "name": "Loomgrid", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d09", "entity": "pBR", "name": "Brannick", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d09", "entity": "pOS", "name": "Ostmere", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d10", "entity": "MPG", "name": "Meridian Power Group", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d10", "entity": "OGF", "name": "Open Grid Foundation", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d10", "entity": "TA", "name": "Tessera Analytics", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d10", "entity": "OB", "name": "Ottilie Brandvold", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d10", "entity": "PR", "name": "Pelagic Robotics", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d10", "entity": "JA", "name": "Jonas Achterberg", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d10", "entity": "FL", "name": "Fennimore Labs", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d10", "entity": "pSP", "name": "Skerry Point", "aliases": [], "type": "LOCATION", "optional": true}
+{"document": "d10", "entity": "SD", "name": "SpindleDB", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d10", "entity": "GW", "name": "Gridwords", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d10", "entity": "BB", "name": "Brineback", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d10", "entity": "LG", "name": "Loomgrid", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d10", "entity": "KE", "name": "Kelpie", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d10", "entity": "HW", "name": "Harrow", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d10", "entity": "MU", "name": "Murmur", "aliases": [], "type": "TECHNOLOGY", "optional": false}
+{"document": "d11", "entity": "NGA", "name": "Northlight Grid Authority", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d11", "entity": "TT", "name": "Tessera Tidal", "aliases": ["Halden Marine Systems"], "type": "ORGANIZATION", "optional": false}
+{"document": "d11", "entity": "SPI", "name": "Skerry Point incident", "aliases": [], "type": "EVENT", "optional": false}
+{"document": "d11", "entity": "MPG", "name": "Meridian Power Group", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d11", "entity": "CSB", "name": "Coastal Safety Board", "aliases": ["CSB"], "type": "ORGANIZATION", "optional": false}
+{"document": "d11", "entity": "OGF", "name": "Open Grid Foundation", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d11", "entity": "DI", "name": "Deepwell Instruments", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d11", "entity": "SPA", "name": "Skerry Point Array", "aliases": [], "type": "PROJECT", "optional": false}
+{"document": "d11", "entity": "MC", "name": "Mireille Castagne", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d11", "entity": "PR", "name": "Pelagic Robotics", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d11", "entity": "FL", "name": "Fennimore Labs", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d11", "entity": "OT", "name": "Owen Tarrant", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d11", "entity": "pSS", "name": "Skerry Sound", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d11", "entity": "ED", "name": "Storm Edda", "aliases": [], "type": "EVENT", "optional": false}
+{"document": "d11", "entity": "SD", "name": "SpindleDB", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d11", "entity": "BB", "name": "Brineback", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d11", "entity": "KE", "name": "Kelpie", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d12", "entity": "HT", "name": "Port Halvern Harbour Trust", "aliases": ["PORT HALVERN HARBOUR TRUST"], "type": "ORGANIZATION", "optional": false}
+{"document": "d12", "entity": "TT", "name": "Halden Marine Systems", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d12", "entity": "AT", "name": "Agnes Thorvald", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d12", "entity": "IS", "name": "I. Solvay", "aliases": ["Solvay"], "type": "PERSON", "optional": false}
+{"document": "d12", "entity": "TB", "name": "T. Brandt", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d12", "entity": "pQR", "name": "Quay Road", "aliases": [], "type": "LOCATION", "optional": true}
+{"document": "d13", "entity": "NGA", "name": "Northlight Grid Authority", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d13", "entity": "OGF", "name": "Open Grid Foundation", "aliases": ["OGF"], "type": "ORGANIZATION", "optional": false}
+{"document": "d13", "entity": "JA", "name": "Jonas Achterberg", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d13", "entity": "SR", "name": "Sofia Reyes-Hart", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d13", "entity": "FL", "name": "Fennimore Labs", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d13", "entity": "CH", "name": "Corvane Hydro", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d13", "entity": "WH", "name": "Wren Halloran", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d13", "entity": "SD", "name": "SpindleDB", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d13", "entity": "GW", "name": "Gridwords", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d13", "entity": "IL", "name": "Ironleaf", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d13", "entity": "LG", "name": "Loomgrid", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d13", "entity": "pBR", "name": "Brannick", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d13", "entity": "KE", "name": "Kelpie", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d13", "entity": "HW", "name": "Harrow", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d13", "entity": "PY", "name": "Python", "aliases": [], "type": "TECHNOLOGY", "optional": true}
+{"document": "d13", "entity": "CV", "name": "CVIES", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d13", "entity": "WF", "name": "weft", "aliases": [], "type": "TECHNOLOGY", "optional": false}
+{"document": "d14", "entity": "CV", "name": "Corrin Valley Institute for Energy Storage", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d14", "entity": "MPG", "name": "Meridian Power Group", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d14", "entity": "OU", "name": "Ostmere University", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d14", "entity": "IF", "name": "iron-flow storage", "aliases": [], "type": "TECHNOLOGY", "optional": true}
+{"document": "d14", "entity": "ID", "name": "The Iron Decade", "aliases": [], "type": "WORK", "optional": false}
+{"document": "d14", "entity": "NGA", "name": "grid authority", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d14", "entity": "IS", "name": "Ingrid Solvay", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d14", "entity": "TB", "name": "Tomasz Brandt", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d14", "entity": "PB", "name": "Paul Brandt", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d14", "entity": "LO", "name": "Lena Okonjo", "aliases": ["Okonjo"], "type": "PERSON", "optional": false}
+{"document": "d14", "entity": "pKB", "name": "Kestrel Bay", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d14", "entity": "pLT", "name": "Lower Tarn", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d14", "entity": "QB", "name": "Quillon", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d14", "entity": "DM", "name": "Davit", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d14", "entity": "HL", "name": "Hana", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d15", "entity": "NGA", "name": "Northlight Grid Authority", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d15", "entity": "MPG", "name": "Meridian Power Group", "aliases": ["Meridian"], "type": "ORGANIZATION", "optional": false}
+{"document": "d15", "entity": "CSB", "name": "Coastal Safety Board", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d15", "entity": "DI", "name": "Deepwell Instruments", "aliases": ["Deepwell"], "type": "ORGANIZATION", "optional": false}
+{"document": "d15", "entity": "PR", "name": "Pelagic Robotics", "aliases": ["Pelagic"], "type": "ORGANIZATION", "optional": false}
+{"document": "d15", "entity": "AC", "name": "Ashgrove Capital", "aliases": ["Ashgrove"], "type": "ORGANIZATION", "optional": false}
+{"document": "d15", "entity": "RE", "name": "Rosalind Ekwueme", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d15", "entity": "MO", "name": "Marcus Oyelaran", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d15", "entity": "CC", "name": "Coast & Current", "aliases": [], "type": "WORK", "optional": true}
+{"document": "d15", "entity": "FL", "name": "Fennimore Labs", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d15", "entity": "TT", "name": "Tessera Tidal", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d15", "entity": "CH", "name": "Corvane Hydro", "aliases": ["Corvane"], "type": "ORGANIZATION", "optional": false}
+{"document": "d15", "entity": "YA", "name": "Yusuf Adeyemi", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d15", "entity": "pPH", "name": "Port Halvern", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d15", "entity": "CVA", "name": "Conrad Vale", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d15", "entity": "TW5", "name": "Tidewheel 5", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d15", "entity": "pKB", "name": "Kestrel Bay", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d15", "entity": "QB", "name": "Quillon", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d15", "entity": "KE", "name": "Kelpie", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d16", "entity": "MPG", "name": "Meridian Power Group", "aliases": ["Meridian"], "type": "ORGANIZATION", "optional": false}
+{"document": "d16", "entity": "BH", "name": "Blackwood Holdings", "aliases": [], "type": "ORGANIZATION", "optional": true}
+{"document": "d16", "entity": "PR", "name": "Pelagic Robotics", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d16", "entity": "VB", "name": "Victor Blackwood", "aliases": [], "type": "PERSON", "optional": true}
+{"document": "d16", "entity": "IM", "name": "Ilse Marchetti", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d16", "entity": "TT", "name": "Tessera Tidal", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d16", "entity": "YA", "name": "Yusuf Adeyemi", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d16", "entity": "SPA", "name": "Skerry Point", "aliases": [], "type": "PROJECT", "optional": false}
+{"document": "d16", "entity": "pSS", "name": "Skerry Sound", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d16", "entity": "CVA", "name": "Conrad Vale", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d16", "entity": "TW4", "name": "Tidewheel 4", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d16", "entity": "pKB", "name": "Kestrel Bay", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d16", "entity": "BB", "name": "Brineback", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d16", "entity": "MU", "name": "Murmur", "aliases": [], "type": "TECHNOLOGY", "optional": false}
+{"document": "d17", "entity": "NGA", "name": "Northlight Grid Authority", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d17", "entity": "SPI", "name": "Skerry Point incident", "aliases": [], "type": "EVENT", "optional": false}
+{"document": "d17", "entity": "NF", "name": "Nadia Ferreira-Kolb", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d17", "entity": "MC", "name": "Mireille Castagne", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d17", "entity": "AC", "name": "Ashgrove Capital", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d17", "entity": "MO", "name": "Marcus Oyelaran", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d17", "entity": "KW", "name": "Katarzyna Wendt", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d17", "entity": "PH", "name": "Project Halyard", "aliases": [], "type": "PROJECT", "optional": false}
+{"document": "d17", "entity": "FL", "name": "Fennimore Labs", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d17", "entity": "TT", "name": "Tessera Tidal", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d17", "entity": "CH", "name": "Corvane Hydro", "aliases": ["Corvane"], "type": "ORGANIZATION", "optional": false}
+{"document": "d17", "entity": "IS", "name": "Ingrid Solvay", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d17", "entity": "pPH", "name": "Port Halvern", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d17", "entity": "TW5", "name": "Tidewheel 5", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d17", "entity": "pOS", "name": "Ostmere", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d17", "entity": "KE", "name": "Kelpie", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d18", "entity": "NGA", "name": "NORTHLIGHT GRID AUTHORITY", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d18", "entity": "MPG", "name": "Meridian Power Group", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d18", "entity": "CSB", "name": "Coastal Safety Board", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d18", "entity": "HA", "name": "Halloran Assurance", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d18", "entity": "JA", "name": "Jonas Achterberg", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d18", "entity": "SA", "name": "Simon Achterberg", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d18", "entity": "FL", "name": "Fennimore Labs", "aliases": ["Fennimore"], "type": "ORGANIZATION", "optional": false}
+{"document": "d18", "entity": "TT", "name": "Tessera Tidal", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d18", "entity": "WH", "name": "Wren Halloran", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d18", "entity": "BQ", "name": "Beatriz Quon", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d18", "entity": "PB", "name": "Paul Brandt", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d18", "entity": "TW5", "name": "Tidewheel 5", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d18", "entity": "LG", "name": "Loomgrid", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d18", "entity": "pOS", "name": "Ostmere", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d18", "entity": "KE", "name": "Kelpie", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d19", "entity": "S24", "name": "Aldermark Energy Summit 2024", "aliases": ["Summit"], "type": "EVENT", "optional": false}
+{"document": "d19", "entity": "NGA", "name": "Northlight Grid Authority", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d19", "entity": "MPG", "name": "Meridian Power Group", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d19", "entity": "CSB", "name": "Coastal Safety Board", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d19", "entity": "OGF", "name": "Open Grid Foundation", "aliases": ["OGF"], "type": "ORGANIZATION", "optional": false}
+{"document": "d19", "entity": "DI", "name": "Deepwell Instruments", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d19", "entity": "pCX", "name": "Vellin Corn Exchange", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d19", "entity": "HG", "name": "Hydrodynamics Group", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d19", "entity": "OU", "name": "Ostmere University", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d19", "entity": "ADF", "name": "Amara Diallo-Finch", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d19", "entity": "TA", "name": "Tessera Analytics", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d19", "entity": "QB", "name": "Quillon Batteries", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d19", "entity": "PRG", "name": "Priya Raghunathan", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d19", "entity": "PR", "name": "Pelagic Robotics", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d19", "entity": "JA", "name": "Jonas Achterberg", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d19", "entity": "SR", "name": "Sofia Reyes-Hart", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d19", "entity": "MO", "name": "Marcus Oyelaran", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d19", "entity": "PL", "name": "Project Lantern", "aliases": [], "type": "PROJECT", "optional": false}
+{"document": "d19", "entity": "ID", "name": "The Iron Decade", "aliases": [], "type": "WORK", "optional": false}
+{"document": "d19", "entity": "FL", "name": "Fennimore Labs", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d19", "entity": "HL", "name": "Hana Lindqvist", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d19", "entity": "TT", "name": "Tessera Tidal", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d19", "entity": "TB", "name": "Tomasz Brandt", "aliases": ["Dr Brandt"], "type": "PERSON", "optional": false}
+{"document": "d19", "entity": "WH", "name": "Wren Halloran", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d19", "entity": "YA", "name": "Yusuf Adeyemi", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d19", "entity": "OT", "name": "Owen Tarrant", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d19", "entity": "pSP", "name": "Skerry Point", "aliases": [], "type": "LOCATION", "optional": true}
+{"document": "d19", "entity": "SEL", "name": "Selkie Prize", "aliases": [], "type": "CONCEPT", "optional": false}
+{"document": "d19", "entity": "PB", "name": "Paul Brandt", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d19", "entity": "LO", "name": "Lena Okonjo", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d19", "entity": "LF", "name": "Lanternfish", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d19", "entity": "GW", "name": "Gridwords", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d19", "entity": "BB", "name": "Brineback", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d19", "entity": "LG", "name": "Loomgrid", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d19", "entity": "pOS", "name": "Ostmere", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d19", "entity": "HW", "name": "Harrow", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d19", "entity": "CV", "name": "CVIES", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d20", "entity": "MMI", "name": "Meridian Marine Insurance", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d20", "entity": "MPG", "name": "Meridian Power Group", "aliases": ["MPG", "Meridian"], "type": "ORGANIZATION", "optional": false}
+{"document": "d20", "entity": "QB", "name": "Quillon Batteries", "aliases": ["Quillon"], "type": "ORGANIZATION", "optional": false}
+{"document": "d20", "entity": "PR", "name": "Pelagic Robotics", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d20", "entity": "AC", "name": "Ashgrove Capital", "aliases": ["Ashgrove"], "type": "ORGANIZATION", "optional": false}
+{"document": "d20", "entity": "HL", "name": "Hana Lindqvist", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d20", "entity": "IF", "name": "iron-flow cell", "aliases": [], "type": "TECHNOLOGY", "optional": true}
+{"document": "d20", "entity": "pCV", "name": "Corrin Valley", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d20", "entity": "CVA", "name": "Conrad Vale", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d20", "entity": "DM", "name": "Davit Maro", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d20", "entity": "pAL", "name": "Aldermark", "aliases": [], "type": "LOCATION", "optional": true}
+{"document": "d20", "entity": "IL", "name": "Ironleaf", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d20", "entity": "pBR", "name": "Brannick", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d21", "entity": "PR", "name": "Pelagic Robotics", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d21", "entity": "AC", "name": "Ashgrove Capital", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d21", "entity": "BB3", "name": "Brineback Mk III", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d21", "entity": "IM", "name": "Ilse Marchetti", "aliases": ["Ilse"], "type": "PERSON", "optional": false}
+{"document": "d21", "entity": "HN", "name": "Halvor Nygaard", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d21", "entity": "YA", "name": "Yusuf Adeyemi", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d21", "entity": "LF", "name": "Lanternfish", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d21", "entity": "pKB", "name": "Kestrel Bay", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d21", "entity": "GA", "name": "Gwen Abara", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d21", "entity": "OGF", "name": "Open Grid", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d21", "entity": "FL", "name": "Fennimore", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d21", "entity": "BB", "name": "Brineback", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d21", "entity": "LW", "name": "Low Water", "aliases": [], "type": "WORK", "optional": true}
+{"document": "d21", "entity": "MPG", "name": "Meridian", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d21", "entity": "DI", "name": "Deepwell", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d21", "entity": "MU", "name": "Murmur", "aliases": [], "type": "TECHNOLOGY", "optional": false}
+{"document": "d21", "entity": "pVE", "name": "Vellin", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d21", "entity": "pNO", "name": "Norway", "aliases": [], "type": "LOCATION", "optional": true}
+{"document": "d21", "entity": "ED", "name": "Edda", "aliases": [], "type": "EVENT", "optional": false}
+{"document": "d22", "entity": "MPG", "name": "Meridian Power Group", "aliases": ["Meridian"], "type": "ORGANIZATION", "optional": false}
+{"document": "d22", "entity": "CSB", "name": "Coastal Safety Board", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d22", "entity": "DI", "name": "Deepwell Instruments", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d22", "entity": "PR", "name": "Pelagic Robotics", "aliases": ["Pelagic"], "type": "ORGANIZATION", "optional": false}
+{"document": "d22", "entity": "AC", "name": "Ashgrove Capital", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d22", "entity": "KW", "name": "Katarzyna Wendt", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d22", "entity": "CC", "name": "Coast & Current", "aliases": [], "type": "WORK", "optional": true}
+{"document": "d22", "entity": "IM", "name": "Ilse Marchetti", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d22", "entity": "TT", "name": "Tessera Tidal", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d22", "entity": "CH", "name": "Corvane Hydro", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d22", "entity": "PF", "name": "Pelagia Foods", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d22", "entity": "YA", "name": "Yusuf Adeyemi", "aliases": ["Adeyemi"], "type": "PERSON", "optional": false}
+{"document": "d22", "entity": "pPH", "name": "Port Halvern", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d22", "entity": "pSS", "name": "Skerry Sound", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d22", "entity": "LF", "name": "Lanternfish", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d22", "entity": "pKB", "name": "Kestrel Bay", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d22", "entity": "ED", "name": "Storm Edda", "aliases": [], "type": "EVENT", "optional": false}
+{"document": "d22", "entity": "pLT", "name": "Lower Tarn", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d22", "entity": "BB", "name": "Brineback", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d22", "entity": "pAL", "name": "Aldermark", "aliases": [], "type": "LOCATION", "optional": true}
+{"document": "d22", "entity": "MU", "name": "Murmur", "aliases": [], "type": "TECHNOLOGY", "optional": false}
+{"document": "d23", "entity": "PM", "name": "Port Halvern Museum Friends", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d23", "entity": "HT", "name": "Port Halvern Harbour Trust", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d23", "entity": "TT", "name": "Halden Marine Systems", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d23", "entity": "pCS", "name": "Chandler Street", "aliases": [], "type": "LOCATION", "optional": true}
+{"document": "d23", "entity": "AT", "name": "Agnes Thorvald", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d23", "entity": "PF", "name": "Pelagia Foods", "aliases": ["Pelagia"], "type": "ORGANIZATION", "optional": false}
+{"document": "d23", "entity": "IS", "name": "Ingrid Solvay", "aliases": ["Solvay"], "type": "PERSON", "optional": false}
+{"document": "d23", "entity": "TB", "name": "Tomasz Brandt", "aliases": ["Brandt"], "type": "PERSON", "optional": false}
+{"document": "d23", "entity": "pPH", "name": "Port Halvern", "aliases": ["PORT HALVERN"], "type": "LOCATION", "optional": false}
+{"document": "d23", "entity": "pSS", "name": "Skerry Sound", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d23", "entity": "TW3", "name": "Tidewheel 3", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d23", "entity": "pLT", "name": "Lower Tarn", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d23", "entity": "pAL", "name": "Aldermark", "aliases": [], "type": "LOCATION", "optional": true}
+{"document": "d23", "entity": "ED", "name": "Edda", "aliases": [], "type": "EVENT", "optional": false}
+{"document": "d24", "entity": "CV", "name": "Corrin Valley Institute for Energy Storage", "aliases": ["CVIES", "Institute", "Ostmere Storage Institute"], "type": "ORGANIZATION", "optional": false}
+{"document": "d24", "entity": "SPX", "name": "extension at Skerry Point", "aliases": [], "type": "PROJECT", "optional": false}
+{"document": "d24", "entity": "NGA", "name": "Northlight Grid Authority", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d24", "entity": "S25", "name": "Aldermark Energy Summit", "aliases": [], "type": "EVENT", "optional": false}
+{"document": "d24", "entity": "MPG", "name": "Meridian Power Group", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d24", "entity": "OGF", "name": "Open Grid Foundation", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d24", "entity": "NF", "name": "Nadia Ferreira-Kolb", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d24", "entity": "OU", "name": "Ostmere University", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d24", "entity": "ADF", "name": "Amara Diallo-Finch", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d24", "entity": "MC", "name": "Mireille Castagne", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d24", "entity": "PR", "name": "Pelagic Robotics", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d24", "entity": "JA", "name": "Jonas Achterberg", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d24", "entity": "MO", "name": "Marcus Oyelaran", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d24", "entity": "FL", "name": "Fennimore Labs", "aliases": ["Fennimore"], "type": "ORGANIZATION", "optional": false}
+{"document": "d24", "entity": "TT", "name": "Tessera Tidal", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d24", "entity": "CH", "name": "Corvane Hydro", "aliases": [], "type": "ORGANIZATION", "optional": false}
+{"document": "d24", "entity": "WH", "name": "Wren Halloran", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d24", "entity": "pPH", "name": "Port Halvern", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d24", "entity": "PB", "name": "Paul Brandt", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d24", "entity": "LO", "name": "Lena Okonjo", "aliases": [], "type": "PERSON", "optional": false}
+{"document": "d24", "entity": "TW5", "name": "Tidewheel 5", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d24", "entity": "pKB", "name": "Kestrel Bay", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d24", "entity": "SD", "name": "SpindleDB", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d24", "entity": "GW", "name": "Gridwords", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d24", "entity": "LG", "name": "Loomgrid", "aliases": [], "type": "PRODUCT", "optional": false}
+{"document": "d24", "entity": "pOS", "name": "Ostmere", "aliases": [], "type": "LOCATION", "optional": false}
+{"document": "d24", "entity": "KE", "name": "Kelpie", "aliases": [], "type": "PRODUCT", "optional": false}

@@ -1,0 +1,83 @@
+[
+ {
+  "title": "Zep: A Temporal Knowledge Graph Architecture for Agent Memory",
+  "url": "https://arxiv.org/html/2501.13956v1",
+  "authors_or_org": "Zep (Rasmussen et al.)",
+  "date": "2025-01",
+  "type": "preprint",
+  "read_level": "primary-read",
+  "summary": "Bi-temporal edges, LLM entity resolution and contradiction invalidation, episode provenance."
+ },
+ {
+  "title": "PROV-DM: The PROV Data Model",
+  "url": "https://www.w3.org/TR/prov-dm/",
+  "authors_or_org": "W3C",
+  "date": "2013-04-30",
+  "type": "standard",
+  "read_level": "primary-read (first 100k chars)",
+  "summary": "Entity/Activity/Agent; derivation, quotation, invalidation."
+ },
+ {
+  "title": "RDF 1.2 Concepts",
+  "url": "https://www.w3.org/TR/rdf12-concepts/",
+  "authors_or_org": "W3C",
+  "date": "2026-11-16",
+  "type": "standard draft",
+  "read_level": "primary-read (first 100k chars)",
+  "summary": "Triple terms and reifiers; Candidate Recommendation Draft."
+ },
+ {
+  "title": "Rule-based matching",
+  "url": "https://spacy.io/usage/rule-based-matching",
+  "authors_or_org": "Explosion",
+  "date": "not stated",
+  "type": "documentation",
+  "read_level": "primary-read",
+  "summary": "EntityRuler and DependencyMatcher."
+ },
+ {
+  "title": "Extract, Define, Canonicalize",
+  "url": "https://aclanthology.org/2024.emnlp-main.548.pdf",
+  "authors_or_org": "Zhang and Soh",
+  "date": "2024-11",
+  "type": "paper (EMNLP)",
+  "read_level": "primary-read",
+  "summary": "LLM open extraction followed by schema canonicalisation."
+ },
+ {
+  "title": "Entity Matching using Large Language Models",
+  "url": "https://arxiv.org/html/2310.11244v4",
+  "authors_or_org": "Peeters, Steiner, Bizer",
+  "date": "not checked",
+  "type": "preprint",
+  "read_level": "primary-read (first 100k chars)",
+  "summary": "LLM versus fine-tuned pairwise matchers."
+ },
+ {
+  "title": "GraphRAG default dataflow",
+  "url": "https://microsoft.github.io/graphrag/index/default_dataflow/",
+  "authors_or_org": "Microsoft",
+  "date": "not stated",
+  "type": "documentation",
+  "read_level": "primary-read",
+  "summary": "Extraction, merge by title and type, summarisation, claims."
+ },
+ {
+  "title": "Entity Resolution in Practice: Lessons from a Self-Serve Pipeline",
+  "url": "https://arxiv.org/pdf/2607.26298",
+  "authors_or_org": "not captured",
+  "date": "2026-07",
+  "type": "preprint",
+  "read_level": "primary-read",
+  "summary": "Blocking, transitive-closure collapse, verified merge, vetoes."
+ },
+ {
+  "title": "graphiti_core dedup_helpers.py",
+  "url": "https://raw.githubusercontent.com/getzep/graphiti/main/graphiti_core/utils/maintenance/dedup_helpers.py",
+  "authors_or_org": "Zep / getzep",
+  "date": "main branch, read 2027-01-01",
+  "type": "source code",
+  "read_level": "primary-read",
+  "summary": "Exact and MinHash dedup with entropy gate and LLM fallback."
+ }
+]

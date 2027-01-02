@@ -1,0 +1,187 @@
+{
+ "note": "Token totals are those reported by the agent runtime on each agent's last completion; resumed agents may have used more, and the first, interrupted frontend agent reported none. Input/output split and cost are not reported. The system architect role (D1) was done by the orchestrator.",
+ "tasks": [
+  {
+   "id": "R1",
+   "role": "research",
+   "tier": "medium",
+   "status": "done",
+   "tokens_reported": 99130
+  },
+  {
+   "id": "R2",
+   "role": "research",
+   "tier": "medium",
+   "status": "done",
+   "tokens_reported": 80354
+  },
+  {
+   "id": "R3",
+   "role": "research",
+   "tier": "medium",
+   "status": "done",
+   "tokens_reported": 69326
+  },
+  {
+   "id": "R4",
+   "role": "research",
+   "tier": "medium",
+   "status": "done",
+   "tokens_reported": 108169
+  },
+  {
+   "id": "R5",
+   "role": "research",
+   "tier": "medium",
+   "status": "done",
+   "tokens_reported": 70761
+  },
+  {
+   "id": "R6",
+   "role": "research",
+   "tier": "medium",
+   "status": "done",
+   "tokens_reported": 82362
+  },
+  {
+   "id": "R7",
+   "role": "research",
+   "tier": "medium",
+   "status": "done",
+   "tokens_reported": 73355
+  },
+  {
+   "id": "R8",
+   "role": "research",
+   "tier": "medium",
+   "status": "done",
+   "tokens_reported": 89097
+  },
+  {
+   "id": "D2",
+   "role": "Ingestion",
+   "tier": "medium",
+   "status": "done",
+   "tokens_reported": 127987
+  },
+  {
+   "id": "D3",
+   "role": "Entity extraction",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 125293
+  },
+  {
+   "id": "D4",
+   "role": "Relationship extraction",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 178335
+  },
+  {
+   "id": "D5",
+   "role": "Knowledge graph",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 189575
+  },
+  {
+   "id": "D6",
+   "role": "Retrieval",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 119984
+  },
+  {
+   "id": "D7",
+   "role": "LLM and generation",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 153831
+  },
+  {
+   "id": "D8",
+   "role": "Caching and embeddings",
+   "tier": "medium",
+   "status": "done",
+   "tokens_reported": 101445
+  },
+  {
+   "id": "D9",
+   "role": "Backend",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 223500
+  },
+  {
+   "id": "D10",
+   "role": "Frontend",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 180356
+  },
+  {
+   "id": "D11",
+   "role": "Evaluation",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 265995
+  },
+  {
+   "id": "D12",
+   "role": "Security testing",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 296293
+  },
+  {
+   "id": "O1",
+   "role": "Offline extraction error analysis",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 347875
+  },
+  {
+   "id": "O2",
+   "role": "Retrieval fusion",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 212526
+  },
+  {
+   "id": "O3",
+   "role": "Offline answer writer",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 327117
+  },
+  {
+   "id": "O4",
+   "role": "PDF isolation",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 124937
+  },
+  {
+   "id": "E1",
+   "role": "Recorded extraction, Claude Sonnet",
+   "tier": "medium",
+   "status": "done",
+   "tokens_reported": 205437
+  },
+  {
+   "id": "E2",
+   "role": "Recorded extraction, Claude Haiku",
+   "tier": "small",
+   "status": "done",
+   "tokens_reported": 287902
+  },
+  {
+   "id": "D13",
+   "role": "QA and performance",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 315791
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+# Loss of rotor control at the Skerry Point Array, 9 November 2023
+
+Coastal Safety Board. Investigation report 2024/03. Published 22 April 2024.
+
+## Summary
+
+Shortly after two in the morning on 9 November 2023, during Storm Edda, nine of the twenty-four turbines at the Skerry Point Array in Skerry Sound failed to stop when commanded to do so. Three lost blades. Nobody was hurt. The operator, Meridian Power Group, shut down the whole array at 02:41 and it remained out of service until 2 February 2024. This report refers to the event as the Skerry Point incident.
+
+The Coastal Safety Board (CSB) finds that the turbines themselves were not defective. The stop command was lost inside the Kelpie controller, release 2.1, when its database connection timed out and the software waited for a reply that never came.
+
+## The investigation
+
+The inquiry was led by Owen Tarrant, principal inspector, with technical support from Mireille Castagne of the Northlight Grid Authority. Pelagic Robotics took part in the underwater survey and recovered two of the three blades with a Brineback vehicle. The Board is a separate body from the Authority and does not answer to it.
+
+Early press coverage blamed the bearing seals, which were supplied by Deepwell Instruments. The Board examined eleven seals and found no fault in any of them. Deepwell Instruments did not contribute to the failure.
+
+## How the failure unfolded
+
+Kelpie reads its limits from SpindleDB each time it changes state. On the night in question the shore station lost power for ninety seconds. Controllers that changed state in that window waited indefinitely. A watchdog timer that should have forced a stop had been disabled in release 2.1 because it caused false alarms on the test bench.
+
+Fennimore Labs, which develops Kelpie, told the Board that the change had been recorded but not communicated to customers. Tessera Tidal said that it learned of the change from the Board.
+
+## Recommendations
+
+1. Fennimore Labs should restore the watchdog timer. This was done in release 2.2, issued on 15 December 2023.
+2. Tessera Tidal should require notice of any change to a safety function from its suppliers.
+3. Meridian Power Group should fit a battery supply to the shore station.
+
+The Board makes no recommendation to the Open Grid Foundation, since SpindleDB behaved as documented.
+
+## Note on names
+
+Documents issued before June 2023 refer to the turbine supplier as Halden Marine Systems. We use its present name throughout.

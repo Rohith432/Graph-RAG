@@ -1,0 +1,106 @@
+{"id": "TT", "type": "ORGANIZATION", "name": "Tessera Tidal", "aliases": ["HMS", "Halden Marine Systems"], "documents": ["d01", "d02", "d03", "d06", "d07", "d08", "d11", "d12", "d15", "d16", "d17", "d18", "d19", "d22", "d23", "d24"]}
+{"id": "TA", "type": "ORGANIZATION", "name": "Tessera Analytics", "aliases": [], "documents": ["d01", "d02", "d03", "d06", "d10", "d19"]}
+{"id": "MPG", "type": "ORGANIZATION", "name": "Meridian Power Group", "aliases": ["MPG", "Meridian"], "documents": ["d01", "d03", "d04", "d05", "d06", "d07", "d08", "d09", "d10", "d11", "d14", "d15", "d16", "d18", "d19", "d20", "d21", "d22", "d24"]}
+{"id": "MR", "type": "ORGANIZATION", "name": "Meridian Retail", "aliases": [], "documents": ["d07"]}
+{"id": "MMI", "type": "ORGANIZATION", "name": "Meridian Marine Insurance", "aliases": [], "documents": ["d07", "d20"]}
+{"id": "CV", "type": "ORGANIZATION", "name": "Corrin Valley Institute for Energy Storage", "aliases": ["CVIES", "Institute", "Ostmere Storage Institute", "the institute"], "documents": ["d04", "d05", "d07", "d13", "d14", "d19", "d24"]}
+{"id": "OU", "type": "ORGANIZATION", "name": "Ostmere University", "aliases": [], "documents": ["d03", "d04", "d06", "d08", "d14", "d19", "d24"]}
+{"id": "NGA", "type": "ORGANIZATION", "name": "Northlight Grid Authority", "aliases": ["NGA", "NORTHLIGHT GRID AUTHORITY", "grid authority"], "documents": ["d03", "d04", "d05", "d06", "d08", "d09", "d11", "d13", "d14", "d15", "d17", "d18", "d19", "d24"]}
+{"id": "CSB", "type": "ORGANIZATION", "name": "Coastal Safety Board", "aliases": ["CSB"], "documents": ["d07", "d11", "d15", "d18", "d19", "d22"]}
+{"id": "OGF", "type": "ORGANIZATION", "name": "Open Grid Foundation", "aliases": ["OGF", "Open Grid"], "documents": ["d02", "d03", "d06", "d10", "d11", "d13", "d19", "d21", "d24"]}
+{"id": "FL", "type": "ORGANIZATION", "name": "Fennimore Labs", "aliases": ["Fennimore"], "documents": ["d02", "d05", "d06", "d08", "d09", "d10", "d11", "d13", "d15", "d17", "d18", "d19", "d21", "d24"]}
+{"id": "QB", "type": "ORGANIZATION", "name": "Quillon Batteries", "aliases": ["Quillon"], "documents": ["d04", "d05", "d06", "d07", "d09", "d14", "d15", "d19", "d20"]}
+{"id": "PR", "type": "ORGANIZATION", "name": "Pelagic Robotics", "aliases": ["Pelagic"], "documents": ["d06", "d07", "d10", "d11", "d15", "d16", "d19", "d20", "d21", "d22", "d24"]}
+{"id": "DI", "type": "ORGANIZATION", "name": "Deepwell Instruments", "aliases": ["Deepwell"], "documents": ["d06", "d11", "d15", "d19", "d21", "d22"]}
+{"id": "CH", "type": "ORGANIZATION", "name": "Corvane Hydro", "aliases": ["Corvane"], "documents": ["d02", "d06", "d08", "d13", "d15", "d17", "d22", "d24"]}
+{"id": "AC", "type": "ORGANIZATION", "name": "Ashgrove Capital", "aliases": ["Ashgrove"], "documents": ["d09", "d15", "d17", "d20", "d21", "d22"]}
+{"id": "PF", "type": "ORGANIZATION", "name": "Pelagia Foods", "aliases": ["Pelagia"], "documents": ["d22", "d23"]}
+{"id": "HT", "type": "ORGANIZATION", "name": "Port Halvern Harbour Trust", "aliases": ["PORT HALVERN HARBOUR TRUST"], "documents": ["d12", "d23"]}
+{"id": "PM", "type": "ORGANIZATION", "name": "Port Halvern Museum Friends", "aliases": [], "documents": ["d23"]}
+{"id": "HA", "type": "ORGANIZATION", "name": "Halloran Assurance", "aliases": [], "documents": ["d18"]}
+{"id": "BH", "type": "ORGANIZATION", "name": "Blackwood Holdings", "aliases": [], "documents": ["d16"]}
+{"id": "FCG", "type": "ORGANIZATION", "name": "Flow Chemistry Group", "aliases": [], "documents": ["d04"]}
+{"id": "HG", "type": "ORGANIZATION", "name": "Hydrodynamics Group", "aliases": [], "documents": ["d04", "d19"]}
+{"id": "SG", "type": "ORGANIZATION", "name": "Systems Group", "aliases": [], "documents": ["d04"]}
+{"id": "MO", "type": "PERSON", "name": "Marcus Oyelaran", "aliases": ["Oyelaran"], "documents": ["d01", "d02", "d07", "d15", "d17", "d19", "d24"]}
+{"id": "IS", "type": "PERSON", "name": "Ingrid Solvay", "aliases": ["I. Solvay", "Solvay"], "documents": ["d01", "d02", "d06", "d12", "d14", "d17", "d23"]}
+{"id": "TB", "type": "PERSON", "name": "Tomasz Brandt", "aliases": ["Brandt", "Dr Brandt", "T. Brandt"], "documents": ["d01", "d02", "d03", "d04", "d12", "d14", "d19", "d23"]}
+{"id": "PB", "type": "PERSON", "name": "Paul Brandt", "aliases": [], "documents": ["d04", "d05", "d14", "d18", "d19", "d24"]}
+{"id": "PRG", "type": "PERSON", "name": "Priya Raghunathan", "aliases": ["Raghunathan"], "documents": ["d03", "d06", "d19"]}
+{"id": "LO", "type": "PERSON", "name": "Lena Okonjo", "aliases": ["Okonjo"], "documents": ["d04", "d05", "d14", "d19", "d24"]}
+{"id": "BA", "type": "PERSON", "name": "Bertil Aune", "aliases": [], "documents": ["d04", "d06"]}
+{"id": "MLC", "type": "PERSON", "name": "Mei-Lin Castellane", "aliases": [], "documents": ["d04"]}
+{"id": "HL", "type": "PERSON", "name": "Hana Lindqvist", "aliases": ["Hana", "Lindqvist"], "documents": ["d04", "d05", "d07", "d09", "d14", "d19", "d20"]}
+{"id": "EL", "type": "PERSON", "name": "Erik Lindqvist", "aliases": ["Lindqvist"], "documents": ["d05", "d06", "d07"]}
+{"id": "DM", "type": "PERSON", "name": "Davit Maro", "aliases": ["Davit", "Maro"], "documents": ["d04", "d05", "d06", "d09", "d14", "d20"]}
+{"id": "MC", "type": "PERSON", "name": "Mireille Castagne", "aliases": ["Castagne"], "documents": ["d05", "d06", "d11", "d17", "d24"]}
+{"id": "JA", "type": "PERSON", "name": "Jonas Achterberg", "aliases": [], "documents": ["d05", "d10", "d13", "d18", "d19", "d24"]}
+{"id": "SA", "type": "PERSON", "name": "Simon Achterberg", "aliases": [], "documents": ["d18"]}
+{"id": "SR", "type": "PERSON", "name": "Sofia Reyes-Hart", "aliases": [], "documents": ["d06", "d13", "d19"]}
+{"id": "WH", "type": "PERSON", "name": "Wren Halloran", "aliases": [], "documents": ["d13", "d18", "d19", "d24"]}
+{"id": "ADF", "type": "PERSON", "name": "Amara Diallo-Finch", "aliases": [], "documents": ["d06", "d19", "d24"]}
+{"id": "CVA", "type": "PERSON", "name": "Conrad Vale", "aliases": [], "documents": ["d07", "d09", "d15", "d16", "d20"]}
+{"id": "OB", "type": "PERSON", "name": "Ottilie Brandvold", "aliases": [], "documents": ["d07", "d10"]}
+{"id": "YA", "type": "PERSON", "name": "Yusuf Adeyemi", "aliases": ["Adeyemi"], "documents": ["d15", "d16", "d19", "d21", "d22"]}
+{"id": "RE", "type": "PERSON", "name": "Rosalind Ekwueme", "aliases": [], "documents": ["d06", "d15"]}
+{"id": "OT", "type": "PERSON", "name": "Owen Tarrant", "aliases": [], "documents": ["d11", "d19"]}
+{"id": "IM", "type": "PERSON", "name": "Ilse Marchetti", "aliases": ["Ilse"], "documents": ["d16", "d21", "d22"]}
+{"id": "KW", "type": "PERSON", "name": "Katarzyna Wendt", "aliases": [], "documents": ["d17", "d22"]}
+{"id": "NF", "type": "PERSON", "name": "Nadia Ferreira-Kolb", "aliases": [], "documents": ["d17", "d24"]}
+{"id": "HN", "type": "PERSON", "name": "Halvor Nygaard", "aliases": [], "documents": ["d21"]}
+{"id": "GA", "type": "PERSON", "name": "Gwen Abara", "aliases": [], "documents": ["d21"]}
+{"id": "AT", "type": "PERSON", "name": "Agnes Thorvald", "aliases": [], "documents": ["d12", "d23"]}
+{"id": "BQ", "type": "PERSON", "name": "Beatriz Quon", "aliases": [], "documents": ["d18"]}
+{"id": "VB", "type": "PERSON", "name": "Victor Blackwood", "aliases": [], "documents": ["d16"]}
+{"id": "TW", "type": "PRODUCT", "name": "Tidewheel", "aliases": [], "documents": ["d02"]}
+{"id": "TW3", "type": "PRODUCT", "name": "Tidewheel 3", "aliases": [], "documents": ["d02", "d08", "d23"]}
+{"id": "TW4", "type": "PRODUCT", "name": "Tidewheel 4", "aliases": [], "documents": ["d01", "d02", "d08", "d16"]}
+{"id": "TW5", "type": "PRODUCT", "name": "Tidewheel 5", "aliases": [], "documents": ["d01", "d08", "d15", "d17", "d18", "d24"]}
+{"id": "TW7", "type": "PRODUCT", "name": "Tidewheel 7", "aliases": [], "documents": ["d01"]}
+{"id": "D2", "type": "PRODUCT", "name": "Corvane D2", "aliases": [], "documents": ["d08"]}
+{"id": "IL", "type": "PRODUCT", "name": "Ironleaf", "aliases": [], "documents": ["d04", "d05", "d07", "d09", "d13", "d20"]}
+{"id": "KE", "type": "PRODUCT", "name": "Kelpie", "aliases": [], "documents": ["d02", "d08", "d10", "d11", "d13", "d15", "d17", "d18", "d24"]}
+{"id": "LG", "type": "PRODUCT", "name": "Loomgrid", "aliases": [], "documents": ["d04", "d05", "d06", "d09", "d10", "d13", "d18", "d19", "d24"]}
+{"id": "SD", "type": "PRODUCT", "name": "SpindleDB", "aliases": [], "documents": ["d03", "d06", "d10", "d11", "d13", "d24"]}
+{"id": "GW", "type": "PRODUCT", "name": "Gridwords", "aliases": [], "documents": ["d06", "d10", "d13", "d19", "d24"]}
+{"id": "HW", "type": "PRODUCT", "name": "Harrow", "aliases": [], "documents": ["d03", "d05", "d07", "d10", "d13", "d19"]}
+{"id": "BB", "type": "PRODUCT", "name": "Brineback", "aliases": [], "documents": ["d02", "d07", "d08", "d10", "d11", "d16", "d19", "d21", "d22"]}
+{"id": "BB3", "type": "PRODUCT", "name": "Brineback Mk III", "aliases": [], "documents": ["d21"]}
+{"id": "LF", "type": "PRODUCT", "name": "Lanternfish", "aliases": [], "documents": ["d07", "d19", "d21", "d22"]}
+{"id": "MU", "type": "TECHNOLOGY", "name": "Murmur", "aliases": [], "documents": ["d10", "d16", "d21", "d22"]}
+{"id": "WF", "type": "TECHNOLOGY", "name": "weft", "aliases": [], "documents": ["d13"]}
+{"id": "PY", "type": "TECHNOLOGY", "name": "Python", "aliases": [], "documents": ["d13"]}
+{"id": "IF", "type": "TECHNOLOGY", "name": "iron-flow storage", "aliases": ["iron-flow cell", "iron-flow cells"], "documents": ["d04", "d09", "d14", "d20"]}
+{"id": "SPA", "type": "PROJECT", "name": "Skerry Point Array", "aliases": ["Skerry Point"], "documents": ["d01", "d02", "d07", "d08", "d11", "d16"]}
+{"id": "SPX", "type": "PROJECT", "name": "Skerry Point Extension", "aliases": ["extension at Skerry Point"], "documents": ["d08", "d24"]}
+{"id": "KBP", "type": "PROJECT", "name": "Kestrel Bay Pilot", "aliases": [], "documents": ["d08"]}
+{"id": "HMD", "type": "PROJECT", "name": "Harbour Mouth Demonstrator", "aliases": [], "documents": ["d08"]}
+{"id": "LTB", "type": "PROJECT", "name": "Lower Tarn Barrage", "aliases": [], "documents": ["d08"]}
+{"id": "VLT", "type": "PROJECT", "name": "Vellin Lock Trial", "aliases": [], "documents": ["d08"]}
+{"id": "PL", "type": "PROJECT", "name": "Project Lantern", "aliases": [], "documents": ["d04", "d05", "d07", "d19"]}
+{"id": "ASP", "type": "PROJECT", "name": "Aldermark Storage Programme", "aliases": [], "documents": ["d07"]}
+{"id": "PH", "type": "PROJECT", "name": "Project Halyard", "aliases": [], "documents": ["d17"]}
+{"id": "SPI", "type": "EVENT", "name": "Skerry Point incident", "aliases": [], "documents": ["d08", "d11", "d17"]}
+{"id": "ED", "type": "EVENT", "name": "Storm Edda", "aliases": ["Edda"], "documents": ["d05", "d11", "d21", "d22", "d23"]}
+{"id": "S24", "type": "EVENT", "name": "Aldermark Energy Summit 2024", "aliases": ["Summit"], "documents": ["d19"]}
+{"id": "S25", "type": "EVENT", "name": "Aldermark Energy Summit 2025", "aliases": ["Aldermark Energy Summit"], "documents": ["d24"]}
+{"id": "ID", "type": "WORK", "name": "The Iron Decade", "aliases": [], "documents": ["d04", "d14", "d19"]}
+{"id": "TY", "type": "WORK", "name": "Tidal Yield Forecasting under Uncertain Inflow", "aliases": [], "documents": ["d03"]}
+{"id": "CC", "type": "WORK", "name": "Coast & Current", "aliases": [], "documents": ["d15", "d22"]}
+{"id": "LW", "type": "WORK", "name": "Low Water", "aliases": [], "documents": ["d21"]}
+{"id": "pPH", "type": "LOCATION", "name": "Port Halvern", "aliases": ["PORT HALVERN"], "documents": ["d01", "d02", "d06", "d08", "d15", "d17", "d22", "d23", "d24"]}
+{"id": "pOS", "type": "LOCATION", "name": "Ostmere", "aliases": [], "documents": ["d05", "d06", "d07", "d09", "d17", "d18", "d19", "d24"]}
+{"id": "pVE", "type": "LOCATION", "name": "Vellin", "aliases": [], "documents": ["d01", "d03", "d05", "d06", "d08", "d21"]}
+{"id": "pBR", "type": "LOCATION", "name": "Brannick", "aliases": [], "documents": ["d03", "d04", "d05", "d06", "d07", "d09", "d13", "d20"]}
+{"id": "pKB", "type": "LOCATION", "name": "Kestrel Bay", "aliases": [], "documents": ["d02", "d08", "d14", "d15", "d16", "d21", "d22", "d24"]}
+{"id": "pLT", "type": "LOCATION", "name": "Lower Tarn", "aliases": [], "documents": ["d06", "d08", "d14", "d22", "d23"]}
+{"id": "pSS", "type": "LOCATION", "name": "Skerry Sound", "aliases": [], "documents": ["d02", "d08", "d11", "d16", "d22", "d23"]}
+{"id": "pSP", "type": "LOCATION", "name": "Skerry Point", "aliases": [], "documents": ["d10", "d19"]}
+{"id": "pAL", "type": "LOCATION", "name": "Aldermark", "aliases": [], "documents": ["d02", "d07", "d09", "d20", "d22", "d23"]}
+{"id": "pCV", "type": "LOCATION", "name": "Corrin Valley", "aliases": [], "documents": ["d04", "d20"]}
+{"id": "pGR", "type": "LOCATION", "name": "Gannet Race", "aliases": [], "documents": ["d08"]}
+{"id": "pQR", "type": "LOCATION", "name": "Quay Road", "aliases": [], "documents": ["d01", "d12"]}
+{"id": "pCS", "type": "LOCATION", "name": "Chandler Street", "aliases": [], "documents": ["d23"]}
+{"id": "pCX", "type": "LOCATION", "name": "Vellin Corn Exchange", "aliases": [], "documents": ["d19"]}
+{"id": "pNO", "type": "LOCATION", "name": "Norway", "aliases": [], "documents": ["d21"]}
+{"id": "SEL", "type": "CONCEPT", "name": "Selkie Prize", "aliases": [], "documents": ["d19"]}

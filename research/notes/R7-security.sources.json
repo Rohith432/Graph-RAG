@@ -1,0 +1,83 @@
+[
+ {
+  "title": "LLM01 Prompt Injection",
+  "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+  "authors_or_org": "OWASP GenAI Security Project",
+  "date": "2025",
+  "type": "guidance",
+  "read_level": "primary-read",
+  "summary": "Seven mitigations; no fool-proof prevention known."
+ },
+ {
+  "title": "Defending Against Indirect Prompt Injection Attacks With Spotlighting",
+  "url": "https://arxiv.org/html/2403.14720v1",
+  "authors_or_org": "Hines et al., Microsoft",
+  "date": "2024-03",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "Delimiting, datamarking, encoding and their limits."
+ },
+ {
+  "title": "The Attacker Moves Second: Stronger Adaptive Attacks Bypass Defenses Against LLM Jailbreaks and Prompt Injections",
+  "url": "https://arxiv.org/pdf/2510.09023",
+  "authors_or_org": "arXiv 2510.09023 (multi-institution)",
+  "date": "2025-10",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "Adaptive attacks bypass 12 defences; read first ~95% of text."
+ },
+ {
+  "title": "GraphRAG under Fire",
+  "url": "https://arxiv.org/html/2501.14050v4",
+  "authors_or_org": "arXiv 2501.14050 authors",
+  "date": "2025",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "GRAGPOISON relation poisoning; provenance trust scoring helps partly; read partially."
+ },
+ {
+  "title": "Exposing Privacy Risks in Graph Retrieval-Augmented Generation",
+  "url": "https://arxiv.org/pdf/2508.17222",
+  "authors_or_org": "arXiv 2508.17222 authors",
+  "date": "2025-08",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "Query-only extraction of entities and relations; not an access-control study."
+ },
+ {
+  "title": "File Upload Cheat Sheet",
+  "url": "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html",
+  "authors_or_org": "OWASP",
+  "date": "undated",
+  "type": "guidance",
+  "read_level": "primary-read",
+  "summary": "Type, name, size and storage controls."
+ },
+ {
+  "title": "defusedxml README",
+  "url": "https://github.com/tiran/defusedxml",
+  "authors_or_org": "Christian Heimes",
+  "date": "undated",
+  "type": "documentation",
+  "read_level": "primary-read",
+  "summary": "XML attack matrix for Python parsers."
+ },
+ {
+  "title": "LibreOffice Security Advisories",
+  "url": "https://www.libreoffice.org/security/",
+  "authors_or_org": "The Document Foundation",
+  "date": "2026",
+  "type": "advisory",
+  "read_level": "primary-read",
+  "summary": "2025-2026 advisories, many triggered on open/convert; read partially."
+ },
+ {
+  "title": "MCP TypeScript SDK DNS rebinding advisory GHSA-w48q-cv73-mx4w",
+  "url": "https://github.com/modelcontextprotocol/typescript-sdk/security/advisories/GHSA-w48q-cv73-mx4w",
+  "authors_or_org": "modelcontextprotocol",
+  "date": "2025-12-02",
+  "type": "advisory",
+  "read_level": "primary-read",
+  "summary": "Missing Host validation on localhost servers."
+ }
+]

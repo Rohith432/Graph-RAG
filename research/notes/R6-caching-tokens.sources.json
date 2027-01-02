@@ -1,0 +1,173 @@
+[
+ {
+  "title": "Prompt caching",
+  "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+  "authors_or_org": "Anthropic",
+  "date": "read 2027-01-01",
+  "type": "official docs",
+  "read_level": "primary-read",
+  "summary": "Minimums, TTLs, multipliers, usage fields, isolation (first 100k characters read)."
+ },
+ {
+  "title": "Pricing",
+  "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+  "authors_or_org": "Anthropic",
+  "date": "read 2027-01-01",
+  "type": "official pricing",
+  "read_level": "primary-read",
+  "summary": "Model, cache and batch prices."
+ },
+ {
+  "title": "Models overview",
+  "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+  "authors_or_org": "Anthropic",
+  "date": "read 2027-01-01",
+  "type": "official docs",
+  "read_level": "primary-read",
+  "summary": "API model ids and context windows."
+ },
+ {
+  "title": "Prompt caching",
+  "url": "https://developers.openai.com/api/docs/guides/prompt-caching",
+  "authors_or_org": "OpenAI",
+  "date": "stored copy 2026-12-30",
+  "type": "official docs",
+  "read_level": "primary-read",
+  "summary": "GPT-5.6+ caching rules (first 100k characters read)."
+ },
+ {
+  "title": "Pricing",
+  "url": "https://developers.openai.com/api/docs/pricing",
+  "authors_or_org": "OpenAI",
+  "date": "stored copy 2027-01-01",
+  "type": "official pricing",
+  "read_level": "primary-read",
+  "summary": "Model and batch prices."
+ },
+ {
+  "title": "text-embedding-3-small",
+  "url": "https://developers.openai.com/api/docs/models/text-embedding-3-small",
+  "authors_or_org": "OpenAI",
+  "date": "stored copy 2026-12-19",
+  "type": "official docs",
+  "read_level": "primary-read",
+  "summary": "Embedding price $0.02/MTok."
+ },
+ {
+  "title": "Batch API",
+  "url": "https://developers.openai.com/api/docs/guides/batch",
+  "authors_or_org": "OpenAI",
+  "date": "stored copy 2027-01-01",
+  "type": "official docs",
+  "read_level": "primary-read",
+  "summary": "Discount, window, limits."
+ },
+ {
+  "title": "Context caching",
+  "url": "https://ai.google.dev/gemini-api/docs/caching",
+  "authors_or_org": "Google",
+  "date": "stored copy 2026-11-02",
+  "type": "official docs",
+  "read_level": "primary-read",
+  "summary": "Implicit caching minimums and usage field."
+ },
+ {
+  "title": "Gemini 3.8 Flash",
+  "url": "https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash",
+  "authors_or_org": "Google",
+  "date": "stored copy 2026-11-02",
+  "type": "official docs",
+  "read_level": "primary-read",
+  "summary": "Model id and limits."
+ },
+ {
+  "title": "Agent Platform generative AI pricing",
+  "url": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing",
+  "authors_or_org": "Google Cloud",
+  "date": "stored copy 2026-10-27",
+  "type": "official pricing",
+  "read_level": "primary-read",
+  "summary": "Gemini model, cached, batch, storage and embedding prices."
+ },
+ {
+  "title": "Models",
+  "url": "https://docs.grok.com/developers/models",
+  "authors_or_org": "xAI",
+  "date": "stored copy 2027-01-01",
+  "type": "official docs",
+  "read_level": "primary-read",
+  "summary": "Model lineup."
+ },
+ {
+  "title": "Pricing",
+  "url": "https://docs.grok.com/developers/pricing",
+  "authors_or_org": "xAI",
+  "date": "stored copy 2027-01-01",
+  "type": "official pricing",
+  "read_level": "primary-read",
+  "summary": "Token, cached, long-context prices and batch discount."
+ },
+ {
+  "title": "Prompt caching: usage and pricing",
+  "url": "https://docs.grok.com/developers/advanced-api-usage/prompt-caching/usage-and-pricing",
+  "authors_or_org": "xAI",
+  "date": "stored copy 2026-12-31",
+  "type": "official docs",
+  "read_level": "primary-read",
+  "summary": "Usage fields and conversation id."
+ },
+ {
+  "title": "Prompt caching",
+  "url": "https://openrouter.ai/docs/guides/best-practices/prompt-caching",
+  "authors_or_org": "OpenRouter",
+  "date": "stored copy 2026-11-04",
+  "type": "official docs",
+  "read_level": "primary-read",
+  "summary": "Sticky routing, per-provider rules (others' values are second-hand)."
+ },
+ {
+  "title": "Response caching",
+  "url": "https://openrouter.ai/docs/guides/features/response-caching",
+  "authors_or_org": "OpenRouter",
+  "date": "stored copy 2026-11-04",
+  "type": "official docs",
+  "read_level": "primary-read",
+  "summary": "Opt-in exact response cache."
+ },
+ {
+  "title": "vCache: Verified Semantic Prompt Caching",
+  "url": "https://arxiv.org/html/2502.03771v5",
+  "authors_or_org": "vCache authors",
+  "date": "arXiv 2502.03771v5; stored copy 2026-11-02",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "Static thresholds fail; per-entry error-bounded caching (partial read)."
+ },
+ {
+  "title": "PYSEC-2026-2447",
+  "url": "https://osv.dev/vulnerability/PYSEC-2026-2447",
+  "authors_or_org": "OSV",
+  "date": "stored copy 2026-12-29",
+  "type": "advisory",
+  "read_level": "primary-read",
+  "summary": "diskcache pickle deserialization through 5.6.3."
+ },
+ {
+  "title": "CVE-2025-69872",
+  "url": "https://access.redhat.com/security/cve/CVE-2025-69872",
+  "authors_or_org": "Red Hat",
+  "date": "read 2027-01-01",
+  "type": "advisory",
+  "read_level": "primary-read",
+  "summary": "Same flaw and preconditions."
+ },
+ {
+  "title": "incremental_index.py",
+  "url": "https://github.com/microsoft/graphrag/blob/main/packages/graphrag/graphrag/index/update/incremental_index.py",
+  "authors_or_org": "Microsoft",
+  "date": "main branch, read 2027-01-01",
+  "type": "source code",
+  "read_level": "primary-read",
+  "summary": "Delta detection by document title."
+ }
+]

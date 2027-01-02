@@ -1,0 +1,31 @@
+## Members
+
+| Organisation | Category | Head office | Joined | Representative |
+| --- | --- | --- | --- | --- |
+| Tessera Analytics | Founding member | Vellin | 2019 | Priya Raghunathan |
+| Fennimore Labs | Founding member | Vellin | 2019 | Sofia Reyes-Hart |
+| Northlight Grid Authority | Public body | Ostmere | 2020 | Mireille Castagne |
+| Tessera Tidal | Industry member | Port Halvern | 2021 | Ingrid Solvay |
+| Meridian Power Group | Industry member | Ostmere | 2021 | Erik Lindqvist |
+| Ostmere University | Academic member | Ostmere | 2022 | Bertil Aune |
+| Quillon Batteries | Industry member | Brannick | 2022 | Davit Maro |
+| Corvane Hydro | Industry member | Lower Tarn | 2023 | Rosalind Ekwueme |
+
+## Projects
+
+| Project | Maintained by | Licence | First release | Notes |
+| --- | --- | --- | --- | --- |
+| SpindleDB | Open Grid Foundation | Apache-2.0 | 2017 | Time-series database, donated in 2019 |
+| Loomgrid | Fennimore Labs | MIT | 2018 | Power-flow simulator, hosted but not owned by the foundation |
+| Gridwords | Open Grid Foundation | CC0 | 2021 | Shared vocabulary for substation data |
+
+## Notes
+
+| Note |
+| --- |
+| Register of the Open Grid Foundation (OGF), exported 31 January 2024. |
+| The foundation is run from Vellin by its executive director, Amara Diallo-Finch. |
+| Pelagic Robotics applied in 2022 but withdrew before the vote and is not a member. |
+| Deepwell Instruments has never applied. |
+| Representatives are nominated by their organisation and do not speak for the foundation. |
+| Halden Marine Systems was entered under its new name after June 2023. |

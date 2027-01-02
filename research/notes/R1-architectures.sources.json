@@ -1,0 +1,236 @@
+[
+ {
+  "title": "GraphRAG README",
+  "url": "https://raw.githubusercontent.com/microsoft/graphrag/main/README.md",
+  "authors_or_org": "Microsoft",
+  "date": "accessed 2027-01-01",
+  "type": "repo",
+  "read_level": "full",
+  "summary": "Maintenance mode notice and indexing cost warning."
+ },
+ {
+  "title": "Indexing methods",
+  "url": "https://raw.githubusercontent.com/microsoft/graphrag/main/docs/index/methods.md",
+  "authors_or_org": "Microsoft",
+  "date": "accessed 2027-01-01",
+  "type": "docs",
+  "read_level": "full",
+  "summary": "Standard vs FastGraphRAG."
+ },
+ {
+  "title": "Query engine overview",
+  "url": "https://raw.githubusercontent.com/microsoft/graphrag/main/docs/query/overview.md",
+  "authors_or_org": "Microsoft",
+  "date": "accessed 2027-01-01",
+  "type": "docs",
+  "read_level": "full",
+  "summary": "Local, global, DRIFT, basic."
+ },
+ {
+  "title": "Output tables",
+  "url": "https://raw.githubusercontent.com/microsoft/graphrag/main/docs/index/outputs.md",
+  "authors_or_org": "Microsoft",
+  "date": "accessed 2027-01-01",
+  "type": "docs",
+  "read_level": "partial",
+  "summary": "text_unit_ids and document_id provenance; update columns."
+ },
+ {
+  "title": "update/communities.py",
+  "url": "https://raw.githubusercontent.com/microsoft/graphrag/main/packages/graphrag/graphrag/index/update/communities.py",
+  "authors_or_org": "Microsoft",
+  "date": "accessed 2027-01-01",
+  "type": "code",
+  "read_level": "full",
+  "summary": "Delta communities are ID-offset and concatenated."
+ },
+ {
+  "title": "update/incremental_index.py",
+  "url": "https://raw.githubusercontent.com/microsoft/graphrag/main/packages/graphrag/graphrag/index/update/incremental_index.py",
+  "authors_or_org": "Microsoft",
+  "date": "accessed 2027-01-01",
+  "type": "code",
+  "read_level": "partial",
+  "summary": "Title-based new/deleted diff."
+ },
+ {
+  "title": "workflows/load_update_documents.py",
+  "url": "https://raw.githubusercontent.com/microsoft/graphrag/main/packages/graphrag/graphrag/index/workflows/load_update_documents.py",
+  "authors_or_org": "Microsoft",
+  "date": "accessed 2027-01-01",
+  "type": "code",
+  "read_level": "partial",
+  "summary": "Returns only new inputs."
+ },
+ {
+  "title": "DRIFT search docs",
+  "url": "https://microsoft.github.io/graphrag/query/drift_search/",
+  "authors_or_org": "Microsoft",
+  "date": "accessed 2027-01-01",
+  "type": "docs",
+  "read_level": "summary via WebFetch",
+  "summary": "Primer, follow-up, output hierarchy."
+ },
+ {
+  "title": "LazyGraphRAG: setting a new standard for quality and cost",
+  "url": "https://www.microsoft.com/en-us/research/blog/lazygraphrag-setting-a-new-standard-for-quality-and-cost/",
+  "authors_or_org": "Microsoft Research",
+  "date": "2024-11-25",
+  "type": "blog",
+  "read_level": "summary via WebFetch",
+  "summary": "Method and vendor cost claims."
+ },
+ {
+  "title": "LightRAG README",
+  "url": "https://raw.githubusercontent.com/HKUDS/LightRAG/main/README.md",
+  "authors_or_org": "HKUDS",
+  "date": "accessed 2027-01-01",
+  "type": "repo",
+  "read_level": "partial",
+  "summary": "Modes, deletion, storage, citations."
+ },
+ {
+  "title": "LightRAG Programming with Core",
+  "url": "https://raw.githubusercontent.com/HKUDS/LightRAG/main/docs/ProgramingWithCore.md",
+  "authors_or_org": "HKUDS",
+  "date": "accessed 2027-01-01",
+  "type": "docs",
+  "read_level": "partial",
+  "summary": "Caching and deletion rebuild."
+ },
+ {
+  "title": "LightRAG API Server",
+  "url": "https://raw.githubusercontent.com/HKUDS/LightRAG/main/docs/LightRAG-API-Server.md",
+  "authors_or_org": "HKUDS",
+  "date": "accessed 2027-01-01",
+  "type": "docs",
+  "read_level": "partial",
+  "summary": "References, deletion preview, delete-then-upload."
+ },
+ {
+  "title": "HippoRAG README",
+  "url": "https://raw.githubusercontent.com/OSU-NLP-Group/HippoRAG/main/README.md",
+  "authors_or_org": "OSU NLP Group",
+  "date": "accessed 2027-01-01",
+  "type": "repo",
+  "read_level": "partial",
+  "summary": "Method summary, index/delete tools, author claims."
+ },
+ {
+  "title": "HippoRAG LICENSE",
+  "url": "https://raw.githubusercontent.com/OSU-NLP-Group/HippoRAG/main/LICENSE",
+  "authors_or_org": "OSU NLP Group",
+  "date": "accessed 2027-01-01",
+  "type": "licence",
+  "read_level": "head only",
+  "summary": "MIT."
+ },
+ {
+  "title": "HippoRAG setup.py",
+  "url": "https://raw.githubusercontent.com/OSU-NLP-Group/HippoRAG/main/setup.py",
+  "authors_or_org": "OSU NLP Group",
+  "date": "accessed 2027-01-01",
+  "type": "code",
+  "read_level": "partial",
+  "summary": "2.0.0a5 dependencies."
+ },
+ {
+  "title": "From RAG to Memory (HippoRAG 2)",
+  "url": "https://arxiv.org/abs/2502.14802",
+  "authors_or_org": "Gutiérrez et al.",
+  "date": "2025-02-20",
+  "type": "paper",
+  "read_level": "abstract-only",
+  "summary": "PPR-based retrieval; reported 7% gain."
+ },
+ {
+  "title": "neo4j-graphrag README",
+  "url": "https://raw.githubusercontent.com/neo4j/neo4j-graphrag-python/main/README.md",
+  "authors_or_org": "Neo4j",
+  "date": "accessed 2027-01-01",
+  "type": "repo",
+  "read_level": "partial",
+  "summary": "Extras, providers, experimental namespace."
+ },
+ {
+  "title": "neo4j-graphrag RAG user guide",
+  "url": "https://raw.githubusercontent.com/neo4j/neo4j-graphrag-python/main/docs/source/user_guide_rag.rst",
+  "authors_or_org": "Neo4j",
+  "date": "accessed 2027-01-01",
+  "type": "docs",
+  "read_level": "partial",
+  "summary": "Retriever types."
+ },
+ {
+  "title": "neo4j-graphrag KG builder guide",
+  "url": "https://raw.githubusercontent.com/neo4j/neo4j-graphrag-python/main/docs/source/user_guide_kg_builder.rst",
+  "authors_or_org": "Neo4j",
+  "date": "accessed 2027-01-01",
+  "type": "docs",
+  "read_level": "partial",
+  "summary": "Lexical graph and entity resolvers."
+ },
+ {
+  "title": "Property Graph Index guide",
+  "url": "https://raw.githubusercontent.com/run-llama/llama_index/main/docs/src/content/docs/framework/module_guides/indexing/lpg_index_guide.md",
+  "authors_or_org": "LlamaIndex",
+  "date": "accessed 2027-01-01",
+  "type": "docs",
+  "read_level": "partial",
+  "summary": "Extractors and retrievers."
+ },
+ {
+  "title": "property_graph/base.py",
+  "url": "https://raw.githubusercontent.com/run-llama/llama_index/main/llama-index-core/llama_index/core/indices/property_graph/base.py",
+  "authors_or_org": "LlamaIndex",
+  "date": "accessed 2027-01-01",
+  "type": "code",
+  "read_level": "partial",
+  "summary": "Source ID stamping, node de-dup, ref_doc_info unimplemented."
+ },
+ {
+  "title": "PyPI metadata: graphrag",
+  "url": "https://pypi.org/pypi/graphrag/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "package metadata",
+  "read_level": "selected fields",
+  "summary": "Latest version, licence, dependencies."
+ },
+ {
+  "title": "PyPI metadata: lightrag-hku",
+  "url": "https://pypi.org/pypi/lightrag-hku/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "package metadata",
+  "read_level": "selected fields",
+  "summary": "Latest version, licence, dependencies."
+ },
+ {
+  "title": "PyPI metadata: hipporag",
+  "url": "https://pypi.org/pypi/hipporag/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "package metadata",
+  "read_level": "selected fields",
+  "summary": "Latest version, licence, dependencies."
+ },
+ {
+  "title": "PyPI metadata: neo4j-graphrag",
+  "url": "https://pypi.org/pypi/neo4j-graphrag/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "package metadata",
+  "read_level": "selected fields",
+  "summary": "Latest version, licence, dependencies."
+ },
+ {
+  "title": "PyPI metadata: llama-index-core",
+  "url": "https://pypi.org/pypi/llama-index-core/json",
+  "authors_or_org": "PyPI",
+  "date": "accessed 2027-01-01",
+  "type": "package metadata",
+  "read_level": "selected fields",
+  "summary": "Latest version, licence, dependencies."
+ }
+]

@@ -1,0 +1,101 @@
+[
+ {
+  "title": "From Local to Global: A GraphRAG Approach to Query-Focused Summarization",
+  "url": "https://arxiv.org/html/2404.16130",
+  "authors_or_org": "not captured in this read",
+  "date": "2024-04",
+  "type": "paper",
+  "read_level": "primary-read (partial, ~83% of HTML)",
+  "summary": "MS GraphRAG: LLM extraction, Leiden communities, map-reduce; judge-based global-question gains."
+ },
+ {
+  "title": "LightRAG",
+  "url": "https://arxiv.org/html/2410.05779",
+  "authors_or_org": "not captured in this read",
+  "date": "2024-10",
+  "type": "paper",
+  "read_level": "primary-read (partial, ~89%)",
+  "summary": "Dual-level keyword retrieval over entity/relation index; incremental updates."
+ },
+ {
+  "title": "HippoRAG",
+  "url": "https://arxiv.org/html/2405.14831",
+  "authors_or_org": "not captured in this read",
+  "date": "2024-05",
+  "type": "paper",
+  "read_level": "primary-read (partial)",
+  "summary": "OpenIE graph plus Personalized PageRank for multi-hop retrieval."
+ },
+ {
+  "title": "From RAG to Memory (HippoRAG 2)",
+  "url": "https://arxiv.org/html/2502.14802",
+  "authors_or_org": "not captured in this read",
+  "date": "2025-02",
+  "type": "paper",
+  "read_level": "primary-read (partial)",
+  "summary": "Passage nodes, query-to-triple linking, LLM triple filter; compared with dense and graph baselines."
+ },
+ {
+  "title": "RAG vs. GraphRAG: A Systematic Evaluation and Key Insights",
+  "url": "https://arxiv.org/html/2502.11371v3",
+  "authors_or_org": "not captured in this read",
+  "date": "2025-02",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "Task-by-task comparison; entity coverage gaps and judge position bias."
+ },
+ {
+  "title": "How Significant Are the Real Performance Gains? An Unbiased Evaluation Framework for GraphRAG",
+  "url": "https://arxiv.org/html/2506.06331v2",
+  "authors_or_org": "not captured in this read",
+  "date": "2025-06",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "Quantifies position, length and trial bias of LLM judges."
+ },
+ {
+  "title": "When to use Graphs in RAG (GraphRAG-Bench)",
+  "url": "https://arxiv.org/html/2506.05690v3",
+  "authors_or_org": "not captured in this read",
+  "date": "2025-06",
+  "type": "paper",
+  "read_level": "primary-read (partial, ~46%)",
+  "summary": "Four-level benchmark; graph helps complex tasks, not fact lookup."
+ },
+ {
+  "title": "Denoising Knowledge Graphs for Retrieval Augmented Generation (DEG-RAG)",
+  "url": "https://arxiv.org/html/2510.14271",
+  "authors_or_org": "not captured in this read",
+  "date": "2025-10",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "Entity resolution and triple reflection shrink graphs about 40%."
+ },
+ {
+  "title": "Democratizing GraphRAG: Linear, CPU-Only Graph Retrieval for Multi-Hop QA (SPRIG)",
+  "url": "https://arxiv.org/html/2602.23372",
+  "authors_or_org": "not captured in this read",
+  "date": "2026-02",
+  "type": "paper",
+  "read_level": "primary-read (partial, ~86%)",
+  "summary": "LLM-free NER graph with PageRank on CPU."
+ },
+ {
+  "title": "When Is Graph Structure Worth Its Cost? (EffiRAG)",
+  "url": "https://arxiv.org/pdf/2609.18099",
+  "authors_or_org": "not captured in this read",
+  "date": "2026-09",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "Graph locates evidence, answers from source chunks; cost analysis."
+ },
+ {
+  "title": "Is GraphRAG Needed? From Basic RAG to Graph-/Agentic Solutions with Context Optimization",
+  "url": "https://arxiv.org/pdf/2606.25656",
+  "authors_or_org": "not captured in this read",
+  "date": "2026-06",
+  "type": "paper",
+  "read_level": "primary-read",
+  "summary": "Nine setups on STaRK-Prime; simpler retrieval beat KG hybrid."
+ }
+]

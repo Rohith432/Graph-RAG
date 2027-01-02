@@ -1,0 +1,334 @@
+"""Answers made of verbatim sentences and templated assertion statements. Deterministic, no model."""
+
+from __future__ import annotations
+
+import math
+import re
+from collections import Counter
+
+from ..config import Settings
+from ..interfaces import GraphStore
+from ..models import Answer, Community, Principal, RetrievalResult
+from .asks import read_asks
+from .chain import State, Walker, last_clause, wants_list
+from .draft import Draft, weak_evidence
+from .evidence import Sources, known_assertions
+from .statements import expresses, intents_of, statement
+from .text import Question, fits_expected, foreign_names, read_question, squash, terms
+
+MAX_SENTENCES = 2
+MAX_LIST = 4
+MAX_THEMES = 4
+MAX_SIMILAR = 3
+# Share of the question's content words (rarity-weighted, names excluded) that the chosen evidence has to cover.
+MIN_ATTRIBUTE_COVERAGE = 0.5
+# A later sentence must be nearly as good as the best one to be worth reading.
+KEEP_RATIO = 0.8
+GRAPH_MODES = ("local", "multi_hop", "global")
+
+_OVERVIEW = re.compile(
+    r"\b(?:overview|overall|summar\w+|themes?|topics?|trends?|in general|big picture"
+    r"|(?:main|key|major|central) (?:points?|ideas?|findings?|subjects?|issues?|takeaways?)|(?:documents?|corpus|collection|files?) about)\b",
+    re.I,
+)
+# "She leads the sales team at Acme": a sentence that says whose team it means, and it is not the one asked about.
+_PLACED = re.compile(r"\b(?:at|of|for)\s+(?:the\s+)?[A-Z]\w+")
+_YES_NO = re.compile(r"\W*(?:is|are|was|were|does|do|did|has|have|had|can)\b", re.I)
+_NEGATED = re.compile(r"\b(?:never|not|no longer|cannot|without|nor|\w+n['’]t)\b((?:[ -]\w+){1,4})", re.I)
+_RENAMING = re.compile(r"\b(?:name|named|called|known as|renamed|trades?|trading)\b", re.I)
+_OTHER_TIME = re.compile(
+    r"\b(?:before|once|former(?:ly)?|now|today|currently|previous(?:ly)?|used to|original(?:ly)?|new|old)\b", re.I
+)
+_RENAMED = re.compile(
+    r"\b(?:formerly|previously|originally|once called|known (?:as|until|before)|renamed|used to be called|changed (?:its|their) name"
+    r"|new name|old name|(?:is|are|was) now (?:the|called|known))\b",
+    re.I,
+)
+
+
+class OfflineGenerator:
+    name = "offline-extractive"
+
+    def __init__(self, settings: Settings, graph: GraphStore):
+        self._settings, self._graph = settings, graph
+
+    def answer(self, result: RetrievalResult, principal: Principal) -> Answer:
+        sources = Sources(result)
+        draft = Draft(result, sources, self.name)
+        reason = weak_evidence(result, self._settings)
+        if reason:
+            return draft.abstain(reason)
+        question = read_question(result.question, result.entities)
+        missing = missing_name(question, result, sources)
+        if missing:
+            return draft.abstain(self._unknown(missing, principal))
+        broad = result.mode == "global" and bool(result.communities)
+        if broad and _OVERVIEW.search(question.text):
+            text = self._themes(draft, result.communities, principal, question, focused=False)
+            if text:
+                return draft.finish(self._graph, principal, question, text)
+        walker = None
+        if result.mode in GRAPH_MODES or result.assertions or result.paths:
+            walker = Walker(self._graph, principal, result, sources, question)
+            text = self._verdict(draft, walker) if _YES_NO.match(question.text) else self._chains(draft, walker)
+            if text:
+                return draft.finish(self._graph, principal, question, text)
+        problem = self._extract(draft, sources, question, walker)
+        if problem is None:
+            return draft.finish(self._graph, principal, question)
+        if broad and not question.names and not question.links:
+            text = self._themes(draft, result.communities, principal, question, focused=True)
+            if text:
+                return draft.finish(self._graph, principal, question, text)
+        return draft.abstain(problem)
+
+    def _unknown(self, name: str, principal: Principal) -> str:
+        """Names the readable documents do contain are offered, never used as if they had been meant."""
+        words = terms(name)
+        near = [e for e in self._graph.entities(principal.groups).values() if words & terms(e.name)]
+        near.sort(key=lambda e: (-e.mention_count, e.name))
+        similar = list(dict.fromkeys(e.name for e in near))[:MAX_SIMILAR]
+        known = f" Similar names that do occur: {', '.join(similar)}." if similar else ""
+        return f"The documents found do not mention “{name}”.{known}"
+
+    # ---------- facts ----------
+    def _verdict(self, draft: Draft, walker: Walker) -> str | None:
+        verdict = walker.verdict()
+        if verdict is None or not draft.add_assertion(verdict[1]):
+            return None
+        return f"{'Yes' if verdict[0] else 'No'}. {draft.render(draft.claims[-1])}"
+
+    def _chains(self, draft: Draft, walker: Walker) -> str | None:
+        ends = walker.solve().ends
+        if not ends:
+            return None
+        if all(len(s.steps) == 1 and s.bridge is None for _, s in ends):
+            for _, state in ends:
+                a, entered_at_object = state.steps[0]
+                draft.add_assertion(a, object_first=entered_at_object)
+            return " ".join(map(draft.render, draft.claims)) or None
+        top = len(ends[0][1].steps)
+        ends = [(e, s) for e, s in ends if len(s.steps) == top]
+        lines: list[str] = []
+        cited: list[tuple[str, str]] = []
+        told: set[str] = set()
+        for _, state in ends:
+            if not self._steps(draft, state, lines, cited, told):
+                draft.claims.clear()
+                draft.stated.clear()
+                return None
+        names = ", ".join(walker.name(e) for e, _ in ends)
+        draft.add(f"Answer: {names}", "inferred", list(dict.fromkeys(cited)))
+        return "\n".join([draft.render(draft.claims[-1]), *lines])
+
+    @staticmethod
+    def _steps(draft: Draft, state: State, lines: list[str], cited: list[tuple[str, str]], told: set[str]) -> bool:
+        def line() -> None:
+            claim = draft.claims[-1]
+            lines.append(f"Step {len(lines) + 1}: {draft.render(claim)}")
+            cited.extend((c.chunk_id, c.quote) for c in draft.citations if c.n == claim.citations[0])
+
+        if state.bridge and state.bridge[1] not in told:
+            told.add(state.bridge[1])
+            if not draft.add(f"“{' '.join(state.bridge[1].split())}”", "explicit", [state.bridge]):
+                return False
+            line()
+        for a, entered_at_object in state.steps:
+            if a.id in told:
+                continue
+            told.add(a.id)
+            if not draft.add_assertion(a, object_first=entered_at_object):
+                return False
+            line()
+        return True
+
+    # ---------- themes ----------
+    def _themes(
+        self, draft: Draft, communities: list[Community], principal: Principal, question: Question, *, focused: bool
+    ) -> str | None:
+        """One cited fact per community: the one closest to the question. `focused` leaves out facts that share nothing
+        with the question. Only evidence listed in the returned communities or chunks is cited, so it can be opened."""
+        members = {e for c in communities for e in c.entity_ids}
+        open_chunks = {c.chunk.id for c in draft.result.chunks}
+        facts = self._graph.assertions(principal.groups, entity_ids=members) if members else []
+        wanted = question.attributes
+        lines: list[str] = []
+        told: set[str] = set()
+        for community in communities:
+            listed = set(community.evidence_ids)
+            options = []
+            for a in facts:
+                evidence = [e for e in a.evidence if e.id in listed]
+                if a.id in told or not evidence:
+                    continue
+                evidence += [e for e in a.evidence if e.id not in listed and e.chunk_id in open_chunks]
+                shared = len(wanted & terms(f"{statement(a)} {evidence[0].quote}"))
+                if shared * 2 >= len(wanted) or not focused:
+                    options.append(
+                        (-shared, a.relation == "OTHER", -a.support, a.id, a.model_copy(update={"evidence": evidence}))
+                    )
+            for *_, a in sorted(options, key=lambda o: o[:4]):
+                draft.sources.add_assertion(a)
+                if draft.add_assertion(a):
+                    told.add(a.id)
+                    lines.append(f"{len(lines) + 1}. {community.title}: {draft.render(draft.claims[-1])}")
+                    break
+            if len(lines) == MAX_THEMES:
+                break
+        if not lines:
+            return None
+        return ("Facts related to the question:\n" if focused else "Main themes in the documents:\n") + "\n".join(lines)
+
+    # ---------- sentences ----------
+    def _extract(self, draft: Draft, sources: Sources, question: Question, walker: Walker | None) -> str | None:
+        """Quote the sentences that answer the question; return the reason when there are none."""
+        nothing = "The documents found do not state what the question asks."
+        pieces = [(rank, c, s) for rank, (c, s) in enumerate(dict.fromkeys(sources.trusted_sentences()))]
+        backwards = walker.backwards() if walker else set()
+        pieces = [(r, c, s) for r, c, s in pieces if not any(c == chunk and (q in s or s in q) for chunk, q in backwards)]
+        if not pieces:
+            return nothing
+        cover = Coverage(question, [s for _, _, s in pieces])
+        names = question.forms
+        texts = {c: " ".join([x.document_title, x.text or "", *x.quotes]) for c, x in sources.by_id.items()}
+        about = {c for c, text in texts.items() if any(n in squash(text) for n in names)}
+        years = {c: terms(" ".join(re.findall(r"\b(?:1[5-9]|20)\d\d\b", text))) for c, text in texts.items()}
+        renaming = bool(_RENAMING.search(question.text) and _OTHER_TIME.search(question.text))
+        exact = question.expects in ("when", "number")
+
+        # "Does X belong to Y?" is about X; a sentence on Y alone says nothing.
+        subject = None
+        if _YES_NO.match(question.text) and question.links:
+            subject = squash(min((x.matched_text for x in question.links), key=question.text.find))
+
+        scored: list[tuple[float, str, str]] = []
+        denied = False
+        for rank, chunk_id, s in pieces:
+            named = any(n in squash(s) for n in names)
+            if squash(s) in names:
+                continue  # a heading
+            if renaming:
+                if named and _RENAMED.search(s):
+                    scored.append((1 / (1 + rank), chunk_id, s))
+                continue
+            if (
+                names
+                and not named
+                and (chunk_id not in about or cover.nested or _PLACED.search(s) or (exact and foreign_names(s, names)))
+            ):
+                continue  # it speaks about something else
+            if subject and subject not in squash(s):
+                continue
+            said = re.findall(r"\b(?:1[5-9]|20)\d\d\b", s)
+            if question.dated_event and question.at and said and question.at[:4] not in said:
+                continue  # the same kind of event, in another year
+            # The unknown itself has to be in the sentence when the question has several parts; else it is only a good sign.
+            holds = walker.holds_wanted(s) if walker else False
+            if cover.nested and walker and not holds and not exact:
+                continue
+            fits = fits_expected(s, question)
+            score = cover.share(s) + 0.3 * named + 0.3 * (question.expects is not None and fits) + 0.1 / (1 + rank)
+            score += 0.5 * cover.says_main(s) + 0.3 * holds
+            if not cover.enough(s, years[chunk_id]) or not (named or question.attributes):
+                continue
+            if denies(s, question):
+                denied = True
+            elif fits or not exact:
+                scored.append((score, chunk_id, s))
+        if not scored:
+            return "The documents say that what the question assumes is not the case." if denied else nothing
+        limit = MAX_LIST if wants_list(question.text) else MAX_SENTENCES
+        scored.sort(key=lambda item: -item[0])
+        chosen = [item for item in scored if item[0] >= KEEP_RATIO * scored[0][0]]
+        seen: set[str] = set()
+        for _, chunk_id, s in chosen:
+            if len(seen) == limit:
+                break
+            if squash(s) not in seen and draft.add(f"“{' '.join(s.split())}”", "explicit", [(chunk_id, s)]):
+                seen.add(squash(s))
+        return None if draft.claims else nothing
+
+
+class Coverage:
+    """Do sentences speak about what is asked, not only about the entity that is asked about?"""
+
+    def __init__(self, question: Question, pieces: list[str]):
+        self.q = question
+        frequency = Counter(t for s in pieces for t in terms(s))
+        self.wanted = terms(question.text)
+        self.rarity = {t: math.log(1 + len(pieces) / (1 + frequency[t])) + 0.1 for t in self.wanted}
+        self.whole = sum(self.rarity.values()) or 1.0
+        # A year is often said once, in the heading or the title, and not in the sentence.
+        self.weight = {t: self.rarity.get(t, 1.0) * (0.5 if t.isdigit() else 1.0) for t in question.attributes}
+        clause = last_clause(question.text)
+        main = question.text[: clause.end(1)] if clause else question.text
+        names = [m.span() for n in question.names for m in re.finditer(re.escape(n), question.text)]
+        asks = read_asks(question.text, names, False)
+        trailing = [a.words for a in asks if a.trailing]
+        self.main = terms(" ".join([main, *trailing])) & question.attributes
+        self.nested = clause is not None or len(asks) > 1
+        self.relations = intents_of(main)
+
+    def share(self, sentence: str) -> float:
+        return sum(self.rarity[t] for t in terms(sentence) & self.wanted) / self.whole
+
+    def says_main(self, sentence: str) -> bool:
+        return any(expresses(sentence, r) for r in self.relations)
+
+    def enough(self, sentence: str, given: set[str]) -> bool:
+        """Half of the question's content words, and half of those in its main clause: "Who runs the firm that made X?"
+        is not answered by a sentence on who made X. A relation is covered by any wording of it ("bought", "acquired")."""
+        if self.nested and self.relations and not self.says_main(sentence):
+            return False
+        present = terms(sentence) | given
+        present |= {
+            t for r in self.q.intents if expresses(sentence, r) for t in self.q.attributes if expresses_term(self.q, t, r)
+        }
+        return all(
+            sum(self.weight[t] for t in part if t in present) >= MIN_ATTRIBUTE_COVERAGE * sum(self.weight[t] for t in part)
+            for part in (self.q.attributes, self.main)
+        )
+
+
+def expresses_term(question: Question, term: str, relation: str) -> bool:
+    """Is this question term the word that asks for the relation?"""
+    return any(term in terms(word) and expresses(word, relation) for word in question.text.replace("?", " ").split())
+
+
+def denies(sentence: str, question: Question) -> bool:
+    """The sentence negates the very thing a wh-question takes for granted."""
+    if _YES_NO.match(question.text) or re.search(r"\b(?:not|never|no)\b|n['’]t\b", question.text, re.I):
+        return False
+    return any(terms(m.group(1)) & question.attributes for m in _NEGATED.finditer(sentence))
+
+
+def _mentions(texts: list[str], name: str) -> bool:
+    """The whole name, or its words in order with at most two other capitalised words in between ("Ann B. Lee").
+    Its words scattered over a passage prove nothing: "Acme Systems" is not "the systems of Acme Tools"."""
+    flat = squash(name)
+    if any(flat in squash(t) for t in texts):
+        return True
+    words = re.findall(r"\w+", name)
+    if len(words) < 2:
+        return False
+    spaced = re.compile(r"\b" + r"\W{1,3}(?:[A-Z]\w*\W{1,3}){0,2}".join(map(re.escape, words)) + r"\b")
+    return any(spaced.search(t) for t in texts)
+
+
+def missing_name(question: Question, result: RetrievalResult, sources: Sources) -> str | None:
+    """The first name in the question that nothing retrieved contains."""
+    texts = [s for _, s in sources.trusted_sentences()] + [x.document_title for x in sources.by_id.values()]
+    texts += [f"{a.subject}\n{a.object}" for a in known_assertions(result)]
+    for name in question.names:
+        if _mentions(texts, name):
+            continue
+        # A linked name may be written differently in the evidence (alias, small typo). Linking a part is not enough:
+        # what is left of the name then has to be a name in the evidence as well.
+        rest = squash(name)
+        for link in sorted(question.links, key=lambda x: -len(x.matched_text)):
+            if rest.strip() and rest in squash(link.matched_text):
+                rest = " "
+            rest = rest.replace(squash(link.matched_text), " ")
+        if rest.strip():
+            return name
+    return None

@@ -1,0 +1,19 @@
+NORTHLIGHT GRID AUTHORITY
+Enforcement desk. DRAFT, not for release. Access group: restricted.
+Prepared by Simon Achterberg, 11 October 2024
+
+Subject: possible penalty, Fennimore Labs
+
+Background. The Coastal Safety Board's report on the events of 9 November 2023 found that Fennimore Labs had switched off a watchdog timer in release 2.1 of Kelpie and had not told its customers. The Board has no power to fine anyone. We do.
+
+What we propose. A penalty of 6.5 million crowns on Fennimore Labs, reduced by a third if the company agrees to outside review of its release process. The case officer recommends Halloran Assurance as the reviewer. Note that one of the maintainers of Loomgrid is also called Halloran; we have checked and the firm has no connection with Wren Halloran or with Fennimore.
+
+What we do not propose. No action is suggested against Tessera Tidal, which was not informed, or against Meridian Power Group, which has already fitted the battery supply that the Board asked for.
+
+Conflict of interest. The author's brother, Jonas Achterberg, works for Fennimore Labs. This was declared on 1 October and the file will pass to Beatriz Quon before any decision is taken. Simon Achterberg will take no further part after that date.
+
+Director-General's view. Paul Brandt has read this draft. He agrees with the principle, thinks the figure is high, and wants to see the company's answer before anything is published. He was born in Ostmere, he reminds us, and has watched three regulators in this town lose cases by hurrying.
+
+Timetable. Letter to the company in November 2024. Decision not before February 2025. Until then the position for callers is that the Authority has reached no conclusion, which is true.
+
+Related files. Certification of Tidewheel 5 is a separate matter, handled by the chief engineer's department. It must not be used as leverage in this one.
