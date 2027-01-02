@@ -11,7 +11,7 @@ _T: dict[str, tuple[str, str, str]] = {
     "WORKS_FOR": ("{s} works for {o}", "{o} employs {s}", r"works?|worked|working|employ\w*|employer|job"),
     "LEADS": ("{s} leads {o}", "{o} is led by {s}", r"leads?|led|leader|heads?|headed|manages?|managed|manager|directs?|directed|director|runs?|in charge"),
     "HAS_CEO": ("{s} has {o} as its CEO", "{o} is the CEO of {s}", r"ceos?|chief executives?(?: officers?)?|boss|runs|leads?|led"),
-    "FOUNDED": ("{s} founded {o}", "{o} was founded by {s}", r"(?:co-?)?found(?:ed|er|ers)?|created|creator|established|started"),
+    "FOUNDED": ("{s} founded {o}", "{o} was founded by {s}", r"(?:co-?)?found(?:ed|ers?)|(?<=\bto )found|found(?=\W*$)|created|creator|established|started"),
     "MEMBER_OF": ("{s} is a member of {o}", "{o} has {s} as a member", r"members?|membership|belongs?|joined"),
     "BORN_IN": ("{s} was born in {o}", "{o} is the birthplace of {s}", r"born|birthplace"),
     "HEADQUARTERED_IN": ("{s} is headquartered in {o}", "{o} is home to the headquarters of {s}", r"headquarter(?:s|ed)?|head office|hq|based|located|location"),
@@ -27,7 +27,7 @@ _T: dict[str, tuple[str, str, str]] = {
     "PARTNERS_WITH": ("{s} partners with {o}", "{o} partners with {s}", r"partner\w*|collaborat\w*|alliance"),
     "COMPETES_WITH": ("{s} competes with {o}", "{o} competes with {s}", r"compet\w+|rivals?"),
     "SUCCEEDED_BY": ("{s} was succeeded by {o}", "{o} succeeded {s}", r"succe(?:ed\w*|ssor)|replac\w+|followed|predecessor"),
-    "FOUNDED_ON": ("{s} was founded on {o}", "{s} was founded on {o}", r"founded|founding|established|started|created"),
+    "FOUNDED_ON": ("{s} was founded on {o}", "{s} was founded on {o}", r"founded|founding(?! (?:members?|partners?|sponsors?|principles?))|established|started|created"),
     "BORN_ON": ("{s} was born on {o}", "{s} was born on {o}", r"born|birthday|birth"),
 }  # fmt: skip
 _WORDS = {name: re.compile(rf"\b(?:{t[2]})\b", re.I) for name, t in _T.items()}

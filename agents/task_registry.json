@@ -182,6 +182,104 @@
    "tier": "large",
    "status": "done",
    "tokens_reported": 315791
+  },
+  {
+   "id": "C1",
+   "role": "Research: intent",
+   "tier": "medium",
+   "status": "done",
+   "tokens_reported": 75473
+  },
+  {
+   "id": "C2",
+   "role": "Research: memory",
+   "tier": "medium",
+   "status": "done",
+   "tokens_reported": 73936
+  },
+  {
+   "id": "C3",
+   "role": "Research: system prompts",
+   "tier": "medium",
+   "status": "done",
+   "tokens_reported": 79077
+  },
+  {
+   "id": "C4",
+   "role": "Research: standards",
+   "tier": "medium",
+   "status": "done",
+   "tokens_reported": 84897
+  },
+  {
+   "id": "C5",
+   "role": "Research report",
+   "tier": "medium",
+   "status": "done",
+   "tokens_reported": 88864
+  },
+  {
+   "id": "N1",
+   "role": "Intent classifier",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 156889
+  },
+  {
+   "id": "N2",
+   "role": "Conversation store and rewriter",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 200262
+  },
+  {
+   "id": "N3",
+   "role": "Prompt registry, title context",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 309107
+  },
+  {
+   "id": "N4",
+   "role": "Standards",
+   "tier": "medium",
+   "status": "done",
+   "tokens_reported": 217325
+  },
+  {
+   "id": "N5",
+   "role": "Parser isolation",
+   "tier": "medium",
+   "status": "done",
+   "tokens_reported": 152190
+  },
+  {
+   "id": "N6",
+   "role": "Group-scoped merging",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 197993
+  },
+  {
+   "id": "N7",
+   "role": "Chat service and API",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 403279
+  },
+  {
+   "id": "N8",
+   "role": "Conversation interface",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 244770
+  },
+  {
+   "id": "N9",
+   "role": "Conversation evaluation",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 278122
   }
  ]
 }

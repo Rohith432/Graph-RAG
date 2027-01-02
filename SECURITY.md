@@ -4,9 +4,12 @@ Reviewed and tested on 2027-01-01 (Linux, Python 3.13). The tests are in `backen
 real composition root and HTTP app: `.venv/bin/python -m pytest backend/tests/test_security.py`. Test names start with the
 control id. The review was done inside the project; there has been no external audit.
 
+Conversations and remembered facts were reviewed on 2027-01-02, in `backend/tests/test_security_chat.py` (rows C1 to C7). Three
+defects found there are still open: limit 9.
+
 ## Threat model
 
-**Protected:** documents, questions, the derived graph, the provider key.
+**Protected:** documents, questions, conversations, remembered facts, the derived graph, the provider key.
 
 **Considered:** hostile files and text inside documents; websites open in the same browser (cross-origin requests, DNS
 rebinding); users of this installation reading groups they are not in; a model that returns wrong or manipulated output;
@@ -18,7 +21,7 @@ with text sent to it.
 
 ## Controls
 
-All rows passed on 2027-01-01. "Limit" refers to the next section.
+Rows I1 to Q passed on 2027-01-01, rows C1 to C7 on 2027-01-02. "Limit" refers to the next section.
 
 | Id | Control | What the test shows |
 |---|---|---|
@@ -41,6 +44,13 @@ All rows passed on 2027-01-01. "Limit" refers to the next section.
 | L1 | Logs and audit hold ids and counts | No document text, question or file name, also after errors |
 | B1 | Private, checked backups | Mode 0600; 9 hostile archives refused without changing data |
 | Q | SQL, FTS and oversized input | Hostile strings are treated as data; over-long questions are refused |
+| C1 | Conversations and facts belong to one user | Another user, and an administrator, get the same 404 for a real id as for an invented one on every route and in `POST /query`; saved answers of a conversation are not served to others |
+| C2 | Conversations follow document access | Six dialogues (rewriting, questions back, lists, counts, comparison, themes, recall) give a user the same replies before and after a hidden document arrives. After a revoked group, a deletion or an edit its text is gone from history and export, except limit 9. A group given back restores the answers |
+| C3 | Deletion reaches conversations | Deleted conversation, all of them, expiry and user removal leave no word in any file of the data directory, also when it happens while a question is answered. Limits 7, 10 |
+| C4 | Text that gives orders | "Remember that ..." in a document stores nothing; planted orders in documents and facts change no rights, route or answer; with a provider they stay inside the data block |
+| C5 | Rewrites and intents from a model are checked | Names the reader cannot see, over-long text, markup and wrong types fall back to the local method; a hostile intent stored or deleted no fact in the tested messages. Limits 8, 9 |
+| C6 | Requests on the new routes | Foreign Origin 403, foreign Host 400, no token 401, nothing changed; the export is an attachment with `no-store` and `nosniff`; errors repeat no input; 50 facts per user |
+| C7 | Databases from before conversations | One made by the earlier release keeps all documents, passages, users, jobs and files; deletion then leaves no trace |
 
 ## Known limits
 
@@ -61,16 +71,29 @@ All rows passed on 2027-01-01. "Limit" refers to the next section.
 4. **The sandbox is not a virtual machine.** It can read `/etc` and `/usr`, sees command lines of other processes, and has
    no system-call filter. Do not run the program as root: `/etc/shadow` is then readable to a converter.
 5. **Shared signals.** The index version covers all groups, so it shows that others are active (cache statistics and the usage
-   ledger are for administrators only). A reader can use timing to check whether a guessed text was already processed.
+   ledger are for administrators only). A reader can use timing to check whether a guessed text was already processed. Users
+   with the same groups share saved answers to single questions, and with a provider all users share saved intents: the reply
+   shows a cache hit, or no usage, when somebody asked exactly the same within a day.
    Keyword ranking uses word statistics of the whole corpus, which can change the order of visible passages.
 6. **Poisoning.** A quote proves that a document says something, not that it is true. Slightly edited copies of one file
    count as separate sources.
 7. **After deletion:** vectors of names and questions stay in the cache under the SHA-256 of their text until the embedding
    cache is cleared. A read in progress can keep old pages on disk until it ends. Files are unlinked, not overwritten.
    **Backups keep deleted documents**, and restoring one brings them back with the users of that time. Backups are not
-   signed: restore only your own.
+   signed: restore only your own. Before 2027-01-02, rebuilding the graph could leave text of documents deleted later in free
+   pages of `graphrag.db`; stop the program and run `VACUUM` on that file once to remove what is left.
 8. **Prompt injection is not solved.** Controls I1 to I3 limit what it can do; a document can still bias wording or
-   selection. Real providers were never called, because no key was available.
+   selection. A model can also write any short question back to the user, for example one that asks for a password; it is shown
+   as plain text. Real providers were never called, because no key was available.
+9. **Stored conversations can keep three things after a group is revoked or a document is deleted or edited** (open defects, each
+   with a test marked `xfail`). (a) A question back such as "Do you mean X or Y?" after a question that found no answer keeps
+   the full names. (b) The list of names that a follow-up carried over (`rewrite.carried`) keeps a full name when the user had
+   typed its short form. (c) With a provider, a sentence can repeat a detail from a passage that the model was shown but did
+   not cite; that answer does not go with the passage. Deleting the conversation removes all three.
+10. **What the user typed stays until the conversation is deleted.** Deleting a document does not remove names from questions,
+   titles or remembered facts. Deleting a fact does not remove it from the messages that stated or used it; the reply to
+   "forget ..." says so. A single question outside a conversation can stay in `cache.db` until the cache is cleared. An
+   installation has no limit on the number of conversations: 1,500 with 2,000 turns were listed in 0.1 s and exported in 0.3 s.
 
 ## Dependencies
 

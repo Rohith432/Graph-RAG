@@ -29,6 +29,16 @@ _KINDS: list[tuple[str, frozenset[str]]] = [
     (r"software|products?|tools?|databases?|controllers?|engines?|librar(?:y|ies)|systems?|components?|technolog(?:y|ies)|platforms?|projects?"
      r"|simulators?|applications?|apps?|devices?|machines?|models?|robots?|programs?|solvers?|protocols?|services?", THINGS),
 ]  # fmt: skip
+# Whoever holds one of these leads the whole; "head of sales" does not.
+_TOP_ROLE = re.compile(
+    r"(?:the )?(?:(?:chief executive|managing|executive|general)(?: (?:officer|director|manager))?|ceo|president|director(?:[- ]general)?"
+    r"|head|boss|leader|lead|manager)",
+    re.I,
+)
+_FORMER = re.compile(r"\b(?:former(?:ly)?|ex|previous(?:ly)?|outgoing|retired|until|used to)\b", re.I)
+_NEXT = re.compile(r"\b(?:next|incoming|new|designate|appointed|named|successor|will)\b", re.I)
+# Different relations that answer the same question about who is in charge, or whose it is, now.
+_SAME_QUESTION = (frozenset({"LEADS", "HAS_CEO"}), frozenset({"SUBSIDIARY_OF", "ACQUIRED"}))
 _TITLE_FREE = frozenset(terms("lead leads leader head boss maintainer developer"))
 
 
@@ -81,6 +91,7 @@ class Found:
     """`ends`: the entities (or dates) that answer the question, each with its chain."""
 
     ends: list[tuple[str, State]] = field(default_factory=list)
+    unclear: bool = False  # several holders of one position, and nothing says which of them holds it now
 
 
 class Walker:
@@ -95,6 +106,7 @@ class Walker:
         for form in {*(x.matched_text for x in question.links), *question.names}:
             self.spans += [m.span() for m in re.finditer(rf"(?<!\w){re.escape(form)}(?!\w)", text, re.I)]
         self.asks = read_asks(text, self.spans, question.expects == "when")
+        self.choices = self._choices()
         asked = {t for a in self.asks for t in terms(a.words)}
         # The year is checked against each fact (see _untimely), so the words need not repeat it.
         self.rest = frozenset(
@@ -106,6 +118,15 @@ class Walker:
         self.nested = len(self.asks) > 1 or self.clause is not None
         self.wanted = self._wanted()
         self.plural = wants_list(text)
+
+    def _choices(self) -> frozenset[str]:
+        """ "Which of A and B runs C?": the answer is A or B, although the question names both."""
+        offered = re.search(r"\bwhich (?:one )?of\b", self.q.text, re.I)
+        if not offered or not self.asks:
+            return frozenset()
+        at = {x.entity.id: self.q.text.find(x.matched_text) for x in self.q.links}
+        found = frozenset(i for i, start in at.items() if offered.end() <= start < self.asks[0].start)
+        return found if 1 < len(found) < len(at) else frozenset()
 
     def _wanted(self) -> frozenset[str] | None:
         text = self.q.text
@@ -159,7 +180,12 @@ class Walker:
         if self.q.expects == "number" or not self.entities:
             return Found()
         best: dict[str, State] = {}
-        anchors = [(x.entity.id, s) for x in self.q.links for s in self.spans if self.q.text[slice(*s)] == x.matched_text]
+        anchors = [
+            (x.entity.id, s)
+            for x in self.q.links
+            for s in self.spans
+            if self.q.text[slice(*s)] == x.matched_text and x.entity.id not in self.choices
+        ]
         if self.asks:
             for entity, span in anchors:
                 self._walk([State(entity, seen=frozenset({entity}))], nesting(self.asks, self.q.text, span), best)
@@ -261,16 +287,20 @@ class Walker:
                     return
                 cost += 0.3
         literal = a.literal and state.at == a.object
-        if literal != (self.q.expects == "when") or state.at in self.q.linked_ids:
+        if literal != (self.q.expects == "when") or (
+            state.at not in self.choices if self.choices else state.at in self.q.linked_ids
+        ):
             return
         kind = self.entities[state.at].type if state.at in self.entities else None
         if not literal and (kind is None or (self.wanted and kind not in self.wanted)):
             return
         names = [t for n in self.q.names for t in terms(n)]
-        if any(t not in near | far and not any(t in terms(x.matched_text) for x in self.q.links) for t in names):
+        if not self.choices and any(
+            t not in near | far and not any(t in terms(x.matched_text) for x in self.q.links) for t in names
+        ):
             return
         for x in self.q.links:  # every name in the question has to play a part
-            if x.entity.id not in state.seen and not terms(x.matched_text) <= near:
+            if x.entity.id not in state.seen | self.choices and not terms(x.matched_text) <= near:
                 if not terms(x.matched_text) <= far:
                     return
                 cost += 0.2
@@ -342,7 +372,57 @@ class Walker:
             name = terms(self.name(end))
             if not any(name <= terms(self.name(k)) or terms(self.name(k)) <= name for k, _ in kept if k in self.entities):
                 kept.append((end, state))
-        return Found(kept)
+        return self._holders(kept) or Found(kept)
+
+    def _holders(self, kept: list[tuple[str, State]]) -> Found | None:
+        """Who leads or owns it now, from every relation that says so and every readable document, not only the best passages."""
+        steps = kept[0][1].steps
+        if len(self.asks) != 1 or len(steps) > 1 or kept[0][1].bridge or self.q.tense != "now" or self.q.at or self.choices:
+            return None
+        found, entered_at_object = steps[0]
+        family = next((f for f in _SAME_QUESTION if found.relation in f and f & set(self.asks[0].ends)), None)
+        anchor = found.object_id if entered_at_object else found.subject_id
+        if family is None or anchor is None:
+            return None
+        ask, facts = self.asks[0], {a.id: a for _, s in kept for a, _ in s.steps}
+        for a in self.graph.assertions(self.groups, entity_ids={anchor}, relations=set(family & set(ask.ends))):
+            if a.relation in family & set(ask.ends) and a.id not in facts and (trusted := self.sources.trusted(a)):
+                facts[a.id] = trusted
+        holders: dict[str, tuple[Assertion, bool]] = {}
+        for a in sorted(facts.values(), key=lambda a: (-a.support, a.relation != next(iter(ask.ends)), a.id)):
+            at_object = ask.ends.get(a.relation) == "S"
+            here, there = (a.object_id, a.subject_id) if at_object else (a.subject_id, a.object_id)
+            if here != anchor or not there or there not in self.entities or a.polarity == "negative" or not _sole(a):
+                continue
+            if not self.titled(a, ask) or self.rest - terms(f"{a.raw_predicate} {a.role or ''} {a.evidence[0].quote}"):
+                continue
+            name = terms(self.name(there))
+            twin = next((k for k in holders if name <= terms(self.name(k)) or terms(self.name(k)) <= name), None)
+            if twin is None or _start(a) > _start(holders[twin][0]):
+                holders[twin or there] = (a, at_object)
+        if not holders or (len(holders) == 1 and _sole(found)):
+            return None
+        gone = {k for k, (a, _) in holders.items() if ended(a)}
+        for k in holders:
+            for a in self.graph.assertions(self.groups, entity_ids={k}, relations={"SUCCEEDED_BY"}):
+                if (
+                    a.relation == "SUCCEEDED_BY"
+                    and a.subject_id == k
+                    and a.object_id in holders
+                    and a.polarity == "positive"
+                    and a.status != "superseded"
+                ):
+                    gone.add(k)
+        current = {k: v for k, v in holders.items() if k not in gone} or holders
+        # One position has one holder: whoever took it later replaced the others, when every source gives a date.
+        starts = [_start(a) for a, _ in current.values()]
+        if all(starts) and len({a.relation for a, _ in current.values()}) == 1 and starts.count(max(starts)) == 1:
+            current = {k: v for k, v in current.items() if _start(v[0]) == max(starts)}
+        ranked = sorted(
+            current.items(), key=lambda kv: (not is_next(kv[1][0]), _negative(_start(kv[1][0])), -kv[1][0].support, kv[0])
+        )
+        ends = [(k, State(k, steps=((a, at_object),), seen=frozenset({anchor, k}))) for k, (a, at_object) in ranked[:4]]
+        return Found(ends, unclear=len(ends) > 1)
 
     def holds_wanted(self, text: str) -> bool:
         """Does the text name a thing of the kind asked for that the question does not name?"""
@@ -398,6 +478,27 @@ class Walker:
             return None
         cost, _, _, a = min(found, key=lambda f: f[:3])
         return a.polarity != "negative" and cost < 0.5, a
+
+
+def _sole(a: Assertion) -> bool:
+    return a.role is None or bool(_TOP_ROLE.fullmatch(a.role.strip()))
+
+
+def _start(a: Assertion) -> str:
+    return a.valid_from or ""
+
+
+def _negative(date: str) -> tuple[int, ...]:
+    """Sort key that puts the latest date first and no date last."""
+    return tuple(-int(p) for p in date.split("-") if p.isdigit()) or (0,)
+
+
+def ended(a: Assertion) -> bool:
+    return a.status == "superseded" or bool(a.valid_to) or bool(_FORMER.search(f"{a.raw_predicate} {a.role or ''}"))
+
+
+def is_next(a: Assertion) -> bool:
+    return bool(_NEXT.search(f"{a.raw_predicate} {a.role or ''}"))
 
 
 def _other(end: str) -> str:

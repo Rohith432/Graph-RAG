@@ -276,3 +276,18 @@ def test_speed_and_no_regex_blowup(local):
         start = time.perf_counter()
         local.classify(message, has_history=True)
         assert time.perf_counter() - start < 0.25
+
+
+@pytest.mark.parametrize(
+    ("message", "expected"),
+    [
+        ("Does Alder Mutual belong to it too?", True),
+        ("where was it before that?", True),
+        ("Since when has that company been trading?", True),
+        ("Which valve was involved?", True),
+        ("Is it possible to visit Alder Mutual?", False),
+        ("When Alder Mutual was sold, who bought it?", False),
+    ],
+)
+def test_words_that_point_back(local, message, expected):
+    assert local.classify(message, has_history=True).needs_history is expected

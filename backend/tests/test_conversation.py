@@ -396,6 +396,96 @@ def test_fresh_cases():
     assert len(failed) <= 3, "\n".join(failed)
 
 
+# ---------- rewriting: counts, topics and shared names ----------
+BOUGHT = (
+    "Which companies did Harborlight acquire?",
+    "1 found in the documents: Tidewater Foods was acquired by Harborlight Logistics.",
+)
+PUMPS = ("Who services the pumps at Larkspur?", "“Bluefin Robotics services them, says Jonas Weber of Northgate Capital.”")
+
+
+@pytest.mark.parametrize(
+    "asked, shown, message, expected",
+    [
+        (*BOUGHT, "How many of them are there?", "How many companies did Harborlight acquire?"),
+        (*BOUGHT, "And how many is that in total?", "How many companies did Harborlight acquire?"),
+        ("List all products made by Larkspur", "Orion Scanner and Vela Pump.", "how many are there?",
+         "How many products made by Larkspur are there?"),
+        (*QUILLON, "How many are there?", "How many people founded Quillon?"),
+        (*PUMPS, "How many of them are there?", "How many pumps at Larkspur are there?"),
+        (*PUMPS, "Back to those pumps - how many are there?", "How many pumps at Larkspur are there?"),
+        (*PUMPS, "And who made them?", "And who made the pumps at Larkspur?"),
+        # a passage that is quoted mentions others by the way
+        ("Who founded Tidewater?", "“Northgate Capital audited Tidewater Foods.”", "Who is its chief financial officer?",
+         "Who is Tidewater Foods' chief financial officer?"),
+        ("Who became head of Tidewater?", "“Tidewater Foods, a Leeds firm, named Maria Chen as its head.”", "Where did she study?",
+         "Where did Maria Chen study?"),
+        ("Which products does Larkspur sell?", "Larkspur Energy sells the Vela Pump.", "Does Bluefin belong to it?",
+         "Does Bluefin belong to Larkspur Energy?"),
+        ("Which of Ana Ruiz and Tom Okafor runs Quillon?", "Quillon Systems is led by Tom Okafor.", "Where was that person born?",
+         "Where was Tom Okafor born?"),
+    ],
+)  # fmt: skip
+def test_counts_and_pronouns_follow_the_topic(asked, shown, message, expected):
+    got = rewriter().rewrite(message, NEEDS, [turn(1, asked, shown)], [], ANN)
+    assert (got.standalone, got.clarify) == (expected, None)
+
+
+def test_names_in_quoted_passages_do_not_enter_the_focus():
+    ids = {e.name: i for i, e in DEV_WORLD.items()}
+    facts = [
+        Assertion(id=n, subject_id=ids[n], subject=n, relation="OTHER", raw_predicate="", object="", literal=True)
+        for n in ("Northgate Capital", "Maria Chen")
+    ]
+    result = RetrievalResult(question="q", mode="local", assertions=facts)
+    shown = answer("Maria Chen leads it [1]. “Northgate Capital audited it.” [2]")
+    assert rewriter().focus(result, shown, []) == [ids["Maria Chen"]]
+
+
+class Facts(Graph):
+    """`told`: entity name -> what the documents say about it."""
+
+    def __init__(self, names, told):
+        super().__init__(default=names)
+        self.told = {next(i for i, e in names.items() if e.name == name): text for name, text in told.items()}
+
+    def assertions(self, groups, *, entity_ids=None, **_):
+        return []
+
+    def mentions(self, entity_id, groups, limit=50):
+        return [{"context": self.told.get(entity_id, "")}]
+
+
+def test_a_shared_surname_asks_back_and_a_description_settles_it():
+    names = world(PERSON="Olga Brenner|Felix Brenner|O. Brenner", ORGANIZATION="Alder Institute")
+    told = {"Olga Brenner": "Olga Brenner teaches at the Alder Institute.", "Felix Brenner": "Felix Brenner runs a ferry."}
+    r = make_rewriter(settings(), None, Facts(names, told), None)
+    first = turn(1, "What is the Alder Institute?", "A school.")
+    got = r.rewrite("Where was Brenner born?", Intent(), [first], [], ANN)
+    assert got.clarify == "Do you mean Olga Brenner or Felix Brenner?" and got.options == ["Olga Brenner", "Felix Brenner"]
+    asked = turn(2, "Where was Brenner born?", got.clarify)
+    for message in ("The one who teaches at the institute", "Olga", "the first one"):
+        assert r.rewrite(message, NEEDS, [first, asked], [], ANN).standalone == "Where was Olga Brenner born?", message
+    known = turn(2, "Who runs the ferry?", "Felix Brenner runs it.")
+    assert r.rewrite("Where was Brenner born?", Intent(), [first, known], [], ANN).standalone == "Where was Felix Brenner born?"
+    for message in ("Where was Olga Brenner born?", "Which Brenner runs a ferry?"):
+        assert not r.rewrite(message, Intent(), [first], [], ANN).changed
+
+
+def test_two_names_answer_a_question_about_two_pronouns():
+    asked = turn(1, "How much did they pay for it?", "What do you mean by “they”?")
+    got = rewriter().rewrite("I mean Harborlight buying Tidewater", NEEDS, [asked], [], ANN)
+    assert got.standalone == "How much did Harborlight Logistics pay for Tidewater Foods?"
+
+
+def test_part_of_an_earlier_name_is_completed():
+    names = world(ORGANIZATION="Alder Institute for Tides|Fenwick Board", PERSON="Olga Brenner")
+    got = make_rewriter(settings(), None, Graph(default=names), None).rewrite(
+        "Which teams does the institute have?", Intent(), [turn(1, "Who runs the Alder Institute for Tides?", "Olga Brenner runs it.")], [], ANN
+    )  # fmt: skip
+    assert got.standalone == "Which teams does the Alder Institute for Tides have?"
+
+
 # ---------- rewriting: rules the cases do not cover ----------
 def test_message_that_needs_no_history_is_returned_as_it_is():
     got = rewriter().rewrite("  When was it founded? ", Intent(), [turn(1, *TW_LEEDS)], [], ANN)

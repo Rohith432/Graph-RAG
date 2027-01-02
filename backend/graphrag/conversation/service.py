@@ -19,6 +19,7 @@ from ..models import Answer, Intent, Principal, QueryResponse, RetrievalResult, 
 from ..pipeline import Pipeline
 from ..retrieval.text import content_terms
 from . import replies
+from .rewrite import rests_on_pronoun
 
 # Thanks and help requests between two questions do not use up the history.
 _READ_BACK = 4
@@ -121,7 +122,8 @@ class ChatService:
             return Rewrite(original=question, standalone=question)
         asked = [t for t in turns if t.intent.gate == "question"][-self.settings.history_turns :]
         rewrite = self.rewriter.rewrite(question, intent, asked, facts, principal)
-        if rewrite.clarify and searchable and not asked:  # nothing to choose between, and words of its own to search for
+        # "Who leads the company?" has words of its own to search for; "How much did they pay for it?" is about nothing yet.
+        if rewrite.clarify and searchable and not asked and not rewrite.options and not rests_on_pronoun(question):
             return rewrite.model_copy(update={"clarify": None})
         return rewrite
 

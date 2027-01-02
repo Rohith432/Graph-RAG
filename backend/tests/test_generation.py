@@ -15,6 +15,7 @@ from graphrag.models import (
     Entity,
     Evidence,
     GraphPath,
+    Intent,
     LinkedEntity,
     LLMResult,
     Principal,
@@ -400,3 +401,185 @@ def test_global_map_calls_are_capped():
     assert a.abstained and len(llm.calls) == 4
     assert all(tokens(c["user"]) < 400 for c in llm.calls)
     assert json.dumps(llm.calls[0]["schema"])
+
+
+# ---------- who it is now, what is really stated, and lists ----------
+class Small:
+    """A graph made of (subject, type, relation, object, type, quote, extra) rows; every quote is a document of its own."""
+
+    def __init__(self, *rows):
+        self.known, self.facts, self.chunks = {}, [], []
+        for n, (s, s_type, relation, o, o_type, quote, extra) in enumerate(rows, 1):
+            for name, kind in ((s, s_type), (o, o_type)):
+                self.known.setdefault(name, Entity(id=f"n-{name}", type=kind, name=name, mention_count=1))
+            self.chunks.append(Chunk(id=f"k{n}", document_id=f"w{n}", ordinal=0, text=quote, sha256=f"s{n}"))
+            evidence = Evidence(id=f"v{n}", assertion_id=f"b{n}", document_id=f"w{n}", document_title=f"Report {n}", chunk_id=f"k{n}",
+                                quote=quote, confidence=0.9, extractor="hand")  # fmt: skip
+            words = {"raw_predicate": relation.lower(), **extra}
+            self.facts.append(Assertion(id=f"b{n}", subject_id=f"n-{s}", subject=s, relation=relation, object_id=f"n-{o}", object=o,
+                                        evidence=[evidence], **words))  # fmt: skip
+
+    def entities(self, groups):
+        return {e.id: e for e in self.known.values()}
+
+    def conflicts(self, groups, entity_ids=None):
+        return []
+
+    def assertions(self, groups, *, entity_ids=None, relations=None, **_):
+        return [
+            a for a in self.facts
+            if (entity_ids is None or {a.subject_id, a.object_id} & entity_ids) and (relations is None or a.relation in relations)
+        ]  # fmt: skip
+
+    def ask(self, question, *, texts=(), route="lookup"):
+        extra = [Chunk(id=f"x{i}", document_id=f"y{i}", ordinal=0, text=t, sha256=f"y{i}") for i, t in enumerate(texts)]
+        links = [
+            LinkedEntity(entity=e, matched_text=e.name, method="exact", score=1)
+            for e in self.known.values()
+            if e.name in question
+        ]
+        result = RetrievalResult(
+            question=question, mode="local", entities=links, top_dense_score=0.7, term_coverage=0.8,
+            chunks=[ScoredChunk(chunk=c, document_title=f"Report {c.id[1:]}", score=1) for c in [*self.chunks, *extra]],
+            assertions=[a for a in self.facts if {a.subject_id, a.object_id} & {x.entity.id for x in links}],
+        )  # fmt: skip
+        return make_generator(Settings(_env_file=None), None, self).answer(result, ME, Intent(route=route))
+
+
+RUNS = ("Ada Brook", "PERSON", "LEADS", "Varnholt Mills", "ORGANIZATION", "Ada Brook has run Varnholt Mills for years.", {})
+NEXT = ("Varnholt Mills", "ORGANIZATION", "HAS_CEO", "Cem Dural", "PERSON",
+        "On 3 May 2024 Varnholt Mills named Cem Dural as its next chief executive.", {"raw_predicate": "next chief executive of"})  # fmt: skip
+
+
+def dated(name, **extra):
+    return ("Varnholt Mills", "ORGANIZATION", "HAS_CEO", name, "PERSON", f"{name} is chief executive of Varnholt Mills.", extra)
+
+
+@pytest.mark.parametrize(
+    "question", ["Who runs Varnholt Mills?", "Who leads Varnholt Mills?", "Who is in charge of Varnholt Mills?"]
+)
+def test_a_change_of_leader_shows_both_with_sources(question):
+    text = Small(RUNS, NEXT).ask(question).text
+    assert "Ada Brook" in text and "Cem Dural" in text and "do not make clear" in text
+    assert "Report 1" in text and "Report 2" in text and "3 May 2024" in text and "next chief executive" in text
+
+
+@pytest.mark.parametrize(
+    ("rows", "now", "gone"),
+    [
+        ([dated("Ada Brook", valid_from="2011"), dated("Cem Dural", valid_from="2024-05")], "Cem Dural", "Ada Brook"),
+        ([RUNS, dated("Cem Dural", valid_from="2011", valid_to="2020")], "Ada Brook", "Cem Dural"),
+        ([(*RUNS[:6], {"raw_predicate": "former head of"}), dated("Cem Dural")], "Cem Dural", "Ada Brook"),
+        ([(*RUNS[:6], {"role": "head of sales"}), dated("Cem Dural")], "Cem Dural", "Ada Brook"),
+    ],
+)
+def test_dates_status_and_wording_settle_who_it_is_now(rows, now, gone):
+    text = Small(*rows).ask("Who runs Varnholt Mills?").text
+    assert now in text and gone not in text
+
+
+def test_owners_from_two_relations_are_considered_together():
+    bought = ("Peel Group", "ORGANIZATION", "ACQUIRED", "Varnholt Mills", "ORGANIZATION", "Peel Group bought Varnholt Mills.", {})
+    part = (
+        "Varnholt Mills",
+        "ORGANIZATION",
+        "SUBSIDIARY_OF",
+        "Oster Trust",
+        "ORGANIZATION",
+        "Varnholt Mills belongs to Oster Trust.",
+        {},
+    )
+    text = Small(bought, part).ask("Who owns Varnholt Mills?").text
+    assert "Peel Group" in text and "Oster Trust" in text
+
+
+@pytest.mark.parametrize(
+    ("question", "sentence"),
+    [
+        ("Who founded Varnholt Mills?", "An audit found that Varnholt Mills had paid Lena Voss twice."),
+        ("Who founded Varnholt Mills?", "Organisation: Varnholt Mills; Category: Founding member; Contact: Lena Voss"),
+        ("When was Varnholt Mills founded?", "Varnholt Mills has been a founding member of the guild since 2014."),
+        ("Who is the chief financial officer of Varnholt Mills?", "Lena Voss is the chief operating officer of Varnholt Mills."),
+        ("Who is the chief financial officer of Varnholt Mills?", "Name: Lena Voss; Organisation: Peel Group; Role: Chief financial officer"),
+    ],
+)  # fmt: skip
+def test_sentences_that_only_share_words_are_no_answer(question, sentence):
+    peel = (
+        "Peel Group",
+        "ORGANIZATION",
+        "PARTNERS_WITH",
+        "Varnholt Mills",
+        "ORGANIZATION",
+        "Peel Group partners with Varnholt Mills.",
+        {},
+    )
+    assert Small(peel).ask(question, texts=[sentence]).abstained
+
+
+@pytest.mark.parametrize(
+    ("question", "sentence"),
+    [
+        ("Who founded Varnholt Mills?", "Varnholt Mills was set up and established by Lena Voss."),
+        ("Who is the chief financial officer of Varnholt Mills?", "Lena Voss is finance director of Varnholt Mills."),
+        ("Who led the Varnholt Mills inquiry into the loss of dye?",
+         "The inquiry was led by Lena Voss, with help from Ravi Holt of the Oster Trust. It concerned Varnholt Mills."),
+    ],
+)  # fmt: skip
+def test_sentences_that_state_it_in_other_words_still_answer(question, sentence):
+    text = Small(RUNS, ("Oster Trust", "ORGANIZATION", "USES", "Blue Dye", "PRODUCT", "Oster Trust uses Blue Dye.", {})).ask(
+        question, texts=[sentence]
+    ).text  # fmt: skip
+    assert "Lena Voss" in text
+
+
+def test_a_quote_begins_where_its_pronoun_is_explained():
+    story = "People think that Varnholt Mills runs the looms at Ashby. It does not. It made them."
+    assert "Varnholt Mills runs the looms" in Small(RUNS).ask("Who made the looms at Ashby?", texts=[story]).text
+
+
+LOOM = (
+    "Varnholt Mills",
+    "ORGANIZATION",
+    "OTHER",
+    "Loomer 2",
+    "PRODUCT",
+    "Varnholt Mills sells Loomer 2.",
+    {"raw_predicate": "sells"},
+)
+LINE = ("Loomer 2", "PRODUCT", "SUCCEEDED_BY", "Loomer 3", "PRODUCT", "Loomer 2 was followed by Loomer 3.", {})
+RIVAL = ("Loomer 2", "PRODUCT", "SUCCEEDED_BY", "Spinfast", "PRODUCT", "Many users replaced Loomer 2 with Spinfast.", {})
+SUPPLIED = ("Bale Press", "PRODUCT", "OTHER", "Varnholt Mills", "ORGANIZATION", "Bale Press is supplied by Varnholt Mills.",
+            {"raw_predicate": "supplied by"})  # fmt: skip
+BUYS = (
+    "Varnholt Mills",
+    "ORGANIZATION",
+    "OTHER",
+    "Oil Can",
+    "PRODUCT",
+    "Varnholt Mills ordered Oil Can.",
+    {"raw_predicate": "ordered"},
+)
+
+
+@pytest.mark.parametrize(
+    "question", ["List all products made by Varnholt Mills", "Which products does Varnholt Mills offer?", "What products does Varnholt Mills sell?"]
+)  # fmt: skip
+def test_products_are_listed_from_any_relation_that_offers_them(question):
+    answer = Small(LOOM, LINE, RIVAL, SUPPLIED, BUYS).ask(question, route="list")
+    assert all(name in answer.text for name in ("Loomer 2", "Loomer 3", "Bale Press", "3 found"))
+    assert "Spinfast" not in answer.text and "Oil Can" not in answer.text
+
+
+def test_two_words_for_one_relation_make_one_list_and_a_fuller_list_is_quoted():
+    bought = ("Peel Group", "ORGANIZATION", "ACQUIRED", "Varnholt Mills", "ORGANIZATION", "Peel Group bought Varnholt Mills.", {})
+    other = ("Carder Ltd", "ORGANIZATION", "USES", "Loomer 2", "PRODUCT", "Carder Ltd uses Loomer 2.", {})
+    text = "Peel Group has two subsidiaries: Varnholt Mills and Carder Ltd."
+    answer = Small(bought, other).ask("Which subsidiaries does Peel Group own?", texts=[text], route="list")
+    assert "1 found" in answer.text and "Carder Ltd" in answer.text
+
+
+def test_one_of_two_named_people_can_be_the_answer():
+    answer = Small(RUNS, ("Cem Dural", "PERSON", "WORKS_FOR", "Varnholt Mills", "ORGANIZATION", "Cem Dural works for Varnholt Mills.", {})).ask(
+        "Which of Ada Brook and Cem Dural runs Varnholt Mills?"
+    )  # fmt: skip
+    assert "Ada Brook" in answer.text and "Cem Dural" not in answer.text

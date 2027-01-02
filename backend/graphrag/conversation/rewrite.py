@@ -8,12 +8,16 @@ from __future__ import annotations
 import logging
 import re
 from dataclasses import dataclass
+from itertools import pairwise
 from typing import Any
 
 from .. import prompts
 from ..config import Settings
+from ..generation.chain import kinds_of, wants_list
 from ..generation.evidence import gives_orders
 from ..generation.llm_generator import fenced, neutral
+from ..generation.statements import expresses, intents_of
+from ..generation.text import terms
 from ..interfaces import LLM, GraphStore, Retriever
 from ..models import Answer, Entity, Intent, Principal, RetrievalResult, Rewrite, Turn, UserFact
 from ..retrieval.linking import NameIndex
@@ -34,7 +38,10 @@ THING = ORG | MADE | {"EVENT", "WORK"}
 VAGUE = PLACE | {"CONCEPT"}  # "it" is rarely a place or an idea when something more definite was named
 
 NOUNS: dict[str, Types] = {
-    **dict.fromkeys("company firm business organisation organization supplier vendor startup employer bank agency".split(), ORG),
+    **dict.fromkeys(
+        "company firm business organisation organization supplier vendor startup employer bank agency".split(),
+        ORG,
+    ),
     **dict.fromkeys("person man woman guy lady".split(), PERSON),
     **dict.fromkeys("city town country place region location".split(), PLACE),
     **dict.fromkeys("project programme program initiative".split(), frozenset({"PROJECT"})),
@@ -43,31 +50,32 @@ NOUNS: dict[str, Types] = {
     **dict.fromkeys("book report paper article study handbook".split(), frozenset({"WORK"})),
 }
 _PLURALS = {n[:-1] + "ies" if n.endswith("y") and n != "guy" else n + "s": n for n in NOUNS} | {"people": "person"}
-_NOUN = "|".join(sorted([*NOUNS, *_PLURALS], key=len, reverse=True))
+NOUN_WORDS = "|".join(sorted([*NOUNS, *_PLURALS], key=len, reverse=True))
 # Words that say what kind of thing is meant: only an organisation has a CEO, only a person was born.
 _HINTS: list[tuple[Types, re.Pattern[str]]] = [
     (PERSON, re.compile(r"\b(?:born|stud(?:y|ied)|hired|career|education|salary|job)\b", re.I)),
     (ORG, re.compile(
-        r"\b(?:c[eftoi]o|chief \w+|founders?|founded|chair(?:man|woman|person)?|employees|staff|headcount|headquarter(?:s|ed)|hq"
+        r"\b(?:c[eftoi]o|based|chief \w+|founders?|founded|chair(?:man|woman|person)?|employees|staff|headcount|headquarter(?:s|ed)|hq"
         r"|head (?:office|of \w+)|offices?|revenue|turnover|profits?|subsidiar(?:y|ies)|competitors?|customers|clients"
         r"|shareholders|investors)\b", re.I)),
     (frozenset({"EVENT"}), re.compile(r"\b(?:held|attend(?:ed|ees)?|took place|venue)\b", re.I)),
     (frozenset({"PROJECT"}), re.compile(r"\b(?:deadline|milestones?|budget|scope|sponsor)\b", re.I)),
+    (MADE | {"WORK"}, re.compile(r"\b(?:com(?:e|es|ing) out|came out)\b", re.I)),
     (MADE, re.compile(r"\b(?:price|costs?|versions?|releas(?:e|ed)|licen[cs]e|open[- ]source|launched)\b", re.I)),
 ]  # fmt: skip
 
 _ORDINALS = {"first": 0, "1st": 0, "former": 0, "second": 1, "2nd": 1, "latter": 1, "third": 2, "3rd": 2, "fourth": 3,
              "fifth": 4, "last": -1}  # fmt: skip
 _ORDINAL = re.compile(
-    rf"\bthe (?P<ord>{'|'.join(_ORDINALS)}|other)(?: (?P<noun>one|{_NOUN})\b(?! (?:to|that|which|of|in)\b)"
+    rf"\bthe (?P<ord>{'|'.join(_ORDINALS)}|other)(?: (?P<noun>one|{NOUN_WORDS})\b(?! (?:to|that|which|of|in)\b)"
     r"|(?=['’]s\b|\s*[?.!,]|\s*$|\s+(?:is|was|do|does|did|has|cost|based)\b))",
     re.I,
 )
 # "the company that bought X" and "the company in Leeds" explain themselves; "that company in Leeds" points back.
 _NOUN_PHRASE = re.compile(
-    rf"\b(?:(?:this|that|these|those|the same|said)(?: [\w-]+)??|the) (?P<noun>{_NOUN})\b", re.I
+    rf"\b(?:(?:this|that|these|those|the same|said)(?: [\w-]+)??|the) (?P<noun>{NOUN_WORDS})\b", re.I
 )  # fmt: skip
-_POINTER = re.compile(rf"\b(?:this|that|these|those|the other) (?:ones?|{_NOUN})\b", re.I)
+_POINTER = re.compile(rf"\b(?:this|that|these|those|the other) (?:ones?|{NOUN_WORDS})\b", re.I)
 _DESCRIBED = re.compile(r"\s+(?:that|which|who|whose|where|called|named|behind|of|in|with|from|for)\b", re.I)
 _OBJECT_HER = r"(?:to|in|at|from|with|about|for|on|and|or|by|before|after|when|now|first|as)\b"
 _PRONOUN = re.compile(
@@ -118,6 +126,28 @@ _AUX = re.compile(r"\b(?:do|does|did|is|are|was|were|has|have|had|can|could|will
 _WH = re.compile(r"^(?:what|when|where|why|how|who|whom|which)\b", re.I)
 _ABOUT = frozenset("compare overview summary summarise summarize know info information details introduce more".split())
 _CLARIFYING = re.compile(r"^(?:Do you mean .+|Which \w+ do you mean|Who do you mean|What do you mean by .+)\?$")
+# "Which companies did X buy?" - "How many are there?": the same list again, as a count.
+_COUNT_BACK = re.compile(
+    r"(?:^|[\s,;:–-])(?:how many(?: of (?:them|these|those))?(?: (?:are|were) (?:there|they|these|those|that))?(?: (?:in total|altogether|in all))?"
+    r"|(?:and |so )?how many (?:is|was) (?:that|it)(?: (?:in total|altogether|in all))?|count (?:them|these|those)(?: (?:all|up))?)$",
+    re.I,
+)
+_LIST_REQUEST = re.compile(
+    r"^(?:(?:please|can you|could you|now)\s+)*(?:list|name|enumerate|(?:show|give|tell|find)(?: me)?)\s+(?:(?:all|every|each|of|the|a list of)\s+)*",
+    re.I,
+)
+_PLURAL = r"[a-z][\w-]*[^\Wsui]s|people|children|staff"
+# "the turbines at Alder Bay": several things that are no entity, named by way of one that is.
+_GROUP_PHRASE = re.compile(
+    rf"\b(?:the |these |those )?(?P<noun>(?:[a-z][\w-]* )?(?:{_PLURAL})) (?:at|in|of|on|from|by|for|made by|used by) (?:the )?$"
+)
+_SAME_NOUN = re.compile(r"\b(?P<the>the|that|this|those|these) (?P<noun>(?:[a-z][\w-]* )?[a-z][\w-]+)\b")
+_QUOTE = re.compile(r"“[^”]*”?")
+_DESCRIBED_ONE = re.compile(
+    _LEAD
+    + r"(?:i mean(?:t)? )?the (?:one|person|man|woman|company|other one) (?P<which>(?:who|that|which|at|in|from|with|of)\b.+)$",
+    re.I,
+)
 _ONLY_LISTED = re.compile(r"^[\s,;&]*(?:and|or|as well as|plus)?\s*(?:the|both)?\s*$", re.I)
 _CAPITALISED = re.compile(r"[A-Z0-9][\w&+#-]*(?:\s+(?:&\s+)?[A-Z0-9][\w&+#-]*)*")
 
@@ -167,6 +197,22 @@ def _slots(facts: list[UserFact]) -> dict[str, tuple[str, str]]:
     return out
 
 
+def rests_on_pronoun(message: str) -> bool:
+    """'How much did they pay for it?' names nothing at all; 'Is she the CEO of Acme?' does."""
+    named = any(m.start() and m[0] != "I" for m in _CAPITALISED.finditer(message))
+    return not named and any(m["thing"] or m["group"] or m["person"] for m in _PRONOUN.finditer(message))
+
+
+def _sought(question: str) -> Types | None:
+    """Kinds of thing that the answer to this question is."""
+    if re.search(r"\bwho(?:m|se)?\b", question, re.I):
+        return PERSON | ORG
+    if re.search(r"\bwhere\b", question, re.I):
+        return PLACE
+    head = re.search(r"\b(?:which|what|list|name)\s+((?:[a-z-]+\s+){0,3}[a-z-]+)", question)
+    return kinds_of(re.split(r"\b(?:is|are|was|were|does|do|did|has|have|had|that|of|at|in|by)\b", head[1])[0]) if head else None
+
+
 def _words(text: str) -> str:
     return f" {' '.join(t.norm for t in tokens(text))} "
 
@@ -174,9 +220,38 @@ def _words(text: str) -> str:
 class _Names(NameIndex):
     """The names one reader can see, and all of them as one searchable text."""
 
-    def __init__(self, entities: dict[str, Entity]):
+    def __init__(self, entities: dict[str, Entity], graph: GraphStore, groups: frozenset[str]):
         super().__init__(entities)
+        self._graph, self._groups = graph, groups
+        self.surnames: dict[str, list[Entity]] = {}
+        self._main: dict[str, Entity] = {}
+        for e in entities.values():
+            if e.type == "PERSON" and len(e.name.split()) > 1:
+                self.surnames.setdefault(e.name.split()[-1].casefold(), []).append(e)
+            known = self._main.get(e.name.casefold())
+            if known is None or (e.mention_count, e.id) > (known.mention_count, known.id):
+                self._main[e.name.casefold()] = e
+        for surname, people in self.surnames.items():  # "T. Lee" is no third person beside Tom Lee and Ann Lee
+            first = [e.name.split()[0].rstrip(".").casefold() for e in people]
+            self.surnames[surname] = [
+                e for e, f in zip(people, first, strict=True) if len(f) > 1 or not any(o != f and o[0] == f for o in first)
+            ]
         self.all_names = "|".join(_words(n) for e in entities.values() for n in (e.name, *e.aliases))
+
+    def main(self, entity: Entity) -> Entity:
+        """One name can be two entities when extraction typed it in two ways; the one seen more often is the real one."""
+        return self._main.get(entity.name.casefold(), entity)
+
+    def neighbours(self, entity_id: str) -> set[str]:
+        facts = self._graph.assertions(self._groups, entity_ids={entity_id}, with_evidence=False)
+        return {i for a in facts for i in (a.subject_id, a.object_id) if i and i != entity_id}
+
+    def said_about(self, entity_id: str) -> set[str]:
+        """Words around an entity in the documents, to recognise it by a description."""
+        facts = self._graph.assertions(self._groups, entity_ids={entity_id})
+        texts = [s for a in facts for s in (a.subject, a.object, a.raw_predicate, a.role or "", *(e.quote for e in a.evidence))]
+        texts += [m["context"] for m in self._graph.mentions(entity_id, self._groups)]
+        return {t.norm for s in texts for t in tokens(s)}
 
 
 class _NoEmbedding:
@@ -226,7 +301,8 @@ class _Past:
 
     text: str  # its standalone question
     asked: list[_Mention]
-    answered: list[_Mention]  # named by the answer and not by the question
+    answered: list[_Mention]  # given by the answer, and not named by the question
+    quoted: list[_Mention]  # named only in passages that the answer quotes: background, never what "it" means
     answer: str
     parallel: bool  # `answered` has positions in `answer`
     stray_name: bool  # the question names something unknown, so an older topic is not what "it" means
@@ -240,8 +316,19 @@ class _Past:
             rest = rest[: m.start] + " " + rest[m.end :]
         return bool(self.asked) and all(t.norm in STOPWORDS or t.norm in _ABOUT for t in tokens(rest))
 
-    def tiers(self) -> list[list[_Mention]]:
-        return [self.asked, self.answered] if self.about else [self.answered, self.asked]
+    def tiers(self, single: bool = False) -> list[list[_Mention]]:
+        """The answer itself, then the topic, then what the answer mentions besides."""
+        sought = _sought(self.text)
+        given = [m for m in self.answered if sought is None or m.entity.type in sought]
+        besides = [m for m in self.answered if m not in given]
+        if self.about or (single and wants_list(self.text)):  # "it" is not one item of a list
+            return [self.asked, self.answered]
+        if single and given and re.search(r"\bwho\b", self.text, re.I):
+            # "Who uses Birch?" - "Acme does.": "it" is Birch. Between two firms, it is the one just given.
+            fits = THING if any(m.entity.type in THING for m in self.asked) else frozenset()
+            if fits and not any(m.entity.type in ORG for m in self.asked if m.entity.type in fits):
+                return [self.asked, given, besides]
+        return [given, self.asked, besides]
 
     def equals(self, fit: list[_Mention]) -> list[_Mention]:
         """Those as good as the first: every name in a question, but in an answer only names listed with the first one or
@@ -308,7 +395,8 @@ class _Resolver:
     def names(self, text: str, *, typed: bool = False) -> list[_Mention]:
         """Visible entities in the order they are named. Close spellings count only in what the user typed with a capital."""
         found: list[_Mention] = []
-        for link in self.index.link(text, _NoEmbedding(), None, 50):
+        links = self.index.link(text, _NoEmbedding(), None, 50)
+        for link in links:
             part = link.matched_text
             if (
                 (link.method == "fuzzy" and not (typed and part[:1].isupper()))
@@ -317,8 +405,9 @@ class _Resolver:
             ):
                 continue
             at = re.search(rf"(?<!\w){re.escape(part)}(?!\w)", text)
+            entity = self.index.main(link.entity)
             if at and not any(at.start() < m.end and m.start < at.end() for m in found):
-                found.append(_Mention(link.entity, at.start(), at.end()))
+                found.append(_Mention(entity, at.start(), at.end()))
         return sorted(found, key=lambda m: m.start)
 
     @staticmethod
@@ -334,22 +423,60 @@ class _Resolver:
     def _past(self, t: Turn, old_focus: list[str]) -> _Past:
         text = t.standalone
         asked = self.names(text, typed=True)
+        offered = re.search(r"\bwhich (?:one )?of (.+?)(?= (?:is|are|was|were|has|have|had|do|does|did)\b|$)", _end(text), re.I)
+        if offered and t.answer and not t.answer.abstained:  # "Which of A and B runs C?" - "C is led by A": the answer is A
+            between = [m for m in asked if offered.start(1) <= m.start]
+            group = between[
+                : next(
+                    (i for i, (a, b) in enumerate(pairwise(between), 1) if not _ONLY_LISTED.match(text[a.end : b.start])),
+                    len(between),
+                )
+            ]
+            plain = _QUOTE.sub(" ", t.answer.text)
+            named = {m.entity.id for m in self.names(plain)} & {m.entity.id for m in group}
+            if len(named) < len(group):
+                asked = [m for m in asked if m not in group]
         ids = {m.entity.id for m in asked}
-        answer = t.answer.text if t.answer and not t.answer.abstained else ""
-        answered = [m for m in self.names(answer) if m.entity.id not in ids] if answer else []
-        parallel = bool(answered)
+        shown = t.answer.text if t.answer and not t.answer.abstained else ""
+        answer = _QUOTE.sub(lambda m: " " * len(m[0]), shown)  # same length, so positions stay valid
+        answered = [m for m in self.names(answer) if m.entity.id not in ids] if answer.strip() else []
+        known_ids = ids | {m.entity.id for m in answered}
+        passages = [[m for m in self.names(q) if m.entity.id not in known_ids] for q in _QUOTE.findall(shown)]
+        quoted = list({m.entity.id: m for ms in passages for m in ms}.values())
+        sought = _sought(text)
+        if not answered and passages and sought and self._answers(text, _QUOTE.findall(shown)[0], asked):
+            # The question asks for a person and the best passage is about one, or names only one: that is the answer.
+            fits = [m for m in passages[0] if m.entity.type in sought]
+            opening = re.match(r"“(?:the )?", _QUOTE.findall(shown)[0], re.I)
+            first = next((m for m in fits if opening and m.start == opening.end()), None)
+            if first and not re.match(r"['’]", _QUOTE.findall(shown)[0][first.end :]):
+                fits = [first]  # "Acme, which makes Birch, said ...": the subject of the passage
+            if len({m.entity.id for m in fits}) == 1:
+                answered, quoted = [_Mention(fits[0].entity, 0, 0)], [m for m in quoted if m.entity.id != fits[0].entity.id]
+        parallel = any(m.end for m in answered)
         if not answered:  # the focus list starts with the answer entities
             for eid in t.focus:
                 if eid in ids:
                     break
+                if eid in {m.entity.id for m in quoted}:
+                    continue
                 if eid in self.index.entities and eid not in old_focus:  # not merely kept from the turn before
                     answered.append(_Mention(self.index.entities[eid], 0, 0))
         pointing = self._references(text, asked) or _BARE.search(text)
         known = bool(asked or answered)
         return _Past(
-            text=text, asked=asked, answered=answered, answer=answer, parallel=parallel,
+            text=text, asked=asked, answered=answered, quoted=quoted, answer=answer, parallel=parallel,
             stray_name=self._unknown_name(text, asked) is not None, opaque=not known and not pointing,
         )  # fmt: skip
+
+    @staticmethod
+    def _answers(question: str, passage: str, asked: list[_Mention]) -> bool:
+        """Does the passage say what was asked, or does it only mention the same thing?"""
+        if intents := intents_of(question):
+            return any(expresses(passage, r) for r in intents)
+        for m in reversed(asked):
+            question = _replace(question, m.start, m.end, " ")
+        return bool(terms(question) & terms(passage))
 
     # ---------- references in the message ----------
     def _references(self, text: str, own: list[_Mention]) -> list[_Reference]:
@@ -422,7 +549,10 @@ class _Resolver:
 
     def _find(self, ref: _Reference, taken: set[str]) -> list[Entity]:
         for past in self.past:
-            ranked = [[past.equals(fit) for tier in past.tiers() if (fit := self._fit(tier, w, taken))] for w in ref.wanted]
+            ranked = [
+                [past.equals(fit) for tier in past.tiers(ref.kind == "thing") if (fit := self._fit(tier, w, taken))]
+                for w in ref.wanted
+            ]
             if ref.kind == "group":
                 # Several things of one type come first, unless the words say what kind is meant ("their CEO").
                 same = [[[m for m in r if m.entity.type == r[0].entity.type] for r in tiers] for tiers in ranked]
@@ -433,6 +563,8 @@ class _Resolver:
                     return [m.entity for m in chosen[0][:MAX_GROUP]]
             elif best := next((tiers[0] for tiers in ranked if tiers), None):
                 if len(best) > 1:
+                    if ref.kind == "thing" and all(m.entity.type in VAGUE for m in best):
+                        raise _NoReferent  # "it" among places is more likely something that is no entity
                     raise _ask_which([m.entity for m in best])
                 return [best[0].entity]
             if past.stray_name or (past.opaque and ref.kind in ("thing", "group")):
@@ -440,7 +572,8 @@ class _Resolver:
         if self.past and ref.kind in ("thing", "group"):
             raise _NoReferent
         if ref.kind == "person" or ref.wanted[0] == PERSON:
-            raise _Unclear("Who do you mean?")
+            people = [m.entity for p in self.past[:1] for m in p.quoted if m.entity.type in PERSON]
+            raise _ask_which(people) if people else _Unclear("Who do you mean?")
         if ref.kind == "noun":
             raise _Unclear(f"Which {ref.noun} do you mean?")
         raise _Unclear(f"What do you mean by “{ref.text.lower()}”?")
@@ -473,8 +606,11 @@ class _Resolver:
         reply = self._reply(message)
         if reply is not None:
             return reply
+        message = self._same_noun(self._full_names(message))
         body = _end(message)
         previous = self.past[0].text if self.past else None
+        if self.past and (m := _COUNT_BACK.search(body)) and (counted := self._as_count(body[: m.start()])):
+            return counted
         if _MORE.match(body):
             if previous is None:
                 raise _Unclear("What do you mean by “more”?")
@@ -502,6 +638,105 @@ class _Resolver:
             return message  # a subject of its own
         return self._attach(message, body)
 
+    def light(self, message: str) -> str:
+        """For a message that could stand on its own: words that are part of an earlier name are completed, and "the company"
+        is the one talked about when the message names nothing itself."""
+        text = self._same_noun(self._full_names(message))
+        if text != message or self.names(message, typed=True) or self._unknown_name(message, []):
+            return text
+        if self.past and any(r.kind == "noun" and r.wanted[0] != PLACE for r in self._references(message, [])):
+            try:
+                return self.run(message)
+            except _Unclear:
+                return message  # it has words of its own to search for
+        return message
+
+    def _full_names(self, message: str) -> str:
+        """A surname that several visible people share: the one talked about, the one tied to another name here, or ask."""
+        for m in re.finditer(r"(?<![\w-])[A-Z][\w’'-]*[\w]", message):
+            word = re.sub(r"['’]s$", "", m[0]).casefold()
+            people = self.index.surnames.get(word, [])
+            before = message[: m.start()]
+            if len(people) < 2 or re.search(r"(?:\b[A-Z][\w.’'-]*|\bwhich (?:\w+ )?|\bthe )\s*$", re.sub(r"^\w+ $", "", before)):
+                continue  # a longer name, "which Brandt ...", "the Brandts"
+            if re.match(r"\s+[A-Z]", message[m.start() + len(word) :]):
+                continue
+            recent = [[x.entity for x in (*p.asked, *p.answered) if x.entity in people] for p in self.past]
+            named = next((list({e.id: e for e in r}.values()) for r in recent if r), [])
+            others = {x.entity.id for x in self.names(message, typed=True) if not x.start <= m.start() < x.end}
+            tied = [e for e in people if others & self.index.neighbours(e.id)] if others else []
+            fits = named if len(named) == 1 else tied if len(tied) == 1 else people
+            if self.pinned in people:
+                fits, self.pinned = [self.pinned], None
+            if len(fits) > 1:
+                if others:  # the other name may settle it in the documents
+                    continue
+                raise _ask_which(fits)
+            return _replace(message, m.start(), m.start() + len(word), fits[0].name)
+        return message
+
+    def _same_noun(self, message: str) -> str:
+        """'the institute' after 'the Alder Institute', 'those turbines' after 'the turbines at Alder Bay'."""
+        for m in _SAME_NOUN.finditer(message):
+            if _DESCRIBED.match(message, m.end()) or re.match(r"['’]?\s*[A-Z]", message[m.end() :]):
+                continue
+            words = m["noun"].split()
+            if words[-1] in ("one", "ones") or set(words) & STOPWORDS:
+                words = words[:1]
+            if not words or set(words) & (STOPWORDS | _VERBISH) or len(words[0]) < 4:
+                continue
+            for noun in dict.fromkeys((" ".join(words), words[0])):
+                end = m.start("noun") + len(noun)
+                for past in self.past:
+                    if noun.casefold() not in _PLURALS:
+                        full = {
+                            x.entity.id: x.entity for x in (*past.asked, *past.answered, *past.quoted)
+                            if len(x.entity.name.split()) > len(noun.split())
+                            and re.search(rf"\b{re.escape(noun)}\b(?!.*\b{re.escape(noun)}\b)", x.entity.name, re.I)
+                        }  # fmt: skip
+                        if len(full) == 1 and noun.casefold() not in ("project", "group", "team"):
+                            return _replace(message, m.start("noun"), end, next(iter(full.values())).name)
+                    if phrase := self._phrase(past, noun):
+                        return _replace(message, m.start(), end, phrase)
+        return message
+
+    @staticmethod
+    def _phrase(past: _Past, noun: str = "") -> str | None:
+        """'the turbines at Alder Bay' in an earlier question; any group of things, or the one with this noun."""
+        for who in past.asked:
+            before = past.text[: who.start]
+            if noun:
+                found = re.search(
+                    rf"\b(?:the |these |those )?(?P<noun>{re.escape(noun)}) (?:at|in|of|on|from|by|for) (?:the )?$", before, re.I
+                )
+            else:
+                found = _GROUP_PHRASE.search(before)
+            if found:
+                return f"the {past.text[found.start('noun') : who.end]}"
+        return None
+
+    def _as_count(self, lead: str) -> str | None:
+        """The last list question as a count question, so that the list is searched again."""
+        if phrase := re.search(r"\bthe (.+?)\s*[-–,;:]?$", lead):  # "Back to the turbines at Alder Bay - how many are there?"
+            if self.names(phrase[1]):
+                return f"How many {phrase[1].rstrip(' -–,;:')} are there?"
+        past = self.past[0]
+        text = re.sub(_LEAD, "", _end(past.text), flags=re.I)
+        if re.match(r"how many\b", text, re.I):
+            return f"{text[0].upper()}{text[1:]}?"
+        if re.match(rf"(?:which|what) (?:other )?(?:[a-z][\w-]* ){{0,2}}(?:{_PLURAL}) (?!of\b)", text, re.I):
+            return f"How many {text.split(' ', 1)[1]}?"
+        if (m := _LIST_REQUEST.match(text)) and m.end():
+            return f"How many {text[m.end() :]} are there?"
+        if m := re.match(r"(?:who|what|which) (?:are|were) (?:all )?(?:the )?(.+)$", text, re.I):
+            return f"How many {m[1]} are there?"
+        if phrase := self._phrase(past):
+            return f"How many {phrase.removeprefix('the ')} are there?"
+        if len(past.answered) > 1 and (m := re.match(r"who (.+)$", text, re.I)):
+            kind = "people" if past.answered[0].entity.type == "PERSON" else "organisations"
+            return f"How many {kind} {m[1]}?"
+        return None
+
     def _reply(self, message: str) -> str | None:
         """An answer to our own question back: redo the unclear message with the chosen name."""
         if not self.turns or not self._asked_back(self.turns[-1]):
@@ -523,9 +758,26 @@ class _Resolver:
             words = {t.norm for t in tokens(text)}
             fits = [e for e in options if words and words <= {t.norm for t in tokens(e.name)}]
             chosen = fits[0] if len(fits) == 1 else None
+        if chosen is None and (said := _DESCRIBED_ONE.match(_end(message))):
+            wanted = {t.norm for t in tokens(said["which"])} - STOPWORDS
+            score = {e.id: len(wanted & self.index.said_about(e.id)) for e in options}
+            best = [e for e in options if score[e.id] and score[e.id] == max(score.values())]
+            chosen = best[0] if len(best) == 1 else None
+        if chosen is None and len(named) > 1:  # "How much did they pay for it?" - "I mean Acme buying Birch"
+            return self._fill(last.question, named)
         if chosen is None:
             return None
         return _Resolver(self.index, self.turns[:-1], self.limit, chosen).run(last.question)
+
+    def _fill(self, question: str, named: list[_Mention]) -> str | None:
+        """Every unclear word replaced by the name given for it, in order."""
+        references = [r for r in self._references(question, []) if r.kind in ("person", "thing", "group", "noun")]
+        if len(references) != len(named):
+            return None
+        for ref, m in reversed(list(zip(references, named, strict=True))):
+            owner = ("'" if m.entity.name.endswith("s") else "'s") if ref.owns else ""
+            question = _replace(question, ref.start, ref.end, m.entity.name + owner)
+        return question
 
     @staticmethod
     def _fragment(body: str) -> tuple[bool, str] | None:
@@ -619,12 +871,18 @@ class _Resolver:
             raise _Unclear("Who do you mean?")  # "does she know him": names do not tell who is who
         for ref in references:
             key = (ref.kind, ref.position, ref.noun)
+            if ref.kind == "group" and not ref.noun and not ref.owns and ref.text.lower() != "both" and self.past:
+                listed = [m for m in self.past[0].answered if m.end]
+                if len(listed) < 2 and ref.text.lower() == "them" and (phrase := self._phrase(self.past[0])):
+                    return self._substitute_rest(_replace(message, ref.start, ref.end, phrase), own)
             if key not in known:
                 try:
                     known[key] = self.resolve(ref, taken)
                 except _NoReferent:
                     return self._with_context(message)
                 taken |= {e.id for e in known[key]}
+            if ref.kind == "group" and len(known[key]) == 1 and re.search(r"\bof $", message[: ref.start], re.I) and not ref.noun:
+                return self._with_context(message)  # "how many of them" cannot be asked about one thing
             changes.append((ref, known[key]))
         for ref, entities in reversed(changes):
             name = _joined([e.name for e in entities])
@@ -636,6 +894,11 @@ class _Resolver:
                 name = f"{'in' if entities[0].type == 'LOCATION' else 'at'} {name}"
             message = _replace(message, ref.start, ref.end, name)
         return message
+
+    def _substitute_rest(self, message: str, own: list[_Mention]) -> str:
+        own = self.names(message, typed=True)
+        left = [r for r in self._references(message, own) if r.text.lower() != "them" and not self._inside(message, r, own)]
+        return self._substitute(message, left, own) if left else message
 
     def _attach(self, message: str, body: str) -> str:
         """No word points back, yet the message is incomplete ('Who is the CEO?'): say whose."""
@@ -669,6 +932,14 @@ class FollowUpRewriter:
         standalone, method, clarify = text, "focus" if used else "none", None
         options: list[str] = []
         index: _Names | None = None
+        if not intent.needs_history and turns and self.settings.history_turns > 0:
+            index = self._names(principal)
+            try:
+                standalone = _Resolver(index, turns, self.settings.history_turns).light(text)
+            except _Unclear as e:
+                clarify, options = str(e), e.options
+            if clarify or standalone != text:
+                method = "focus"
         if intent.needs_history:
             index = self._names(principal)
             # The store already hides names the reader lost; a turn from anywhere else gets the same check.
@@ -712,10 +983,12 @@ class FollowUpRewriter:
             named.setdefault(a.subject_id, a.subject)
             if a.object_id:
                 named.setdefault(a.object_id, a.object)
+        # What a quoted passage mentions by the way is not what the conversation is about.
+        said = _QUOTE.sub(" ", answer.text)
         places = {
             eid: at.start()
             for eid, name in named.items()
-            if eid not in linked and not answer.abstained and (at := re.search(rf"(?<!\w){re.escape(name)}(?!\w)", answer.text))
+            if eid not in linked and not answer.abstained and (at := re.search(rf"(?<!\w){re.escape(name)}(?!\w)", said))
         }
         return list(dict.fromkeys([*sorted(places, key=lambda e: (places[e], e)), *linked, *previous]))[:MAX_FOCUS]
 
@@ -723,7 +996,7 @@ class FollowUpRewriter:
         entities = self._graph.entities(principal.groups)
         cached = self._index
         if cached is None or cached[0] != principal.groups or cached[1] != entities:
-            cached = self._index = (principal.groups, entities, _Names(entities))
+            cached = self._index = (principal.groups, entities, _Names(entities, self._graph, principal.groups))
         return cached[2]
 
     @staticmethod

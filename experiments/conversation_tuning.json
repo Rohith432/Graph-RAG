@@ -1,0 +1,205 @@
+{
+ "what": "Offline conversation rewriting and answer writing tuned on the dev split (8 conversations, 40 scored turns; 40 questions). Test split not read or run. Differences rest on few items.",
+ "dev": {
+  "offline": {
+   "before": {
+    "conversations_app": {
+     "recall@5": 0.761,
+     "recall@10": 0.896,
+     "mrr@10": 0.537,
+     "containment": 0.473,
+     "citation_recall": 0.351,
+     "list_precision": 1.0,
+     "list_recall": 0.429,
+     "abstention_recall": 0.667,
+     "abstention_false_abstain_rate": 0.378,
+     "access_leaks": 0
+    },
+    "recall@5_by_reference_app": {
+     "first": 1.0,
+     "pronoun": 0.692,
+     "noun_phrase": 0.778,
+     "ellipsis": 0.583,
+     "user_fact": 1.0,
+     "switch": 1.0,
+     "return": 0.0,
+     "clarification": 1.0
+    },
+    "recall@5_noun_phrase_raw": 0.944,
+    "clarification": {
+     "asked": 1,
+     "should_have_asked": 2,
+     "right": 0
+    },
+    "answers": {
+     "hybrid": {
+      "containment": 0.368,
+      "citation_precision": 0.667,
+      "citation_recall": 0.397,
+      "false_abstain_rate": 0.382
+     },
+     "auto": {
+      "containment": 0.407,
+      "citation_precision": 0.725,
+      "citation_recall": 0.377,
+      "false_abstain_rate": 0.412
+     }
+    }
+   },
+   "after": {
+    "conversations_app": {
+     "recall@5": 0.896,
+     "recall@10": 0.923,
+     "mrr@10": 0.65,
+     "containment": 0.595,
+     "citation_recall": 0.514,
+     "list_precision": 0.8,
+     "list_recall": 0.571,
+     "abstention_recall": 1.0,
+     "abstention_false_abstain_rate": 0.297,
+     "access_leaks": 0
+    },
+    "recall@5_by_reference_app": {
+     "first": 1.0,
+     "pronoun": 0.923,
+     "noun_phrase": 0.944,
+     "ellipsis": 0.583,
+     "user_fact": 1.0,
+     "switch": 1.0,
+     "return": 1.0,
+     "clarification": 1.0
+    },
+    "recall@5_noun_phrase_raw": 0.944,
+    "clarification": {
+     "asked": 3,
+     "should_have_asked": 2,
+     "right": 2
+    },
+    "answers": {
+     "hybrid": {
+      "containment": 0.441,
+      "citation_precision": 0.714,
+      "citation_recall": 0.441,
+      "false_abstain_rate": 0.382
+     },
+     "auto": {
+      "containment": 0.466,
+      "citation_precision": 0.775,
+      "citation_recall": 0.436,
+      "false_abstain_rate": 0.412
+     }
+    }
+   }
+  },
+  "claude-sonnet extraction": {
+   "before": {
+    "conversations_app": {
+     "recall@5": 0.815,
+     "recall@10": 0.896,
+     "mrr@10": 0.587,
+     "containment": 0.455,
+     "citation_recall": 0.297,
+     "list_precision": 1.0,
+     "list_recall": 0.571,
+     "abstention_recall": 0.667,
+     "abstention_false_abstain_rate": 0.378,
+     "access_leaks": 0
+    },
+    "recall@5_by_reference_app": {
+     "first": 1.0,
+     "pronoun": 0.846,
+     "noun_phrase": 0.778,
+     "ellipsis": 0.583,
+     "user_fact": 1.0,
+     "switch": 1.0,
+     "return": 0.0,
+     "clarification": 1.0
+    },
+    "recall@5_noun_phrase_raw": 0.944,
+    "clarification": {
+     "asked": 1,
+     "should_have_asked": 2,
+     "right": 0
+    },
+    "answers": {
+     "hybrid": {
+      "containment": 0.368,
+      "citation_precision": 0.667,
+      "citation_recall": 0.397,
+      "false_abstain_rate": 0.382
+     },
+     "auto": {
+      "containment": 0.603,
+      "citation_precision": 0.798,
+      "citation_recall": 0.593,
+      "false_abstain_rate": 0.294
+     }
+    }
+   },
+   "after": {
+    "conversations_app": {
+     "recall@5": 0.842,
+     "recall@10": 0.923,
+     "mrr@10": 0.633,
+     "containment": 0.568,
+     "citation_recall": 0.486,
+     "list_precision": 0.8,
+     "list_recall": 0.571,
+     "abstention_recall": 1.0,
+     "abstention_false_abstain_rate": 0.324,
+     "access_leaks": 0
+    },
+    "recall@5_by_reference_app": {
+     "first": 1.0,
+     "pronoun": 0.846,
+     "noun_phrase": 0.778,
+     "ellipsis": 0.583,
+     "user_fact": 1.0,
+     "switch": 1.0,
+     "return": 1.0,
+     "clarification": 1.0
+    },
+    "recall@5_noun_phrase_raw": 0.944,
+    "clarification": {
+     "asked": 3,
+     "should_have_asked": 2,
+     "right": 2
+    },
+    "answers": {
+     "hybrid": {
+      "containment": 0.441,
+      "citation_precision": 0.714,
+      "citation_recall": 0.441,
+      "false_abstain_rate": 0.382
+     },
+     "auto": {
+      "containment": 0.647,
+      "citation_precision": 0.84,
+      "citation_recall": 0.637,
+      "false_abstain_rate": 0.294
+     }
+    }
+   }
+  }
+ },
+ "intents_needs_history_macro_f1": {
+  "before": 0.921,
+  "after": 0.926
+ },
+ "checks_written_after_a_freeze": {
+  "first_set": {
+   "first_run": "7 of 12",
+   "after_fixes": "11 of 12",
+   "note": "two of the 12 have a single message; left: extraction of 'acquired A in 2017 and B in 2020'",
+   "where": "backend/tests/test_chat.py::test_fresh_talks"
+  },
+  "second_set": {
+   "first_run": "10 of 12",
+   "note": "all multi-turn, run once on the final code, nothing changed afterwards",
+   "misses": [
+    "'Who owns X?' then 'Who founded it?': 'it' is taken as the owner",
+    "'When do they inspect them?': 'every March' is not read as a date"
+   ]
+  }
+ }
+}

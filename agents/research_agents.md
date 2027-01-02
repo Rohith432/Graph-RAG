@@ -14,6 +14,16 @@ Token counts are those reported by the agent runtime (total per agent; input/out
 | R7 | Security | research/notes/R7-security.md | 73,355 |
 | R8 | Tooling (with install and timing checks) | research/notes/R8-tooling.md | 89,097 |
 
+Second round (2027-01-02), for conversations and standards: report in `research/reports/conversation-and-standards.md`.
+
+| ID | Domain | Output | Tokens |
+|---|---|---|---|
+| C1 | Intent classification | research/notes/C-intent_classification.md | 75,473 |
+| C2 | Conversation memory | research/notes/C-conversation_memory.md | 73,936 |
+| C3 | System prompts | research/notes/C-system_prompts.md | 79,077 |
+| C4 | Applicable standards | research/notes/C-applicable_standards.md | 84,897 |
+| C5 | Report writer | research/reports/conversation-and-standards.md | 88,864 |
+
 Known limit: most web pages were read through a summarising fetch tool, so figures quoted from papers should be re-checked
 against the originals before being published elsewhere.
 

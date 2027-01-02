@@ -10,17 +10,19 @@ from ..config import Settings
 from ..interfaces import GraphStore
 from ..models import Answer, Community, Intent, Principal, RetrievalResult
 from .asks import read_asks
-from .chain import State, Walker, last_clause, wants_list
+from .chain import State, Walker, is_next, last_clause, wants_list
 from .compare import compare
 from .draft import Draft, weak_evidence
 from .evidence import Sources, known_assertions
 from .listing import list_answer
 from .statements import expresses, intents_of, statement
-from .text import Question, fits_expected, foreign_names, read_question, squash, terms
+from .text import DAY, Question, fits_expected, foreign_names, read_question, sentences, squash, terms
 
 MAX_SENTENCES = 2
 MAX_LIST = 4
 MAX_THEMES = 4
+MAX_LEAD = 3  # sentences before a quote that may be needed to know who "it" is
+MAX_QUOTE = 400
 MAX_SIMILAR = 3
 # Share of the question's content words (rarity-weighted, names excluded) that the chosen evidence has to cover.
 MIN_ATTRIBUTE_COVERAGE = 0.5
@@ -35,12 +37,29 @@ _OVERVIEW = re.compile(
 )
 # "She leads the sales team at Acme": a sentence that says whose team it means, and it is not the one asked about.
 _PLACED = re.compile(r"\b(?:at|of|for)\s+(?:the\s+)?[A-Z]\w+")
+# "... led by Ann Lee, with help from Bo Kim of Birch Ltd": whose man Bo Kim is does not say whose team it is.
+_AFFILIATION = re.compile(r"(?<=[a-z] )((?:[A-Z][\w'’-]+ ){1,3})(?:of|at|from) (?:the )?(?:[A-Z][\w&-]*\s?)+")
 _YES_NO = re.compile(r"\W*(?:is|are|was|were|does|do|did|has|have|had|can)\b", re.I)
 _NEGATED = re.compile(r"\b(?:never|not|no longer|cannot|without|nor|\w+n['’]t)\b((?:[ -]\w+){1,4})", re.I)
 _RENAMING = re.compile(r"\b(?:name|named|called|known as|renamed|trades?|trading)\b", re.I)
 _OTHER_TIME = re.compile(
     r"\b(?:before|once|former(?:ly)?|now|today|currently|previous(?:ly)?|used to|original(?:ly)?|new|old)\b", re.I
 )
+# One function of a firm, whose holder is not its leader: "chief financial officer", "CFO", "finance director", "head of sales".
+_CHIEF = re.compile(
+    r"\b[Cc]hief (?!executive)(\w+)(?: officer)?\b|\b(C[FTOIMPS]O|c[ftoimps]o)\b"
+    r"|\b(?!executive|managing|general|current|new|the|a|an)([a-z]+) (?:director|manager)\b"
+    r"|\b(?:director|head) of (?!the\b|this\b|that\b|a\b|an\b)([a-z]+)\b"
+)
+_FINANCE, _OPERATIONS, _TECHNOLOGY = (
+    "cfo|chief financial|chief finance|finance director|head of finance",
+    "coo|chief operating|chief operations|head of operations",
+    "cto|chief technology|chief technical|head of technology|in charge of technology",
+)
+_OFFICERS = {
+    "financial": _FINANCE, "finance": _FINANCE, "cfo": _FINANCE, "operating": _OPERATIONS, "operations": _OPERATIONS, "coo": _OPERATIONS,
+    "technology": _TECHNOLOGY, "technical": _TECHNOLOGY, "cto": _TECHNOLOGY,
+}  # fmt: skip
 _RENAMED = re.compile(
     r"\b(?:formerly|previously|originally|once called|known (?:as|until|before)|renamed|used to be called|changed (?:its|their) name"
     r"|new name|old name|(?:is|are|was) now (?:the|called|known))\b",
@@ -107,9 +126,12 @@ class OfflineGenerator:
         return f"{'Yes' if verdict[0] else 'No'}. {draft.render(draft.claims[-1])}"
 
     def _chains(self, draft: Draft, walker: Walker) -> str | None:
-        ends = walker.solve().ends
+        found = walker.solve()
+        ends = found.ends
         if not ends:
             return None
+        if found.unclear:
+            return self._holders(draft, ends)
         if all(len(s.steps) == 1 and s.bridge is None for _, s in ends):
             for _, state in ends:
                 a, entered_at_object = state.steps[0]
@@ -128,6 +150,25 @@ class OfflineGenerator:
         names = ", ".join(walker.name(e) for e, _ in ends)
         draft.add(f"Answer: {names}", "inferred", list(dict.fromkeys(cited)))
         return "\n".join([draft.render(draft.claims[-1]), *lines])
+
+    @staticmethod
+    def _holders(draft: Draft, ends: list[tuple[str, State]]) -> str | None:
+        """Several answers to "who is it now": each with its source and the dates there, for the reader to judge."""
+        lines = []
+        for _, state in ends:
+            a, entered_at_object = state.steps[0]
+            draft.sources.add_assertion(a)
+            if not draft.add_assertion(a, object_first=entered_at_object):
+                continue
+            claim = draft.claims[-1]
+            source = next(c for c in draft.citations if c.n == claim.citations[0])
+            wording = f", in the words “{a.raw_predicate}”" if is_next(a) else ""
+            dates = list(dict.fromkeys(DAY.findall(source.quote)))[:3]
+            dated = f" The passage mentions {', '.join(dates)}." if dates else ""
+            lines.append(f"{len(lines) + 1}. {draft.render(claim)} Source: {source.document_title}{wording}.{dated}")
+        if len(lines) < 2:
+            return lines[0] if lines else None
+        return "\n".join(["The documents name more than one and do not make clear which is current:", *lines])
 
     @staticmethod
     def _steps(draft: Draft, state: State, lines: list[str], cited: list[tuple[str, str]], told: set[str]) -> bool:
@@ -209,6 +250,7 @@ class OfflineGenerator:
         if _YES_NO.match(question.text) and question.links:
             subject = squash(min((x.matched_text for x in question.links), key=question.text.find))
 
+        stated = Stated(question, walker)
         scored: list[tuple[float, str, str]] = []
         denied = False
         for rank, chunk_id, s in pieces:
@@ -222,10 +264,17 @@ class OfflineGenerator:
             if (
                 names
                 and not named
-                and (chunk_id not in about or cover.nested or _PLACED.search(s) or (exact and foreign_names(s, names)))
+                and (
+                    chunk_id not in about
+                    or cover.nested
+                    or _PLACED.search(without_affiliations(s))
+                    or (exact and foreign_names(s, names))
+                )
             ):
                 continue  # it speaks about something else
             if subject and subject not in squash(s):
+                continue
+            if not subject and not cover.nested and not renaming and not stated.by(s, named):
                 continue
             said = re.findall(r"\b(?:1[5-9]|20)\d\d\b", s)
             if question.dated_event and question.at and said and question.at[:4] not in said:
@@ -237,7 +286,7 @@ class OfflineGenerator:
             fits = fits_expected(s, question)
             score = cover.share(s) + 0.3 * named + 0.3 * (question.expects is not None and fits) + 0.1 / (1 + rank)
             score += 0.5 * cover.says_main(s) + 0.3 * holds
-            if not cover.enough(s, years[chunk_id]) or not (named or question.attributes):
+            if not cover.enough(s, years[chunk_id] | stated.title_words) or not (named or question.attributes):
                 continue
             if denies(s, question):
                 denied = True
@@ -252,9 +301,65 @@ class OfflineGenerator:
         for _, chunk_id, s in chosen:
             if len(seen) == limit:
                 break
-            if squash(s) not in seen and draft.add(f"“{' '.join(s.split())}”", "explicit", [(chunk_id, s)]):
-                seen.add(squash(s))
+            if squash(s) in seen:
+                continue
+            seen.add(squash(s))
+            s = with_subject(sources.by_id[chunk_id].text, s)
+            draft.add(f"“{' '.join(s.split())}”", "explicit", [(chunk_id, s)])
         return None if draft.claims else nothing
+
+
+def with_subject(text: str | None, sentence: str) -> str:
+    """ "It made them." says nothing alone: begin the quote at the sentence that names who "it" is."""
+    if text is None or not re.match(r"(?:It|He|She|They|This|These)\b", sentence):
+        return sentence
+    start = text.find(sentence)
+    pieces = sentences(text[: max(start, 0)].rsplit("\n\n", 1)[-1])
+    for piece in reversed(pieces[-MAX_LEAD:]):
+        longer = text[text.rfind(piece, 0, start) : start + len(sentence)]
+        if len(longer) > MAX_QUOTE:
+            break
+        if re.search(r"(?<=\s)[A-Z]\w+", piece):
+            return longer
+    return sentence
+
+
+def without_affiliations(sentence: str) -> str:
+    """The sentence without the employers of the people it names after the first one."""
+    first = re.search(r"(?<=[a-z] )[A-Z]", sentence)
+    return _AFFILIATION.sub(lambda m: m[1] if first and m.start() > first.start() else m[0], sentence)
+
+
+class Stated:
+    """Does a sentence state the relation or the title that the question asks for, and not merely share words with it?"""
+
+    def __init__(self, question: Question, walker: Walker | None):
+        names = [m.span() for n in question.forms for m in re.finditer(re.escape(n.strip()), question.text, re.I)]
+        asks = read_asks(question.text, names, question.expects == "when") if question.links or question.names else []
+        # A number ("5,800 staff") and a description need no relation word.
+        self.ask = asks[0] if len(asks) == 1 and question.expects in ("who", "when", "where") else None
+        self.walker, self.linked = walker, question.linked_ids
+        title = _CHIEF.search(question.text)
+        word = next(filter(None, title.groups())).lower() if title else ""
+        self.title_words = terms(title[0]) if title else set()  # every sentence kept has the title, in some wording
+        self.title = re.compile(rf"\b(?:{_OFFICERS.get(word, word)})\b", re.I) if title else None
+
+    def by(self, sentence: str, named: bool) -> bool:
+        if self.title and not self.title.search(sentence):
+            return False
+        if (self.title or self.ask) and not named and self._of_another(sentence):
+            return False
+        if self.ask is None or self.title:
+            return True
+        said = re.search(rf"\b{re.escape(self.ask.words)}\b", sentence, re.I)
+        return any(expresses(sentence, r) for r in self.ask.ends) or bool(said and self.ask.words.lower() != "found")
+
+    def _of_another(self, sentence: str) -> bool:
+        """It names another thing of the same kind and not the one asked about: "Role: CFO; Organisation: Birch"."""
+        if self.walker is None:
+            return False
+        kinds = {self.walker.entities[i].type for i in self.linked if i in self.walker.entities}
+        return any(e.type in kinds and e.id not in self.linked for e in self.walker.named_in(without_affiliations(sentence)))
 
 
 class Coverage:
@@ -268,6 +373,9 @@ class Coverage:
         self.whole = sum(self.rarity.values()) or 1.0
         # A year is often said once, in the heading or the title, and not in the sentence.
         self.weight = {t: self.rarity.get(t, 1.0) * (0.5 if t.isdigit() else 1.0) for t in question.attributes}
+        # "Who led the inquiry into the loss of control?": the inquiry has to be there, what it was into less so.
+        if detail := re.search(r"\b(?:into|about|regarding|concerning|during)\b(.*)", question.text, re.I):
+            self.weight = {t: w * (0.5 if t in terms(detail[1]) else 1.0) for t, w in self.weight.items()}
         clause = last_clause(question.text)
         main = question.text[: clause.end(1)] if clause else question.text
         names = [m.span() for n in question.names for m in re.finditer(re.escape(n), question.text)]
@@ -288,7 +396,9 @@ class Coverage:
         is not answered by a sentence on who made X. A relation is covered by any wording of it ("bought", "acquired")."""
         if self.nested and self.relations and not self.says_main(sentence):
             return False
-        present = terms(sentence) | given
+        # "found" is the stem of "founded" too: a word that asks for a relation counts only where the relation is meant.
+        asking = {t for r in self.q.intents for t in self.q.attributes if expresses_term(self.q, t, r)} & {"found"}
+        present = (terms(sentence) - asking) | given
         present |= {
             t for r in self.q.intents if expresses(sentence, r) for t in self.q.attributes if expresses_term(self.q, t, r)
         }

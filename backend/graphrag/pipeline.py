@@ -473,11 +473,14 @@ class Pipeline:
     # ---------- ingest helpers ----------
     @staticmethod
     def _answers_cite(con: sqlite3.Connection, document_id: str, chunk_ids: Iterable[str]) -> bool:
-        """Does a stored conversation show text from one of these passages?"""
+        """Does a stored conversation show text from one of these passages? A turn that rests on the document without citing it
+        only took a name from it, and does not say from which passage."""
+        if not (ids := list(chunk_ids)):
+            return False
         rows = con.execute(
-            "SELECT 1 FROM turns t JOIN turn_documents d ON d.turn_id=t.id WHERE d.document_id=? AND EXISTS"
-            "(SELECT 1 FROM json_each(?) WHERE instr(t.answer_json, value)) LIMIT 1",
-            (document_id, json.dumps(list(chunk_ids))),
+            "SELECT 1 FROM turns t JOIN turn_documents d ON d.turn_id=t.id WHERE d.document_id=? AND (instr(t.answer_json, ?)=0"
+            " OR EXISTS(SELECT 1 FROM json_each(?) WHERE instr(t.answer_json, value))) LIMIT 1",
+            (document_id, document_id, json.dumps(ids)),
         )
         return rows.fetchone() is not None
 

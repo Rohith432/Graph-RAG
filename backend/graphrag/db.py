@@ -34,6 +34,7 @@ class Database:
         con.row_factory = sqlite3.Row
         con.execute("PRAGMA foreign_keys=ON")
         con.execute("PRAGMA busy_timeout=30000")
+        con.execute("PRAGMA secure_delete=ON")  # text of a deleted document must not stay in pages freed by any write
         try:
             yield con
         finally:

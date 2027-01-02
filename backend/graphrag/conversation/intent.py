@@ -24,11 +24,12 @@ import numpy as np
 from ..config import Settings
 from ..interfaces import LLM, IntentClassifier
 from ..models import Gate, Intent, Route
+from .rewrite import NOUN_WORDS
 
 log = logging.getLogger(__name__)
 
 MODEL_PATH = Path(__file__).parent / "data" / "intent_model.json"
-RULES_VERSION = "1"
+RULES_VERSION = "2"
 GATES: tuple[str, ...] = get_args(Gate)
 ROUTES: tuple[str, ...] = get_args(Route)
 FLAGS = ("needs_history", "comparison", "temporal")
@@ -218,7 +219,7 @@ _POINTS_BACK = _rx(
 _CORPUS = r"(?:documents?|docs|files?|uploads?|corpus|collection|reports|sources|app|tool|knowledge base)"
 # "it", "this" and "there" that point at nothing: "is it legal to ...", "how many products are there", "how long does it take to ...", "this year", "these documents".
 _EMPTY_PRONOUN = _rx(
-    r"\b(?:is|was|would|will|does|did|be|makes?) it (?:still |really |even |ever )?(?:\w+ ){1,3}?(?:to|that|if|for \w+ to)\b|\bit (?:is|was|'s|takes?|took) (?:\w+ ){1,3}?(?:to|that)\b"
+    r"\b(?:is|was|would|will|does|did|be|makes?) it (?:still |really |even |ever )?(?!(?:before|after|like|about|called|for|in|at|from|with)\b)(?:\w+ ){1,3}?(?:to|that|if|for \w+ to)\b|\bit (?:is|was|'s|takes?|took) (?:\w+ ){1,3}?(?:to|that)\b"
     rf"|\b(?:this|that) (?:year|month|week|quarter|morning|decade|century)\b|\b(?:this|these|those) {_CORPUS}\b|\bthis is\b|\b(?:is|are|was|were|be|been) there\b|\bthere (?:is|are|was|were)\b"
 )
 _SINGLE_DOC = _rx(r"\b(?:this|that) (?:\w+ )?(?:document|file|report|paper|contract|page|article)\b")
@@ -231,12 +232,19 @@ _DEMONSTRATIVE = _rx(
     r"\b(?:about|of|for|with|by|from|after|before|in|on|to|under|than|like|explain|summari[sz]e|sum|does|is|was|did|mean) (?:this|that|these|those)(?= ?[?.!,]| \w+[?.!]*$|$)"
     r"|\b(?:about|from|with|for|under|of) (?:this|those|these) \w+|^(?:this|these|those|that) \w+|\b(?:this|that|these|those|there)[?.!]*$"
 )
+# "that company": a kind of thing stands for one that was named before.
+_KIND_OF_THING = _rx(rf"\b(?:that|this|those|these|the same) (?:{NOUN_WORDS})\b(?! (?:that|which|who)\b)")
+# "Who was involved?" leaves out in what.
+_NO_COMPLEMENT = _rx(
+    r"\b(?:is|was|were|are|been|be) (?:\w+ )?(?:involved|affected|responsible|hurt|injured|damaged|to blame)[\s?.!]*$"
+)
+_NAMED = re.compile(r"(?<=\s)(?!I\b)[A-Z0-9]\w")
 _TELL_THAT = _rx(
     r"^(?:please |can you |could you )*(?:say|put|write|turn) (?:this|that|it|them)\b|\b(?:explain|summari[sz]e|sum|repeat|rephrase|translate) (?:this|that|it|them)\b"
 )
 _CLAUSE = _rx(r"[,;:.?!]| (?:and|but|when|if|after|while|because|before|so|that|who|which|since) ")
 _NOT_A_REFERENT = frozenset(
-    "a an the who whom whose what which when where why how is are was were be been do does did has have had can could will would should shall may might must and or but so if"
+    "since until a an the who whom whose what which when where why how is are was were be been do does did has have had can could will would should shall may might must and or but so if"
     " then also of for to in on at by with from about into over under as than i me my we us our you your it its they them their he him his she her hers this that these those there"
     " here not no any some all every each more most much many long old big tell show give list find explain describe summarise summarize compare name please know see think say said"
     " mean happen happened happens use used work works look does start started own owns hired hire founded based located kind type role sort exactly really still ever now else"
@@ -257,6 +265,10 @@ def needs_history(text: str, has_history: bool) -> bool | None:
         return True if len(words) <= 5 else None
     if _SINGLE_DOC.search(text):
         return has_history  # without earlier turns, "this document" is the one the user has just added
+    if has_history and not _NAMED.search(text) and _NO_COMPLEMENT.search(text):
+        return True
+    if has_history and _KIND_OF_THING.search(text):
+        return True
     rest = _EMPTY_PRONOUN.sub(" ", text)
     subject = _SUBJECT_PRONOUN.search(rest)
     if subject:
@@ -269,6 +281,8 @@ def needs_history(text: str, has_history: bool) -> bool | None:
         if not _has_referent(before):
             return True
         named = re.search(r"\s[A-Z][a-z]", re.sub(r"\bI\b", "", before))
+        if named and pronoun[0].lower() in ("it", "them", "him") and not _CLAUSE.search(before):
+            return True  # "Does Acme belong to it?": the subject itself would be "itself"
         # "the tenants ... their deposit" is settled inside the message; "the company that bought it" is not.
         return False if named or _POSSESSIVE.fullmatch(pronoun[0]) else None
     if _TELL_THAT.search(rest):
