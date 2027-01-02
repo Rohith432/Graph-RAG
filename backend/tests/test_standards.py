@@ -158,7 +158,7 @@ def test_sbom_matches_the_cyclonedx_1_6_schema():
     assert [e.message[:200] for e in errors] == []
 
 
-def test_sbom_lists_every_locked_package_and_both_models():
+def test_sbom_lists_every_locked_package_and_every_model():
     components = {c["bom-ref"]: c for c in sbom()["components"]}
     locked = tomllib.loads((ROOT / "uv.lock").read_text())["package"]
     for package in locked:
@@ -168,9 +168,10 @@ def test_sbom_lists_every_locked_package_and_both_models():
     names = {(c["name"], c["version"]) for c in components.values() if c["bom-ref"].startswith("pkg:npm/")}
     assert names == {(p.get("name") or path.split("node_modules/")[-1], p["version"]) for path, p in web.items() if path}
     models = [c for c in components.values() if c["type"] == "machine-learning-model"]
-    assert {m["name"] for m in models} == {"all-MiniLM-L6-v2", make_sbom.SPACY_MODEL}
-    files = next(m for m in models if "components" in m)["components"]
-    assert {f["name"]: f["hashes"][0]["content"] for f in files} == {n: d for n, (_, d) in fetch_models.FILES.items()}
+    assert {m["name"] for m in models} == {*(m.name for m in fetch_models.MODELS.values()), make_sbom.SPACY_MODEL}
+    for model in fetch_models.MODELS.values():
+        files = next(m for m in models if m["name"] == model.name)["components"]
+        assert {f["name"]: f["hashes"][0]["content"] for f in files} == {n: d for n, (_, d) in model.files.items()}
     assert all(m.get("hashes") or m.get("components") for m in models)
 
 
@@ -199,30 +200,32 @@ def test_LLM04_every_downloaded_dependency_has_a_hash():
         assert not path or package["integrity"].startswith("sha512-"), path
 
 
-def test_LLM04_a_changed_model_download_installs_nothing(tmp_path, monkeypatch):
+@pytest.mark.parametrize("model", fetch_models.MODELS.values(), ids=list(fetch_models.MODELS))
+def test_LLM04_a_changed_model_download_installs_nothing(tmp_path, monkeypatch, model):
     archive = io.BytesIO()
     with tarfile.open(fileobj=archive, mode="w:gz") as tar:
-        for member, _ in fetch_models.FILES.values():
+        for member, _ in model.files.values():
             info = tarfile.TarInfo(member)
             info.size = 5
             tar.addfile(info, io.BytesIO(b"wrong"))
 
     class Download(io.BytesIO):
         def geturl(self):
-            return fetch_models.URL
+            return model.url
 
     monkeypatch.setattr(fetch_models.urllib.request, "urlopen", lambda *a, **k: Download(archive.getvalue()))
     with pytest.raises(RuntimeError, match="SHA-256 mismatch"):
-        fetch_models.fetch(tmp_path / "model")
+        fetch_models.fetch(model, tmp_path / "model")
     assert list((tmp_path / "model").iterdir()) == []
 
 
-def test_LLM04_local_model_files_match_the_pins():
-    folder = ROOT / "models" / "minilm"
+@pytest.mark.parametrize("name", fetch_models.MODELS)
+def test_LLM04_local_model_files_match_the_pins(name):
+    folder = ROOT / "models" / name
     if not folder.is_dir():
         pytest.skip("model not downloaded")
-    for name, (_, digest) in fetch_models.FILES.items():
-        assert hashlib.sha256((folder / name).read_bytes()).hexdigest() == digest
+    for file, (_, digest) in fetch_models.MODELS[name].files.items():
+        assert hashlib.sha256((folder / file).read_bytes()).hexdigest() == digest
 
 
 # ---------- consumption limits (LLM06) ----------

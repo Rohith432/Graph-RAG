@@ -10,7 +10,7 @@ import re
 import sqlite3
 import threading
 from collections import OrderedDict
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from functools import cached_property
@@ -62,7 +62,7 @@ LEGS = {
     "global": ("keyword", "vector", "community"),
 }
 # PageRank knows what is near the first hop but not what was asked, so it counts half.
-LEG_WEIGHTS = {"keyword": 1.0, "vector": 1.0, "graph": 0.5, "bridge": 1.0, "path": 1.0, "community": 1.0}
+LEG_WEIGHTS = {"keyword": 1.0, "vector": 1.0, "graph": 0.5, "bridge": 1.0, "path": 1.0, "community": 1.0, "reworded": 0.5}
 LINKED_MODES = ("auto", "local", "multi_hop", "global")
 
 
@@ -125,7 +125,7 @@ class RetrievalEngine:
 
     def retrieve(
         self, question: str, principal: Principal, mode: str = "auto", top_k: int | None = None, use_cache: bool = True,
-        intent: Intent | None = None, owner: str = "",
+        intent: Intent | None = None, owner: str = "", alternatives: Sequence[str] = (),
     ) -> RetrievalResult:  # fmt: skip
         """`intent` is used in 'auto' mode only. With an `owner` the saved copy is theirs alone and goes with their conversations."""
         if mode not in get_args(Mode):
@@ -138,6 +138,9 @@ class RetrievalEngine:
         key = self._cache_key(text, principal, mode, top_k, version)
         if intent:
             key |= {"route": intent.route, "routed_by": intent.source, "comparison": intent.comparison}
+        others = [] if mode == "keyword" else [normalise(a) for a in alternatives]
+        if others:
+            key["alternatives"] = others
         if owner:
             key["owner"] = owner
         if use_cache:
@@ -153,7 +156,8 @@ class RetrievalEngine:
                 ms = (perf_counter() - start) * 1000
                 result.trace = [TraceStep(stage="retrieval", ms=ms, cache_hit=True, detail=detail)]
                 return result
-        result = self._run(text, principal.groups, mode, top_k, version, intent)
+        result = self._run(text, principal.groups, mode, top_k, version, intent, others)
+        result.alternatives = others
         if mode == "auto" and ((intent and intent.route == "list") or asks_for_several(text)):
             result = self._with_lists(result, principal.groups)
         if intent and intent.comparison:
@@ -254,8 +258,9 @@ class RetrievalEngine:
         )
 
     def _run(
-        self, text: str, groups: frozenset[str], mode: str, top_k: int, version: int, intent: Intent | None = None
-    ) -> RetrievalResult:
+        self, text: str, groups: frozenset[str], mode: str, top_k: int, version: int, intent: Intent | None = None,
+        alternatives: Sequence[str] = (),
+    ) -> RetrievalResult:  # fmt: skip
         trace = _Trace()
         scope = self._scope(version, groups)
         q = _Query(text, self.embedder, scope, groups)
@@ -287,6 +292,10 @@ class RetrievalEngine:
                 if len(scope.ids):
                     result.top_dense_score = float(q.similarities.max())
             head = [f[0] for f in self._fuse(legs)[:HEAD]]
+            if alternatives and self.weights["reworded"] > 0:
+                with trace.step("reworded") as d:
+                    legs["reworded"] = self._reworded(con, alternatives, scope, groups)
+                    d.update(questions=len(alternatives), hits=len(legs["reworded"]))
             if "graph" in on:
                 with trace.step("graph_ppr") as d:
                     legs["graph"] = self._ppr(q, links, head)
@@ -374,6 +383,16 @@ class RetrievalEngine:
         else:
             top = np.arange(len(sims))
         return [q.scope.ids[i] for i in top[np.lexsort((top, -sims[top]))] if sims[i] > 0]
+
+    def _reworded(self, con: sqlite3.Connection, texts: Sequence[str], scope: _Scope, groups: frozenset[str]) -> list[str]:
+        """Other wordings of the question, fused among themselves into one leg: however many there are, the asked words weigh more."""
+        scores: dict[str, float] = {}
+        for text in texts:
+            q = _Query(text, self.embedder, scope, groups)
+            for ids in (self._keyword(con, q), self._dense(q)):
+                for rank, chunk in enumerate(ids, 1):
+                    scores[chunk] = scores.get(chunk, 0.0) + 1 / (self.settings.rrf_k + rank)
+        return sorted(scores, key=lambda c: (-scores[c], c))[:LEG_LIMIT]
 
     def _ppr(self, q: _Query, links: list[LinkedEntity], head: list[str]) -> list[str]:
         """Personalized PageRank from the linked entities and the first-hop chunks. ppr_passage_weight is the weight of all

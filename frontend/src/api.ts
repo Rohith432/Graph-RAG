@@ -166,7 +166,17 @@ export interface QueryResponse {
   answer_cache_hit: boolean;
   total_ms: number;
   intent?: Intent | null;
+  understanding?: Understanding | null;
   turn?: TurnInfo | null;
+}
+
+/** How the typed question was read before the search. */
+export interface Understanding {
+  original: string;
+  question: string;
+  corrections: [string, string][];
+  alternatives: string[];
+  method: "none" | "rules" | "llm";
 }
 
 export interface Intent {
@@ -192,7 +202,7 @@ export interface Rewrite {
   original: string;
   standalone: string;
   changed: boolean;
-  method: "none" | "focus" | "llm";
+  method: "none" | "rules" | "focus" | "llm";
   carried: string[];
   used_facts: string[];
   clarify: string | null;

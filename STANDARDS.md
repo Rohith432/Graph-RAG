@@ -138,7 +138,7 @@ read.
 | Injection through documents (Information Security) | Hostile-document tests with a fake provider | No tools, schema check | `test_chat.py::test_planted_instructions_change_nothing` | partly |
 | Personal data (Data Privacy) | Deletion and access tests | Offline by default, retention, export, delete | `PRIVACY.md`, `test_security.py::test_S2_offline_mode_makes_no_network_calls` | partly |
 | Poisoned or conflicting sources (Information Integrity) | Tests with repeated and conflicting claims | Show both sides | `test_security.py::test_P1g_support_counts_documents_and_conflicts_are_shown` | partly |
-| Models, providers, packages (Value Chain and Component Integration) | SBOM | Pinned hashes | `docs/sbom.cdx.json`, `test_standards.py::test_sbom_lists_every_locked_package_and_both_models` | partly |
+| Models, providers, packages (Value Chain and Component Integration) | SBOM | Pinned hashes | `docs/sbom.cdx.json`, `test_standards.py::test_sbom_lists_every_locked_package_and_every_model` | partly |
 | Over-reliance by the reader (Human-AI Configuration) | Not measured | Sources beside answers; label on model-written answers | `frontend/src/views/Turn.tsx`, `frontend/src/conversation.test.ts` | partly |
 
 ## WCAG 2.2 AA (web page)

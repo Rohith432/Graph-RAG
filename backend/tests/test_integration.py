@@ -346,9 +346,9 @@ def test_a_document_deleted_in_the_middle_of_a_question(tmp_path, monkeypatch, m
             app.upload({"orchid.txt": "\n\n".join(ORCHID)})
             assert "Mira Solberg" in json.dumps(app.ask(question, mode))  # also fills what is kept in memory
             at = stage
-            app.ask(question + " Please", mode)
+            app.ask(question.replace("?", " now?"), mode)
             assert "orchid.txt" not in app.documents()
-            assert "Mira Solberg" not in json.dumps(app.ask(question + " Please", mode)), stage
+            assert "Mira Solberg" not in json.dumps(app.ask(question.replace("?", " now?"), mode)), stage
 
 
 # ---------- failures ----------

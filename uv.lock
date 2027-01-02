@@ -771,6 +771,7 @@ dependencies = [
     { name = "rapidfuzz" },
     { name = "scipy" },
     { name = "spacy" },
+    { name = "symspellpy" },
     { name = "tokenizers" },
     { name = "uvicorn" },
 ]
@@ -813,6 +814,7 @@ requires-dist = [
     { name = "rapidfuzz", specifier = "==4.0.1" },
     { name = "scipy", specifier = "==1.18.1" },
     { name = "spacy", specifier = "==3.8.21" },
+    { name = "symspellpy", specifier = "==6.10.2" },
     { name = "tokenizers", specifier = "==0.23.3" },
     { name = "uvicorn", specifier = "==0.58.0" },
 ]
@@ -2950,6 +2952,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/91/87/250059077b15ef8892c054aa12a5cf4c7dc9e546c5d91bc07ccfb04c6e56/starlette-1.11.2.tar.gz", hash = "sha256:1b1fea89bb142be4c71d5f5570ad4f113a418c5909c5bb351a69a041a4cd89dc", size = 2752172, upload-time = "2026-12-19T14:19:32.972Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/4f/c5/fe416a5a1e7666ad242bfe3fc875a3e0bc41636d0dbe55392ea6cabdda36/starlette-1.11.2-py3-none-any.whl", hash = "sha256:90b90d0111f9dee1411d613b4a57efb31e6cd8c3f506efddd5f7b15dd32e1aa1", size = 81601, upload-time = "2026-12-19T14:19:31.431Z" },
+]
+
+[[package]]
+name = "symspellpy"
+version = "6.10.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/e2/34/c7f195d5f22adfcccf5d661d7e902d1f802d09e877566fc798874ac93670/symspellpy-6.10.2.tar.gz", hash = "sha256:9f456c6fe374ec2a8bd5476ce7a81e6ab00d7e26ecbfb754dbf42c9d42db182e", size = 2617920, upload-time = "2026-11-07T01:07:00.021Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a8/e7/a685e9d0e90eecc832f2249946dde9e69c23d49a6ca1d23fd949d6ed0554/symspellpy-6.10.2-py3-none-any.whl", hash = "sha256:5a7cee286ef16e9ee25913ea5b9fb42ebc51ced60ce2b85c4d4be30ac3e81a51", size = 2612512, upload-time = "2026-11-07T01:06:57.442Z" },
 ]
 
 [[package]]

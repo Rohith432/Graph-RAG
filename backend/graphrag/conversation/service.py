@@ -6,6 +6,7 @@ answer cannot become evidence."""
 from __future__ import annotations
 
 import json
+import re
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -27,6 +28,15 @@ _READ_BACK = 4
 OFFLINE = "offline-extractive"
 CONFIRMED, DECLINED = "confirmed", "declined"  # reasons of an intent that answers our own question
 SURE_PASSAGES = 5  # of a full question: about the topic even when they use another name for it
+
+
+_ABOUT_APP = re.compile(
+    r"\b(?:app|apps|application|tool|program|you|your|yours|u|this|these|that|here|documents?|files?|uploads?|uploaded|uploading|search(?:es|ing)?|sources?"
+    r"|citations?|answers?|answered|questions?|chats?|conversations?|graph|nodes?|modes?|memory|settings?|page|screen|button|dark|theme|export|password|token"
+    r"|accounts?|thanks?|hello|hi|hey|bye|morning|evening|good|great|wrong|bad|nice|cool|lol|haha|wow|ok|okay|yes|no|right|correct|false|true|joke|weather"
+    r"|perfect|awesome|useless|helpful|brilliant|excellent|terrible)\b",
+    re.I,
+)
 
 
 class UnknownConversation(LookupError):
@@ -66,8 +76,13 @@ class ChatService:
         steps = _Steps()
         documents: set[str] = set()
         with collect_usage() as usage:
+            typed = question
             with steps.step("intent") as d:
-                intent = self._understood(question, turns, proposed)
+                # Spelling first: a typing error must not turn a command into a question, or the other way round.
+                intent = self._understood(self.pipeline.understander.repair(typed, principal).text, turns, proposed)
+                understanding = self.pipeline.understander.plain(typed, principal)
+                if intent.gate == "question":
+                    question = understanding.question
                 d.update(intent.model_dump(exclude={"needs_history"}), needs_history=intent.needs_history)
             facts = self.conversations.facts(principal) if conversation_id is not None or intent.gate == "recall" else []
             if intent.gate != "question":
@@ -94,6 +109,13 @@ class ChatService:
                         principal.name if conversation_id is not None else "",
                         steps,
                     )
+        if understanding.question != typed and intent.gate == "question":  # kept and shown as it was typed
+            method = "rules" if rewrite.method == "none" else rewrite.method
+            rewrite = rewrite.model_copy(update={"original": typed, "changed": True, "method": method})
+            searched = response.understanding or understanding
+            response.understanding = searched.model_copy(
+                update={"original": typed, "corrections": understanding.corrections, "method": "llm" if searched.method == "llm" else "rules"}
+            )  # fmt: skip
         response.intent = intent
         response.usage = [*usage, *response.usage]
         if conversation_id is not None:
@@ -126,6 +148,9 @@ class ChatService:
             if replies.NO.fullmatch(question):
                 return Intent(gate="small_talk", score=1, margin=1, source="rule", reason=DECLINED)
         intent = self.pipeline.classify(question, has_history=any(t.intent.gate == "question" for t in turns))
+        if intent.gate in ("app_help", "small_talk", "feedback") and intent.source == "model" and not _ABOUT_APP.search(question):
+            # "My kid is ill, who do I phone?" sounds like a request for help with the app. Nothing in it is about the app.
+            intent = intent.model_copy(update={"gate": "question", "reason": "not about the app"})
         asked_back = turns and turns[-1].rewrite is not None and turns[-1].rewrite.clarify is not None
         if asked_back and (intent.gate == "question" or intent.source != "rule"):  # "Jonas" answers our question
             return intent.model_copy(update={"gate": "question", "needs_history": True})

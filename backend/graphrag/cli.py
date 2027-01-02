@@ -109,6 +109,8 @@ def _ask(services, who, question: str, conversation_id: str | None, mode: str) -
     audit(services.db, LOCAL_ADMIN, "query", count=len(response.answer.citations))
     if response.turn and response.turn.rewrite.changed:
         print(f"(searched: {response.turn.rewrite.standalone})")
+    elif response.understanding and response.understanding.question != question:
+        print(f"(searched: {response.understanding.question})")
     print(response.answer.text)
     for c in response.answer.citations:
         print(f'  [{c.n}] {c.document_title}{f", p. {c.page}" if c.page else ""}: "{c.quote}"')

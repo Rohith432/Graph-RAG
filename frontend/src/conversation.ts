@@ -34,7 +34,7 @@ export const fromResponse = (question: string, r: QueryResponse, singleId: strin
   answer: r.answer,
   withheld: null,
   intent: r.turn?.intent ?? r.intent ?? null,
-  standalone: r.turn?.rewrite.standalone ?? question,
+  standalone: r.turn?.rewrite.standalone ?? r.understanding?.question ?? question,
   rewrite: r.turn?.rewrite ?? null,
   response: r,
   kept: !!r.turn,
@@ -130,6 +130,7 @@ const ROUTES: Record<Intent["route"], string> = { lookup: "a single fact", multi
 const DECIDED: Record<Intent["source"], string> = { rule: "a fixed rule", model: "the local classifier", llm: "a language model", default: "the default, because nothing else was sure" };
 const METHODS: Record<Rewrite["method"], string> = {
   none: "Searched as you wrote it",
+  rules: "Spelling and wording were tidied",
   focus: "Names from earlier in the conversation were added",
   llm: "A language model rewrote it using the conversation",
 };
@@ -153,6 +154,9 @@ export function understanding(t: TurnView): [string, string][] {
     if (r?.carried.length) rows.push(["Names carried over", r.carried.join(", ")]);
     if (r?.used_facts.length) rows.push(["Things you told me", `${r.used_facts.length} used to understand the question`]);
     if (searched) rows.push(["Searched for", searched]);
+    const u = t.response?.understanding;
+    if (u?.corrections.length) rows.push(["Spelling read as", u.corrections.map(([typed, read]) => `${typed} → ${read}`).join(", ")]);
+    if (u?.alternatives.length) rows.push(["Also searched for", u.alternatives.join(" · ")]);
   }
   return rows;
 }

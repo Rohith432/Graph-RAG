@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 
 from ..models import LinkedEntity
+from ..retrieval.text import stem
 from .statements import GENERIC, intents_of
 
 STOP = frozenset(
@@ -35,6 +36,14 @@ NUMBER_PHRASE = re.compile(
     r"|thousands?)\b((?:\s+[\w-]+){1,3})",
     re.I,
 )
+_HABIT = re.compile(r"\bwhen (?:is|are|do|does)\b|\b(?:what|which) (?:days?|months?) (?:is|are|do|does)\b", re.I)
+TIMING = re.compile(
+    r"\b(?:Jan|Febr)uary\b|\b(?:March|April|May|June|July|August|September|October|November|December)\b"
+    r"|\b(?i:spring|summer|autumn|winter|monsoon|(?:mon|tues|wednes|thurs|fri|satur|sun)days?|weekends?|daily|weekly|monthly|yearly|annually"
+    r"|midnight|noon|midday|dawn|dusk|sunrise|sunset|morning|afternoon|evening|night"
+    r"|when|once|as soon as|after|before|until|at the end of|at the start of|every|(?:next|following|same|each) (?:day|week|month|year)|\d{1,2}(?:st|nd|rd|th))\b"
+    r"|\b\d{1,2}(?:[:.]\d\d| ?[ap]\.?m\b)|\b\d+ (?:minutes|hours|days|weeks|months|years)\b"
+)
 _PLACE = re.compile(r"\b(?:in|at|near|from|to|into|of)\s+(?:the\s+)?[A-Z]")
 _NAME = re.compile(r"(?:[A-Z][\w&.'-]*|[A-Za-z]*\d[\w.-]*)(?:\s+(?:(?:of|de|van|von)\s+)?(?:[A-Z][\w&.'-]*|\d[\w.-]*))*")
 
@@ -50,19 +59,6 @@ def sentences(text: str, kind: str = "text") -> list[str]:
         start = m.end()
     out.append(text[start:])
     return [s for s in (s.strip() for s in out) if s]
-
-
-@lru_cache(maxsize=65536)
-def stem(word: str) -> str:
-    word = word.lower().removesuffix("'s").removesuffix("’s")
-    if len(word) > 4 and word.endswith("ies"):
-        return word[:-3] + "y"
-    for suffix in ("ing", "ed", "es", "s", "e"):
-        if word.endswith(suffix) and len(word) - len(suffix) >= 3 and not word.endswith("ss"):
-            word = word[: -len(suffix)]
-            # "transferred" and "transfer" are one word, "called" and "call" too.
-            return word[:-1] if suffix in ("ing", "ed") and re.search(r"([b-df-hj-km-np-rtv-z])\1$", word) else word
-    return word
 
 
 def terms(text: str) -> set[str]:
@@ -162,6 +158,8 @@ def _expects(q: str) -> str | None:
     q = q.lower()
     if re.search(r"\bhow (?:many|much|large|big|high|long|tall|deep|heavy|far|fast)\b|\bwhat (?:number|percentage|amount)\b", q):
         return "number"
+    if re.search(r"\bwhen (?:should|must|can|may|to|do (?:you|we|i|they|people))\b", q):
+        return None  # "when the grains are yellow" answers it as well as a date
     if re.search(r"\bwhen\b|\b(?:what|which) (?:year|date|month|day)\b", q):
         return "when"
     if re.search(r"\bwhere\b|\b(?:what|which) (?:city|country|location|place)\b", q):
@@ -227,9 +225,15 @@ def fits_expected(sentence: str, question: Question) -> bool:
     for name in (*question.names, *(link.matched_text for link in question.links)):
         rest = re.sub(re.escape(name), " ", rest, flags=re.I)
     if question.expects == "when":
-        return bool(DATE.search(rest))
+        # "When is the gate locked?": an hour, a weekday, a season or a condition. "When was it built?" wants a date.
+        return bool(DATE.search(rest) or _HABIT.search(question.text) and TIMING.search(rest))
     if question.expects == "number":
         return bool(NUMBER.search(rest))
     if question.expects == "where":
         return bool(_PLACE.search(rest))
+    rest = re.sub(
+        r"\b(?:January|February|March|April|May|June|July|August|September|October|November|December|[A-Z][a-z]+days?)\b",
+        "",
+        rest,
+    )
     return any(w.lower() not in STOP for w in re.findall(r"(?<![.!?] )(?<!^)\b[A-Z]\w+|^[A-Z]\w+ [A-Z]\w+", rest))

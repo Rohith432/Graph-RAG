@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import sqlite3
 import unicodedata
+from functools import lru_cache
 from typing import NamedTuple
 
 STOPWORDS = frozenset(
@@ -37,6 +38,19 @@ def normalise(question: str) -> str:
 def tokens(text: str) -> list[Token]:
     text = _POSSESSIVE.sub(lambda m: " " * len(m.group()), text)  # same length: offsets stay valid
     return [Token(m.group().casefold(), m.group(), m.start(), m.end()) for m in _TOKEN.finditer(text)]
+
+
+@lru_cache(maxsize=65536)
+def stem(word: str) -> str:
+    word = word.lower().removesuffix("'s").removesuffix("’s")
+    if len(word) > 4 and word.endswith("ies"):
+        return word[:-3] + "y"
+    for suffix in ("ing", "ed", "es", "s", "e"):
+        if word.endswith(suffix) and len(word) - len(suffix) >= 3 and not word.endswith("ss"):
+            word = word[: -len(suffix)]
+            # "transferred" and "transfer" are one word, "called" and "call" too.
+            return word[:-1] if suffix in ("ing", "ed") and re.search(r"([b-df-hj-km-np-rtv-z])\1$", word) else word
+    return word
 
 
 def content_terms(question: str) -> list[str]:

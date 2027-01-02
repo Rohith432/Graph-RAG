@@ -6,14 +6,19 @@ import math
 import re
 from collections import Counter
 
+import numpy as np
+
 from ..config import Settings
 from ..interfaces import GraphStore
 from ..models import Answer, Community, Intent, Principal, RetrievalResult
+from ..retrieval.text import content_terms
+from ..understanding.phrasing import has_other_words, synonyms
 from .asks import read_asks
 from .chain import State, Walker, is_next, last_clause, wants_list
 from .compare import compare
 from .draft import Draft, weak_evidence
 from .evidence import Source, Sources, known_assertions
+from .judge import Judge
 from .listing import list_answer
 from .listquery import counts
 from .statements import expresses, intents_of, statement
@@ -25,6 +30,35 @@ MAX_THEMES = 4
 MAX_LEAD = 3  # sentences before a quote that may be needed to know who "it" is
 MAX_QUOTE = 400
 MAX_SIMILAR = 3
+JUDGED_PASSAGES = 6
+JUDGED_SENTENCES = 40
+JUDGED_QUOTES = 2
+JUDGED_WORDINGS = 3
+JUDGED_AGAIN = 10
+_NO_TOPIC = frozenset(
+    "best right ideal good time way place month season day date year many much long often far kind type number amount happen happens need use used thing get".split()
+)
+NAMED_SHARE = 0.3
+ON_TOPIC = 0.5  # share of the words for the thing asked about that a passage has to hold
+_UNTIL = re.compile(r"\buntil (?:[A-Z]\w+ )?((?:1[5-9]|20)\d\d)\b")
+JUDGE_MIN = 3.0  # below this the best sentence is too likely to be beside the question (experiments/question_tuning.json)
+JUDGE_VETO = -0.3  # all 32 right quotes of the practice sets score above it, 5 of 21 wrong ones below
+_HEARSAY = re.compile(
+    r"\b(?:in talks|rumou?rs?|is said to|reportedly|about to (?:buy|sell|take)|the favourite|word is|people who (?:\w+ )?know)\b",
+    re.I,
+)
+JUDGE_MARGIN = 2.0
+_UNTOLD = re.compile(
+    r"\b(?:not|never|un)[ -]?(?:been )?(?:disclosed|announced|published|known|stated|specified|revealed|decided)\b", re.I
+)
+JUDGE_ALONE, JUDGE_GAP = -3.6, 4.5  # or below it, when nothing else comes near
+SAYS_SO = 1.5  # added when the sentence has a word of the question, or a like one, for what is done
+# A sentence on the present state, or on one step of two, looks just like the answer to these.
+_NOT_BY_LIKENESS = re.compile(
+    r"\b(?:before|until|as of|previous(?:ly)?|former(?:ly)?|used to|follow(?:ed|s)|succe(?:eded|ssor)|replaced|took over|taken over)\b"
+    r"|\bthe [\w-]+ of the [\w -]+? of\b",
+    re.I,
+)
 # Share of the question's content words (rarity-weighted, names excluded) that the chosen evidence has to cover.
 MIN_ATTRIBUTE_COVERAGE = 0.5
 # A later sentence must be nearly as good as the best one to be worth reading.
@@ -79,8 +113,8 @@ _STANDS_FOR = re.compile(
 class OfflineGenerator:
     name = "offline-extractive"
 
-    def __init__(self, settings: Settings, graph: GraphStore):
-        self._settings, self._graph = settings, graph
+    def __init__(self, settings: Settings, graph: GraphStore, judge: Judge | None = None):
+        self._settings, self._graph, self._judge = settings, graph, judge
 
     def answer(
         self, result: RetrievalResult, principal: Principal, intent: Intent | None = None, topic: frozenset[str] = frozenset()
@@ -101,9 +135,12 @@ class OfflineGenerator:
     ) -> Answer:
         sources = draft.sources
         reason = weak_evidence(result, self._settings)
-        if reason:
-            return draft.abstain(reason)
         question = read_question(result.question, result.entities)
+        if reason:
+            # Few words in common, as in "max hotel price": the model may still see what answers it.
+            if not question.names and self._judged(draft, question, None, topic):
+                return draft.finish(self._graph, principal, question)
+            return draft.abstain(reason)
         missing = missing_name(question, result, sources)
         if missing:
             return draft.abstain(self._unknown(missing, principal))
@@ -118,6 +155,8 @@ class OfflineGenerator:
             text = self._themes(draft, result.communities, principal, question, focused=False)
             if text:
                 return draft.finish(self._graph, principal, question, text)
+        if (late := _UNTIL.search(question.text)) and not any(late[1] in s for _, s in sources.trusted_sentences()):
+            return draft.abstain("The documents found do not say who or what it was until then.")
         walker = None
         if result.mode in GRAPH_MODES or result.assertions or result.paths:
             walker = Walker(self._graph, principal, result, sources, question)
@@ -125,7 +164,11 @@ class OfflineGenerator:
             if text:
                 return draft.finish(self._graph, principal, question, text)
         problem = self._extract(draft, sources, question, walker, topic)
-        if problem is None:
+        if problem is None and self._beside_the_point(draft, question):
+            draft.claims.clear()
+            draft.citations.clear()
+            problem = "The sentences found share words with the question but do not answer it."
+        if problem is None or self._judged(draft, question, walker, topic):
             return draft.finish(self._graph, principal, question)
         if broad and not question.names and not question.links:
             text = self._themes(draft, result.communities, principal, question, focused=True)
@@ -265,6 +308,118 @@ class OfflineGenerator:
             return None
         return ("Facts related to the question:\n" if focused else "Main themes in the documents:\n") + "\n".join(lines)
 
+    # ---------- sentences chosen by the answer model ----------
+    def _beside_the_point(self, draft: Draft, question: Question) -> bool:
+        """Sentences that the rules chose for their words, and that the model finds to be about something else."""
+        if self._judge is None:
+            return False
+        if _YES_NO.match(question.text) and all(_HEARSAY.search(c.quote) for c in draft.citations):
+            return True  # "the talk is that X will buy Y" does not answer whether X owns Y
+        quotes = []
+        for c in draft.citations:
+            text = draft.sources.by_id[c.chunk_id].text or c.quote
+            before = sentences(text[: max(text.find(c.quote), 0)])[-1:]  # "The price was 12 million." after who bought whom
+            quotes += [f"{c.document_title}: {c.quote}", f"{c.document_title}: {' '.join([*before, c.quote])}"]
+        wordings = [without_context(question.text), *draft.result.alternatives[:JUDGED_WORDINGS]]
+        return bool(quotes) and max(float(self._judge.scores(w, quotes).max()) for w in wordings) < JUDGE_VETO
+
+    def _judged(self, draft: Draft, question: Question, walker: Walker | None, topic: frozenset[str]) -> bool:
+        """The rules want the words of the question; the model knows other words for them. It may only choose among sentences that
+        are about the named thing, hold the kind of answer asked for, and speak of the year asked about."""
+        if (
+            self._judge is None
+            or _NOT_BY_LIKENESS.search(question.text)
+            or _YES_NO.match(question.text)
+            or last_clause(question.text)
+        ):
+            return False
+        sources = draft.sources
+        best = [c.chunk.id for c in draft.result.chunks[:JUDGED_PASSAGES]]
+        backwards = walker.backwards() if walker else set()  # "Who did X buy?" is not answered by who bought X
+        pieces = [
+            (c, s)
+            for c, s in dict.fromkeys(sources.trusted_sentences())
+            if c in best and not any(c == chunk and (q in s or s in q) for chunk, q in backwards)
+        ]
+        stated = Stated(question, walker, topic)
+        subjects = question.forms
+        if not subjects and walker:
+            subjects = {name_form(n) for i in topic if (e := walker.entities.get(i)) for n in (e.name, *e.aliases)}
+        opening = {c.chunk.document_id: c.chunk.text.split("\n")[0][:120] for c in draft.result.chunks if c.chunk.ordinal == 0}
+        on_topic = self._on_topic(draft, question, best)
+        years = set(re.findall(r"\b(?:1[5-9]|20)\d\d\b", question.text))
+        pieces = pieces[:JUDGED_SENTENCES]
+        whole = [
+            with_lead(sources.by_id[c].text, pieces[n - 1][1] if n and pieces[n - 1][0] == c else None, s)
+            for n, (c, s) in enumerate(pieces)
+        ]
+        allowed = []
+        for n, (chunk, s) in enumerate(pieces):
+            x = sources.by_id[chunk]
+            first = opening.get(x.document_id, "")
+            if (
+                asks_something(s)
+                or _UNTOLD.search(s)
+                or len(s.split()) < 3
+                or not fits_expected(s, question)
+                or denies(s, question)
+            ):
+                continue
+            if subjects and not any(name in squash(whole[n]) for name in subjects) and not stated.is_about(x, s, subjects, first):
+                continue
+            if years and not years & set(re.findall(r"\d{4}", f"{x.document_title} {x.section} {first} {x.text or s}")):
+                continue
+            if question.names and question.attributes and not _shares(question.attributes, whole[n], NAMED_SHARE):
+                continue  # about the named thing, but nothing of what is asked about it
+            if question.names and not stated.by(whole[n], any(name in squash(whole[n]) for name in subjects)):
+                continue  # "a founding member since 2014" does not say when it was founded
+            if on_topic[chunk] > 0:
+                allowed.append(n)
+        if not allowed:
+            return False
+        shown = [f"{sources.by_id[c].document_title}: {whole[n]}" for n, (c, _) in enumerate(pieces)]
+        scores = self._judge.scores(without_context(question.text), shown)
+        for other in draft.result.alternatives[:JUDGED_WORDINGS]:
+            likely = np.argsort(-scores, kind="stable")[:JUDGED_AGAIN]
+            scores[likely] = np.maximum(scores[likely], self._judge.scores(other, [shown[i] for i in likely]))
+        # It tells "planted" from "cut" badly when the question says "harvested"; the list of like words does better.
+        acts = frozenset(t for w in content_terms(question.text) if has_other_words(w) for t in terms(w))
+        if acts:
+            scores = scores + [SAYS_SO * _shares(acts, s) for _, s in pieces]
+        ranked = sorted(allowed, key=lambda i: (-scores[i], i))
+        best, top = ranked[0], float(scores[ranked[0]])
+        # A short or clumsy question gets low scores all round. Then a sentence far above all others, of any kind, is still the one.
+        rest = [float(scores[i]) for i, s in enumerate(whole) if i != best and s not in whole[best] and whole[best] not in s]
+        alone = top >= JUDGE_ALONE and len(rest) >= 3 and top - max(rest) >= JUDGE_GAP and not question.names
+        sure = top >= JUDGE_MIN and on_topic[pieces[best][0]] >= ON_TOPIC
+        if not sure and not alone:
+            return False
+        for i in ranked[: JUDGED_QUOTES if sure else 1]:
+            if i == best or (scores[i] >= max(JUDGE_MIN, top - JUDGE_MARGIN) and on_topic[pieces[i][0]] >= ON_TOPIC):
+                chunk, s = pieces[i][0], with_subject(sources.by_id[pieces[i][0]].text, whole[i])
+                if not any(s in c.quote or c.quote in s for c in draft.citations):
+                    draft.add(f"“{' '.join(s.split())}”", "explicit", [(chunk, s)])
+        return bool(draft.claims)
+
+    @staticmethod
+    def _on_topic(draft: Draft, question: Question, passages: list[str]) -> dict[str, float]:
+        """How far each passage speaks about the thing asked about, in any sentence, the heading or the title: 0 to 1. Words for which there are
+        others (harvest, cut) do not count: "when to harvest wheat" is not answered by when rice is harvested."""
+        words = {t for w in content_terms(question.text) if w not in _NO_TOPIC and not has_other_words(w) for t in terms(w)}
+        words = words or set(question.attributes)
+        found = draft.sources.by_id
+        texts = {
+            c: terms(f"{found[c].document_title} {found[c].section or ''} {found[c].text or ''}") for c in passages if c in found
+        }
+        held = {
+            c: {t for t in words if t in own or len(t) > 2 and any(w.endswith(t) and len(w) > len(t) + 2 for w in own)}
+            for c, own in texts.items()
+        }
+        seen = Counter(t for own in held.values() for t in own)
+        weight = {t: math.log(1 + (len(texts) + 1) / (1 + seen[t])) for t in words}
+        whole = sum(weight.values()) or 1.0
+        return {c: sum(weight[t] for t in own) / whole for c, own in held.items()}
+
     # ---------- sentences ----------
     def _extract(
         self, draft: Draft, sources: Sources, question: Question, walker: Walker | None, topic: frozenset[str]
@@ -303,11 +458,14 @@ class OfflineGenerator:
             subjects = {name_form(n) for e in held for n in (e.name, *e.aliases)}
         scored: list[tuple[float, str, str]] = []
         denied = False
+        on_topic = {} if names else self._on_topic(draft, question, list(sources.by_id))
         for rank, chunk_id, s in pieces:
             named = any(n in squash(s) for n in names)
             x = sources.by_id[chunk_id]
             if squash(s) in {*names, squash((x.section or "").split(" > ")[-1]), squash(x.document_title)}:
                 continue  # a heading
+            if on_topic.get(chunk_id, 1.0) < ON_TOPIC:
+                continue
             if renaming:
                 if named and _RENAMED.search(s):
                     scored.append((1 / (1 + rank), chunk_id, s))
@@ -370,11 +528,46 @@ class OfflineGenerator:
         return None if draft.claims else nothing
 
 
+def without_context(question: str) -> str:
+    """Without the earlier question that the conversation put behind this one to search with: "who sells it? (Who made X?)"."""
+    return re.sub(r"\s+\([^()]*\?\)$", "", question)
+
+
+def asks_something(sentence: str) -> bool:
+    return sentence.rstrip("*_”\"' ").endswith("?")
+
+
+def _shares(wanted: frozenset[str], sentence: str, part: float = 0.0) -> bool:
+    """One of the words asked about, or another word for it; with `part`, at least that share of them."""
+    held = terms(sentence)
+    found = sum(t in held or any(terms(w) & held for w in synonyms(t)) for t in wanted)
+    return found > 0 and found >= part * len(wanted)
+
+
 def introduced(source: Source, sentence: str, names: set[str], opening: str) -> bool:
     """A number or a date without a name belongs to what was named before it, not to what the passage turns to later."""
     text = source.text or ""
     before = squash(f"{source.document_title} {source.section or ''} {opening} {text[: max(text.find(sentence), 0)]}")
     return not names or source.text is None or any(n in before for n in names)
+
+
+_LEANS = re.compile(
+    r"[-*• ]*(?:It|He|She|They|This|That|These|Those|But|And|So|Its|His|Her|Their|Yes|No|For|About|From|Only|At|In|After|Before|Once|Then)\b"
+)
+
+
+def with_lead(text: str | None, before: str | None, sentence: str) -> str:
+    """The sentence with the one before it when it says little alone: "It comes from ...", or the answer under a question."""
+    if text is None or before is None:
+        return sentence
+    asked = before.rstrip("*_”\"' ").endswith("?")
+    if not asked and not _LEANS.match(sentence) and len(sentence.split()) > 6:
+        return sentence
+    start = text.find(before)
+    end = text.find(sentence, start + len(before)) if start >= 0 else -1
+    whole = text[start : end + len(sentence)] if end >= 0 else sentence
+    near = end >= 0 and not text[start + len(before) : end].strip(" \n*_#-") and (asked or "\n\n" not in text[start:end])
+    return whole if near and len(whole) <= MAX_QUOTE else sentence
 
 
 def with_subject(text: str | None, sentence: str) -> str:

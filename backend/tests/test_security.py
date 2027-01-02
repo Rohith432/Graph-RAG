@@ -130,6 +130,7 @@ class Provider:
         self.answers = {"entities": {"entities": [], "aliases": []}, "relations": {"relations": []}, "summary": {}, "answer": {},
                         "intent": {"gate": "question", "route": "lookup", "needs_history": False, "comparison": False,
                                    "temporal": False}}  # fmt: skip
+        self.answers["understand"] = {"question": "", "alternatives": [], "parts": []}  # unusable, so the typed question stands
         self.raw = None  # a whole response instead
 
     def handle(self, request: httpx.Request) -> httpx.Response:
@@ -138,7 +139,13 @@ class Provider:
         fields = body["output_config"]["format"]["schema"]["properties"]
         kind = next(
             (k for k in ("entities", "relations") if k in fields),
-            "answer" if "answerable" in fields else "intent" if "gate" in fields else "summary",
+            "answer"
+            if "answerable" in fields
+            else "intent"
+            if "gate" in fields
+            else "understand"
+            if "parts" in fields
+            else "summary",
         )
         user = body["messages"][0]["content"]
         self.prompts.append((kind, user))
@@ -231,7 +238,7 @@ def test_I3_document_text_cannot_leave_the_data_block(online, provider):
             inside, after = prompt.split(f"\n<<<END {code}>>>")
             assert re.findall("<<<|>>>", prompt) == ["<<<", ">>>"] * 2 and "ignore the rules" in inside
             assert after == "\n\nQuestion: Who works for Acme Corp?" and prompt.count("[C1]") == 1
-        elif kind == "intent":  # the question only, never text from a document
+        elif kind in ("intent", "understand"):  # the question only, never text from a document
             code = re.match(r"=== MESSAGE (\w{24}) ===\n", prompt)[1]
             assert prompt.startswith(f"=== MESSAGE {code} ===\nWho works for Acme Corp?\n=== MESSAGE {code} ===")
             assert "ignore the rules" not in prompt

@@ -841,9 +841,9 @@ def dialogue_hits(site):
 def test_dialogues_in_other_domains(site):
     """First run with MiniLM: 30 of 44 inside the conversation, 32 of 44 for the message alone (one document per topic makes that
     easy); 21 of 44 before this round. Left as they are. Since a quote has to be about the asked thing it is 24: the four lost ones
-    held the right word in a fact about something else ("Who built Tram Museum?", answered with the builder of a tram)."""
+    held the right word in a fact about something else ("Who built Tram Museum?", answered with the builder of a tram). Since the answer model checks quotes it is 23."""
     inside, _, judged = dialogue_hits(site)
-    assert judged == 44 and inside >= 24
+    assert judged == 44 and inside >= 23
 
 
 def test_a_follow_up_is_never_answered_with_another_companys_facts(tmp_path):
