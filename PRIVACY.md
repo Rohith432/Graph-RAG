@@ -63,6 +63,8 @@ agreement with it; this program cannot delete it there.
 ## What deletion does not reach
 - **Numeric fingerprints of questions** (embeddings) can stay in `cache.db` until they are dropped for space. They hold no
   words, but somebody who guesses a question could check whether it was asked.
+- **Your own words stay until you delete the conversation.** Deleting a document does not remove names you typed in questions, titles or
+  remembered facts. Deleting a fact does not remove the messages in which you stated or used it.
 - **Backups keep what you deleted**, and restoring one brings it back.
 - Files are removed, not overwritten, so a disk can still hold traces. More limits are in [SECURITY.md](SECURITY.md).
 - **A single question** (not part of a conversation) is not added to your history, but its text can be in `cache.db`, and

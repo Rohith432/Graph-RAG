@@ -85,11 +85,8 @@ Rows I1 to Q passed on 2027-01-01, rows C1 to C7 on 2027-01-02. "Limit" refers t
 8. **Prompt injection is not solved.** Controls I1 to I3 limit what it can do; a document can still bias wording or
    selection. A model can also write any short question back to the user, for example one that asks for a password; it is shown
    as plain text. Real providers were never called, because no key was available.
-9. **Stored conversations can keep three things after a group is revoked or a document is deleted or edited** (open defects, each
-   with a test marked `xfail`). (a) A question back such as "Do you mean X or Y?" after a question that found no answer keeps
-   the full names. (b) The list of names that a follow-up carried over (`rewrite.carried`) keeps a full name when the user had
-   typed its short form. (c) With a provider, a sentence can repeat a detail from a passage that the model was shown but did
-   not cite; that answer does not go with the passage. Deleting the conversation removes all three.
+9. **Stored answers are withheld generously.** An answer goes when any document behind it goes: one it cites, one that gave it a
+   name, or, with a provider, any passage the model was shown. Other parts of that answer are lost too.
 10. **What the user typed stays until the conversation is deleted.** Deleting a document does not remove names from questions,
    titles or remembered facts. Deleting a fact does not remove it from the messages that stated or used it; the reply to
    "forget ..." says so. A single question outside a conversation can stay in `cache.db` until the cache is cleared. An

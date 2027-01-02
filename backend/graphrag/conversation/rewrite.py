@@ -970,7 +970,9 @@ class FollowUpRewriter:
         if index and standalone != text:
             resolver = _Resolver(index, [], 0)
             present = {m.entity.id for m in resolver.names(text, typed=True)}
-            carried = [m.entity.name for m in resolver.names(standalone, typed=True) if m.entity.id not in present]
+            # As written in the question: the full name could be one that only a document contains.
+            found = [m for m in resolver.names(standalone, typed=True) if m.entity.id not in present]
+            carried = list(dict.fromkeys(standalone[m.start : m.end] for m in found))
         return Rewrite(
             original=message, standalone=standalone, changed=changed, method=method, carried=carried, used_facts=used, clarify=clarify,
             options=options,

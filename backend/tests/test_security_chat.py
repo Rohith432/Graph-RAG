@@ -1,7 +1,7 @@
 """Security tests of conversations, remembered facts and what is saved for them: the real modules behind the real HTTP app.
 
 Invented words stand for secrets. `traces` (test_security.py) looks for them in the raw bytes of every file of the data directory,
-the write-ahead logs included, and in every cache value. Tests marked xfail are open defects: SECURITY.md lists them."""
+the write-ahead logs included, and in every cache value."""
 
 import io
 import json
@@ -169,7 +169,6 @@ def test_C2_a_hidden_document_changes_nothing_in_a_conversation(site):
 
 CLARIFIED = ("What is the favourite colour of ZQI and Globex Systems?", "When was it founded?")
 CARRIED = ("How is ZQI connected to Globex Systems?", "Why?")
-open_defect = pytest.mark.xfail(strict=True, reason="open defect in graphrag/conversation, see SECURITY.md limit 9")
 
 
 def after_losing(tmp_path, dialogues, how):
@@ -192,7 +191,7 @@ def after_losing(tmp_path, dialogues, how):
 @pytest.mark.parametrize("how", ["revoked", "deleted", "edited"])
 @pytest.mark.parametrize(
     "dialogues",
-    [DIALOGUES, pytest.param([CLARIFIED], marks=open_defect), pytest.param([CARRIED], marks=open_defect)],
+    [DIALOGUES, [CLARIFIED], [CARRIED]],
     ids=["all", "clarification", "carried"],
 )
 def test_C2_text_that_is_out_of_reach_leaves_the_history(tmp_path, dialogues, how):
@@ -413,7 +412,6 @@ def test_C5_a_hostile_intent_stores_and_deletes_nothing(online, provider, gate):
     assert {r["intent"]["gate"] for r in replies} <= {"question", "recall", "small_talk", "app_help", "feedback", "forget"}
 
 
-@open_defect
 @pytest.mark.parametrize("how", ["revoked", "deleted"])
 def test_C5_a_detail_from_a_passage_that_the_model_did_not_cite_goes_with_it(online, provider, how):
     """The quote is checked, the sentence above it is not: it can repeat something else that the model was shown."""

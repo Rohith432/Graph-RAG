@@ -200,7 +200,7 @@ class ChatService:
         try:
             turn = self.conversations.add_turn(
                 principal, conversation_id, question=question, rewrite=rewrite, intent=intent, answer=response.answer,
-                document_ids=sorted(documents | self._rests_on(response.answer, rewrite, principal)),
+                document_ids=sorted(documents | self._rests_on(response, rewrite, principal)),
                 focus=self.rewriter.focus(response.retrieval, response.answer, previous) if searched else previous,
             )  # fmt: skip
         except LookupError:  # deleted while the question was being answered
@@ -211,16 +211,24 @@ class ChatService:
             conversation_id=conversation_id, turn_id=turn.id, ordinal=turn.ordinal, intent=intent, rewrite=rewrite
         )  # fmt: skip
 
-    def _rests_on(self, answer: Answer, rewrite: Rewrite, principal: Principal) -> set[str]:
+    def _rests_on(self, response: QueryResponse, rewrite: Rewrite, principal: Principal) -> set[str]:
         """Documents behind the stored text: those it cites, and those that gave it a name which no quote shows and the user did
         not write (a theme title, a "similar names" hint, a name carried over from an earlier turn)."""
+        answer, result = response.answer, response.retrieval
         quotes = [(c.document_id, c.quote) for c in answer.citations]
         quotes += [(e.document_id, e.quote) for c in answer.conflicts for a in c.assertions for e in a.evidence]
         documents = {d for d, _ in quotes}
-        if answer.generator == replies.GENERATOR:
+        if answer.generator == replies.GENERATOR and not rewrite.clarify:
             return documents
+        if answer.generator not in (replies.GENERATOR, "offline-extractive"):  # a model can repeat what it saw without citing it
+            shown = [*result.assertions, *(a for path in result.paths for a in path.assertions)]
+            documents |= {c.chunk.document_id for c in result.chunks} | {e.document_id for a in shown for e in a.evidence}
+            summarised = [e for c in result.communities for e in c.evidence_ids]
+            with self.pipeline.db.connect() as con:
+                sql = "SELECT DISTINCT document_id FROM evidence WHERE id IN (SELECT value FROM json_each(?))"
+                documents |= {row[0] for row in con.execute(sql, (_json(summarised),))}
         known = squash(" \n ".join([rewrite.original, *(q for _, q in quotes)]))
-        text = squash(" \n ".join([answer.text, answer.abstain_reason or "", rewrite.standalone]))
+        text = squash(" \n ".join([answer.text, answer.abstain_reason or "", rewrite.standalone, *rewrite.options]))
         entities = self.pipeline.graph.entities(principal.groups).values()
         names = {e.id for e in entities if (form := squash(e.name)).strip() and form in text and form not in known}
         with self.pipeline.db.connect() as con:
