@@ -1,0 +1,255 @@
+"""One message: understand it, search its standalone form again under the reader's present access, answer, and store the turn.
+
+Earlier turns reach the rewriter and the fixed replies only. The pipeline gets one question and nothing else, so an earlier
+answer cannot become evidence."""
+
+from __future__ import annotations
+
+import json
+import time
+from collections.abc import Iterator
+from contextlib import contextmanager
+from typing import Any
+
+from ..config import Settings
+from ..generation.text import squash
+from ..interfaces import Rewriter
+from ..llm import collect_usage
+from ..models import Answer, Intent, Principal, QueryResponse, RetrievalResult, Rewrite, TraceStep, Turn, TurnInfo, UserFact
+from ..pipeline import Pipeline
+from ..retrieval.text import content_terms
+from . import replies
+
+# Thanks and help requests between two questions do not use up the history.
+_READ_BACK = 4
+
+
+class UnknownConversation(LookupError):
+    """It does not exist, or belongs to somebody else: callers must not tell which."""
+
+
+class _Steps:
+    def __init__(self) -> None:
+        self.trace: list[TraceStep] = []
+
+    @contextmanager
+    def step(self, stage: str) -> Iterator[dict[str, Any]]:
+        detail: dict[str, Any] = {}  # ids, counts and rule names only, never text
+        started = time.perf_counter()
+        yield detail
+        self.trace.append(TraceStep(stage=stage, ms=(time.perf_counter() - started) * 1000, detail=detail))
+
+
+class ChatService:
+    def __init__(self, settings: Settings, pipeline: Pipeline, rewriter: Rewriter):
+        self.settings, self.pipeline, self.rewriter = settings, pipeline, rewriter
+        self.conversations = pipeline.conversations
+
+    def ask(
+        self, question: str, principal: Principal, conversation_id: str | None = None, mode: str = "auto",
+        top_k: int | None = None, use_cache: bool = True,
+    ) -> QueryResponse:  # fmt: skip
+        started = time.perf_counter()
+        turns: list[Turn] = []
+        if conversation_id is not None:
+            if self.conversations.get(principal, conversation_id) is None:
+                raise UnknownConversation
+            if self.settings.history_turns > 0:
+                turns = self.conversations.turns(principal, conversation_id, limit=self.settings.history_turns * _READ_BACK)
+        steps = _Steps()
+        documents: set[str] = set()
+        with collect_usage() as usage:
+            with steps.step("intent") as d:
+                intent = self.pipeline.classify(question, has_history=any(t.intent.gate == "question" for t in turns))
+                d.update(intent.model_dump(exclude={"needs_history"}), needs_history=intent.needs_history)
+            facts = self.conversations.facts(principal) if conversation_id is not None or intent.gate == "recall" else []
+            if intent.gate != "question":
+                rewrite = Rewrite(original=question, standalone=question)
+                answer, documents = self._reply(question, intent, principal, conversation_id, turns, facts)
+                response = _unsearched(answer)
+            else:
+                with steps.step("rewrite") as d:
+                    rewrite = self._rewrite(question, intent, turns, facts, principal, conversation_id is not None)
+                    d.update(
+                        method=rewrite.method, changed=rewrite.changed, carried=len(rewrite.carried),
+                        facts=len(rewrite.used_facts), clarify=rewrite.clarify is not None,
+                    )  # fmt: skip
+                if rewrite.clarify:
+                    response = _unsearched(replies.reply(question, rewrite.clarify))
+                else:
+                    intent = self._routed(intent, rewrite, mode)
+                    # What a user told the app shaped this answer, so it must not outlive the fact in a shared cache.
+                    response = self.pipeline.query(
+                        rewrite.standalone,
+                        principal,
+                        mode,
+                        top_k,
+                        use_cache and not rewrite.used_facts,
+                        intent=intent,
+                        owner=principal.name if conversation_id is not None else "",
+                    )
+        response.intent = intent
+        response.usage = [*usage, *response.usage]
+        if conversation_id is not None:
+            response.turn = self._store(principal, conversation_id, question, rewrite, intent, response, turns, documents)
+        response.trace = [*steps.trace, *response.trace]
+        response.total_ms = (time.perf_counter() - started) * 1000
+        return response
+
+    # ---------- deleting: the cache and the logs hold the same words ----------
+    def delete(self, principal: Principal, conversation_id: str) -> bool:
+        removed = self.conversations.delete(principal, conversation_id)
+        self.pipeline.forget_saved(principal.name)
+        return removed
+
+    def delete_all(self, principal: Principal) -> int:
+        removed = self.conversations.delete_all(principal)
+        self.pipeline.forget_saved(principal.name)
+        return removed
+
+    def delete_fact(self, principal: Principal, fact_id: str) -> bool:
+        removed = self.conversations.delete_fact(principal, fact_id)
+        self.pipeline.forget_saved(principal.name)
+        return removed
+
+    # ---------- understanding ----------
+    def _rewrite(
+        self, question: str, intent: Intent, turns: list[Turn], facts: list[UserFact], principal: Principal, in_conversation: bool
+    ) -> Rewrite:
+        searchable = bool(content_terms(question))
+        if not in_conversation and (searchable or not intent.needs_history):
+            return Rewrite(original=question, standalone=question)
+        asked = [t for t in turns if t.intent.gate == "question"][-self.settings.history_turns :]
+        rewrite = self.rewriter.rewrite(question, intent, asked, facts, principal)
+        if rewrite.clarify and searchable and not asked:  # nothing to choose between, and words of its own to search for
+            return rewrite.model_copy(update={"clarify": None})
+        return rewrite
+
+    def _routed(self, intent: Intent, rewrite: Rewrite, mode: str) -> Intent:
+        """The route of the question that is searched: "and Kelp?" says nothing about it, its standalone form does."""
+        if not rewrite.changed or mode != "auto":
+            return intent
+        again = self.pipeline.classify(rewrite.standalone)
+        if again.gate != "question" or again.source == "default":
+            return intent
+        return again.model_copy(update={"needs_history": intent.needs_history})
+
+    # ---------- messages that need no search ----------
+    def _reply(
+        self,
+        question: str,
+        intent: Intent,
+        principal: Principal,
+        conversation_id: str | None,
+        turns: list[Turn],
+        facts: list[UserFact],
+    ) -> tuple[Answer, set[str]]:
+        """The reply, and the documents whose titles it names."""
+        gate, documents = intent.gate, set()
+        if gate == "small_talk":
+            text = replies.small_talk(question, self._facts(principal))
+        elif gate == "app_help":
+            text = replies.app_help(question, self._facts(principal))
+        elif gate == "recall":
+            text = replies.recalled(facts, turns)
+        elif gate == "feedback":
+            last = next((t for t in reversed(turns) if t.intent.gate == "question"), None)
+            documents = {c.document_id for c in last.answer.citations} if last and last.answer else set()
+            text = replies.feedback(last)
+        elif conversation_id is None:
+            text = replies.ONLY_IN_CONVERSATION
+        elif gate == "remember":
+            text = self._remember(question, principal)
+        else:
+            chosen = replies.forget(question, facts)
+            for fact in chosen.delete:
+                self.delete_fact(principal, fact.id)
+            text = chosen.text
+        return replies.reply(question, text), documents
+
+    def _remember(self, question: str, principal: Principal) -> str:
+        fact = replies.fact_in(question)
+        if not fact:
+            return replies.NOTHING_TO_REMEMBER
+        try:
+            return replies.remembered(self.conversations.add_fact(principal, fact))
+        except ValueError as exc:  # too long or too many; the message is written to be shown
+            return f"I did not save that. {exc}"
+
+    def _facts(self, principal: Principal) -> replies.AppFacts:
+        with self.pipeline.db.connect() as con:
+            documents, passages = con.execute(
+                "SELECT COUNT(DISTINCT d.id), COUNT(c.id) FROM documents d LEFT JOIN chunks c ON c.document_id=d.id"
+                " WHERE d.access_group IN (SELECT value FROM json_each(?))",
+                (_json(principal.groups),),
+            ).fetchone()
+        return replies.AppFacts(
+            documents=documents, passages=passages, provider=self.settings.provider,
+            conversation_days=self.settings.conversation_days, max_upload_mb=self.settings.max_upload_mb,
+        )  # fmt: skip
+
+    # ---------- storing ----------
+    def _store(
+        self, principal: Principal, conversation_id: str, question: str, rewrite: Rewrite, intent: Intent,
+        response: QueryResponse, turns: list[Turn], documents: set[str],
+    ) -> TurnInfo:  # fmt: skip
+        previous = turns[-1].focus if turns else []
+        searched = bool(response.trace)
+        try:
+            turn = self.conversations.add_turn(
+                principal, conversation_id, question=question, rewrite=rewrite, intent=intent, answer=response.answer,
+                document_ids=sorted(documents | self._rests_on(response.answer, rewrite, principal)),
+                focus=self.rewriter.focus(response.retrieval, response.answer, previous) if searched else previous,
+            )  # fmt: skip
+        except LookupError:  # deleted while the question was being answered
+            self.pipeline.forget_saved(principal.name)
+            raise UnknownConversation from None
+        self._recheck(response.answer)
+        return TurnInfo(
+            conversation_id=conversation_id, turn_id=turn.id, ordinal=turn.ordinal, intent=intent, rewrite=rewrite
+        )  # fmt: skip
+
+    def _rests_on(self, answer: Answer, rewrite: Rewrite, principal: Principal) -> set[str]:
+        """Documents behind the stored text: those it cites, and those that gave it a name which no quote shows and the user did
+        not write (a theme title, a "similar names" hint, a name carried over from an earlier turn)."""
+        quotes = [(c.document_id, c.quote) for c in answer.citations]
+        quotes += [(e.document_id, e.quote) for c in answer.conflicts for a in c.assertions for e in a.evidence]
+        documents = {d for d, _ in quotes}
+        if answer.generator == replies.GENERATOR:
+            return documents
+        known = squash(" \n ".join([rewrite.original, *(q for _, q in quotes)]))
+        text = squash(" \n ".join([answer.text, answer.abstain_reason or "", rewrite.standalone]))
+        entities = self.pipeline.graph.entities(principal.groups).values()
+        names = {e.id for e in entities if (form := squash(e.name)).strip() and form in text and form not in known}
+        with self.pipeline.db.connect() as con:
+            for entity_id in names:
+                rows = con.execute(
+                    "SELECT DISTINCT m.document_id FROM mentions m JOIN documents d ON d.id=m.document_id"
+                    " WHERE m.entity_id=? AND d.access_group IN (SELECT value FROM json_each(?))",
+                    (entity_id, _json(principal.groups)),
+                )
+                sources = {row[0] for row in rows}
+                if not sources & documents:
+                    documents |= sources
+        return documents
+
+    def _recheck(self, answer: Answer) -> None:
+        """An edit during the question removed passages that this turn shows, and could not withhold it: it was not stored yet.
+        (The store itself checks for deleted documents.)"""
+        cited = {(c.document_id, c.chunk_id) for c in answer.citations}
+        cited |= {(e.document_id, e.chunk_id) for c in answer.conflicts for a in c.assertions for e in a.evidence}
+        with self.pipeline.db.connect() as con:
+            stale = {d for d, c in cited if not con.execute("SELECT 1 FROM chunks WHERE id=?", (c,)).fetchone()}
+        if stale:
+            with self.pipeline.db.write() as con:
+                con.execute("PRAGMA secure_delete=ON")
+                for document_id in stale:
+                    self.conversations.forget_document(con, document_id)
+
+
+def _unsearched(answer: Answer) -> QueryResponse:
+    return QueryResponse(answer=answer, retrieval=RetrievalResult(question=answer.question, mode="none"), trace=[])
+
+
+def _json(values: Any) -> str:
+    return json.dumps(sorted(values))

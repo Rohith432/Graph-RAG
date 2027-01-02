@@ -8,6 +8,7 @@ import json
 import os
 import re
 import secrets
+import sqlite3
 from pathlib import Path
 
 from ..db import Database
@@ -30,6 +31,12 @@ def _checked_groups(groups: list[str]) -> str:
 
 def _principal(row) -> Principal:
     return Principal(name=row["name"], groups=frozenset(json.loads(row["groups_json"])), is_admin=bool(row["is_admin"]))
+
+
+def _drop_memory(con: sqlite3.Connection, name: str) -> None:
+    con.execute("PRAGMA secure_delete=ON")
+    for table in ("conversations", "user_facts"):
+        con.execute(f"DELETE FROM {table} WHERE principal=?", (name,))
 
 
 class Principals:
@@ -64,13 +71,16 @@ class Principals:
                 admin = is_admin or name == LOCAL_ADMIN
                 con.execute("UPDATE principals SET groups_json=?, is_admin=? WHERE name=?", (groups_json, admin, name))
                 return None
+            _drop_memory(con, name)  # left by an older version or a restored backup
             con.execute("INSERT INTO principals VALUES(?,?,?,?)", (name, _sha256(token), groups_json, is_admin))
         return token
 
     def remove(self, name: str) -> bool:
+        """Also deletes their conversations and facts: somebody else may get the name later."""
         if name == LOCAL_ADMIN:
             raise ValueError("The local admin cannot be removed")
         with self.db.write() as con:
+            _drop_memory(con, name)
             return con.execute("DELETE FROM principals WHERE name=?", (name,)).rowcount > 0
 
     def ensure_local_admin(self, data_dir: Path) -> str:

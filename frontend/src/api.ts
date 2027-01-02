@@ -38,6 +38,7 @@ export interface Evidence {
   quote: string;
   confidence: number;
   extractor: string;
+  origin?: "text" | "title";
 }
 
 export interface Assertion {
@@ -164,6 +165,71 @@ export interface QueryResponse {
   usage: Usage[];
   answer_cache_hit: boolean;
   total_ms: number;
+  intent?: Intent | null;
+  turn?: TurnInfo | null;
+}
+
+export interface Intent {
+  gate: "question" | "small_talk" | "app_help" | "remember" | "recall" | "forget" | "feedback";
+  route: "lookup" | "multi_hop" | "overview" | "list";
+  needs_history: boolean;
+  comparison: boolean;
+  temporal: boolean;
+  score: number;
+  margin: number;
+  source: "rule" | "model" | "llm" | "default";
+  reason: string;
+}
+
+export interface UserFact {
+  id: string;
+  text: string;
+  created_at: string;
+  expires_at: string | null;
+}
+
+export interface Rewrite {
+  original: string;
+  standalone: string;
+  changed: boolean;
+  method: "none" | "focus" | "llm";
+  carried: string[];
+  used_facts: string[];
+  clarify: string | null;
+  /** Possible answers to `clarify`. Not in the backend model yet. */
+  options?: string[];
+}
+
+export interface TurnInfo {
+  conversation_id: string;
+  turn_id: string;
+  ordinal: number;
+  intent: Intent;
+  rewrite: Rewrite;
+}
+
+export interface Turn {
+  id: string;
+  conversation_id: string;
+  ordinal: number;
+  question: string;
+  standalone: string;
+  intent: Intent;
+  focus: string[];
+  document_ids: string[];
+  answer: Answer | null;
+  withheld: "deleted" | "no_access" | null;
+  created_at: string;
+  /** Not in the backend model yet. Without it a reopened turn cannot name the facts it used. */
+  rewrite?: Rewrite | null;
+}
+
+export interface Conversation {
+  id: string;
+  title: string;
+  created_at: string;
+  updated_at: string;
+  turn_count: number;
 }
 
 export interface Meta {
@@ -176,6 +242,8 @@ export interface Meta {
   principal: { name: string; groups: string[]; is_admin: boolean };
   counts: { documents: number; chunks: number; entities: number; assertions: number; conflicts: number };
   sends_text_to_cloud: boolean;
+  /** Days a conversation is kept after its last question. 0 keeps it until the user deletes it. */
+  conversation_days?: number;
 }
 
 export interface Job {
@@ -320,14 +388,15 @@ async function call<T>(method: string, path: string, opts: { query?: Query; body
   return data as T;
 }
 
-/** FastAPI sends detail as a string, or as a list of field errors for 422. */
+/** RFC 9457: `detail` is the message to show, `title` the general kind. FastAPI's own 422 has a list of field errors. */
 export function errorMessage(data: unknown, status: number): string {
-  const detail = (data as { detail?: unknown } | null)?.detail;
-  if (typeof detail === "string") return detail;
+  const { detail, title } = (data ?? {}) as { detail?: unknown; title?: unknown };
+  if (typeof detail === "string" && detail) return detail;
   if (Array.isArray(detail)) {
     const parts = detail.map((d) => (d as { msg?: string }).msg).filter(Boolean);
     if (parts.length) return parts.join(". ");
   }
+  if (typeof title === "string" && title) return `${title}.`;
   return `The server could not complete the request (status ${status}).`;
 }
 
@@ -335,8 +404,21 @@ const id = encodeURIComponent;
 
 export const api = {
   meta: (signal?: AbortSignal) => call<Meta>("GET", "/meta", { signal }),
-  query: (question: string, mode: Mode, use_cache: boolean, signal?: AbortSignal) =>
-    call<QueryResponse>("POST", "/query", { json: { question, mode, top_k: null, use_cache }, signal }),
+  /** Without a conversation id nothing is stored. */
+  query: (question: string, mode: Mode, use_cache: boolean, conversationId: string | null, signal?: AbortSignal) =>
+    call<QueryResponse>("POST", "/query", { json: { question, mode, top_k: null, use_cache, conversation_id: conversationId ?? undefined }, signal }),
+
+  conversations: (signal?: AbortSignal) => call<{ conversations: Conversation[] }>("GET", "/conversations", { signal }),
+  createConversation: (title: string, signal?: AbortSignal) => call<Conversation>("POST", "/conversations", { json: { title }, signal }),
+  conversation: (convId: string, signal?: AbortSignal) =>
+    call<{ conversation: Conversation; turns: Turn[] }>("GET", `/conversations/${id(convId)}`, { signal }),
+  renameConversation: (convId: string, title: string) => call<Conversation>("PATCH", `/conversations/${id(convId)}`, { json: { title } }),
+  deleteConversation: (convId: string) => call<null>("DELETE", `/conversations/${id(convId)}`),
+  deleteAllConversations: () => call<{ removed: number }>("DELETE", "/conversations"),
+  exportConversations: () => call<unknown>("GET", "/conversations/export"),
+  facts: (signal?: AbortSignal) => call<{ facts: UserFact[] }>("GET", "/memory", { signal }),
+  deleteFact: (factId: string) => call<null>("DELETE", `/memory/${id(factId)}`),
+
   chunk: (chunkId: string, signal?: AbortSignal) =>
     call<{ chunk: Chunk; document_title: string }>("GET", `/chunks/${id(chunkId)}`, { signal }),
 

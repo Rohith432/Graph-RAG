@@ -7,7 +7,7 @@ Errors: RFC 9457 `application/problem+json`: `{type, title, status, detail}` (`d
 | Method and path | Body / query | Returns |
 |---|---|---|
 | GET /health | | `{status, version}` |
-| GET /meta | | `{provider, models, embedder, entity_types, relations:[{name,description,functional,symmetric}], index_version, principal:{name,groups,is_admin}, counts:{documents,chunks,entities,assertions,conflicts}, sends_text_to_cloud}` |
+| GET /meta | | `{provider, models, embedder, entity_types, relations:[{name,description,functional,symmetric}], index_version, principal:{name,groups,is_admin}, counts:{documents,chunks,entities,assertions,conflicts}, sends_text_to_cloud, conversation_days}` |
 | POST /documents | multipart `files` (1..20), `access_group` | 202 `{jobs:[Job]}` |
 | GET /documents | `q` | `{documents:[DocumentRow]}` |
 | GET /documents/{id} | | `{document, chunks:[Chunk]}` |

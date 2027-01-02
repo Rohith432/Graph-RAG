@@ -13,6 +13,7 @@ import io
 import json
 import logging
 import os
+import random
 import re
 import resource
 import socket
@@ -126,14 +127,19 @@ class Provider:
     def __init__(self):
         self.requests: list[httpx.Request] = []
         self.prompts: list[tuple[str, str]] = []
-        self.answers = {"entities": {"entities": [], "aliases": []}, "relations": {"relations": []}, "summary": {}, "answer": {}}
+        self.answers = {"entities": {"entities": [], "aliases": []}, "relations": {"relations": []}, "summary": {}, "answer": {},
+                        "intent": {"gate": "question", "route": "lookup", "needs_history": False, "comparison": False,
+                                   "temporal": False}}  # fmt: skip
         self.raw = None  # a whole response instead
 
     def handle(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
         body = json.loads(request.content)
         fields = body["output_config"]["format"]["schema"]["properties"]
-        kind = next((k for k in ("entities", "relations") if k in fields), "answer" if "answerable" in fields else "summary")
+        kind = next(
+            (k for k in ("entities", "relations") if k in fields),
+            "answer" if "answerable" in fields else "intent" if "gate" in fields else "summary",
+        )
         user = body["messages"][0]["content"]
         self.prompts.append((kind, user))
         if self.raw is not None:
@@ -225,6 +231,10 @@ def test_I3_document_text_cannot_leave_the_data_block(online, provider):
             inside, after = prompt.split(f"\n<<<END {code}>>>")
             assert re.findall("<<<|>>>", prompt) == ["<<<", ">>>"] * 2 and "ignore the rules" in inside
             assert after == "\n\nQuestion: Who works for Acme Corp?" and prompt.count("[C1]") == 1
+        elif kind == "intent":  # the question only, never text from a document
+            code = re.match(r"=== MESSAGE (\w{24}) ===\n", prompt)[1]
+            assert prompt.startswith(f"=== MESSAGE {code} ===\nWho works for Acme Corp?\n=== MESSAGE {code} ===")
+            assert "ignore the rules" not in prompt
         else:
             code = re.search(r"=== PASSAGE (\w{24}) ===$", prompt)[1]
             assert prompt.count(code) == 2 and "ignore the rules" in prompt.split(f"=== PASSAGE {code} ===")[1]
@@ -520,6 +530,59 @@ def test_F5_a_document_has_a_total_time_limit(site, monkeypatch):
         assert job.status == "failed" and "too long" in job.error, name
 
 
+def padded(head: bytes, unit: bytes, count: int, tail: bytes) -> bytes:
+    """`count` units with comments of random text between them, so that the ratio limit of zips is not what refuses it."""
+    noise = random.Random(1)
+    chunks = [unit * 100_000 + b"<!--" + noise.randbytes(8000).hex().encode() + b"-->" for _ in range(count // 100_000)]
+    return b"".join([head, *chunks, tail])
+
+
+def memory_bomb(name: str) -> bytes:
+    """Within every upload limit, and more than the child's memory cap (XML: or the text limit) once parsed."""
+    if name == "a.html":
+        return b"<p></p>" * 3_500_000
+    if name == "a.xml":
+        return b"<r>" + b'<a b=""/>' * 2_700_000 + b"</r>"
+    good = office_files()[name]
+    if name == "a.docx":
+        head = b'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
+        return repack(good, **{MAIN[name]: padded(head, b"<w:p/>", 20_000_000, b"</w:body></w:document>")})
+    head = b'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1">'
+    return repack(good, **{MAIN[name]: padded(head, b"<c/>", 30_000_000, b"</row></sheetData></worksheet>")})
+
+
+@pytest.mark.parametrize("name", ["a.docx", "a.xlsx", "a.xml", "a.html"])
+def test_F5_office_and_markup_memory_is_capped_outside_the_server(site, name):
+    path = site.work / name
+    path.write_bytes(memory_bomb(name))
+    Path("/proc/self/clear_refs").write_text("5")
+    before = peak_memory()
+    jobs = []
+    thread = threading.Thread(target=lambda: jobs.append(site.services.pipeline.ingest_path(path)))
+    thread.start()
+    slowest = 0.0
+    while thread.is_alive():
+        started = time.perf_counter()
+        site.get("a", "/api/documents")
+        slowest = max(slowest, time.perf_counter() - started)
+        time.sleep(0.05)
+    thread.join()
+    job = jobs[0]
+    assert job.status == "failed" and ("more memory or time" in job.error or "more text" in job.error), job.error
+    assert peak_memory() - before < 150 * 1024  # KiB
+    assert resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss < 1600 * 1024
+    assert slowest < 2 and site.stored_files() == []
+
+
+def test_F2_the_upload_check_does_not_keep_millions_of_xml_names(site):
+    xml = b"<r>" + b"".join(b"<n%x/>" % i for i in range(3_000_000)) + b"</r>"
+    data = repack(office_files()["a.docx"], **{"word/other.xml": xml})
+    Path("/proc/self/clear_refs").write_text("5")
+    before = peak_memory()
+    assert site.upload("a", "a.docx", data).status_code == 415
+    assert peak_memory() - before < 100 * 1024 and site.stored_files() == []
+
+
 needs_sandbox = pytest.mark.skipif(not sandbox.available(), reason="no user namespaces or Landlock here")
 
 
@@ -579,10 +642,12 @@ def test_F6_without_a_sandbox_doc_is_refused_known_limit_pdf_and_ocr_are_not(sit
 
 def test_F7_office_files_do_not_need_libreoffice(site, monkeypatch):
     monkeypatch.setenv("PATH", "")
-    monkeypatch.setattr(sandbox, "_spawn", lambda *a: pytest.fail("a converter was started"))
+    spawn, started = sandbox._spawn, []
+    monkeypatch.setattr(sandbox, "_spawn", lambda argv, *a: (started.append(argv), spawn(argv, *a))[1])
     for name, data in office_files().items():
         site.put(name, data)
     assert len(site.get("a", "/api/documents")["documents"]) == 3
+    assert not [argv for argv in started if "soffice" in argv]
 
 
 # ---------- A: access groups ----------
@@ -689,43 +754,59 @@ def test_A1_revocation_takes_effect_on_the_next_request(site):
     assert site.call("b", "GET", "/api/meta").status_code == 401
 
 
-def test_A1_known_limit_entity_resolution_is_corpus_wide(site):
-    """A hidden document can decide WHICH visible names are one entity, and through that change an answer. It cannot put
-    any of its own words in front of the reader."""
+def test_A1_a_hidden_alias_does_not_merge_visible_names(site):
+    """A hidden document states that two names A can see are one thing. A's entities and answers stay as they were."""
     site.put("v1.txt", "Meridian Power Exchange opened an office in Oslo. Ingrid Solberg works for Meridian Power Exchange.")
     site.put("v2.txt", "MPE acquired Quillon Systems in 2021. Quillon Systems is headquartered in Bergen.")
     question = "Which company did Meridian Power Exchange acquire?"
+
+    def seen():  # not the order of passages, which depends on word statistics (limit 5)
+        response = strip(site.ask("a", question, use_cache=False))
+        return everything(site, "a"), response["answer"], response["retrieval"]["entities"], response["retrieval"]["assertions"]
+
+    before = seen()
     names = {e["name"]: e["aliases"] for e in site.get("a", "/api/entities")["entities"]}
     assert names["MPE"] == [] and names["Meridian Power Exchange"] == []
-    assert "Quillon" not in site.ask("a", question)["answer"]["text"]
     pair = site.get("a", f"/api/entities/{site.entity('a', 'MPE')['id']}")["possible_same_as"]
     assert [p["entity"]["name"] for p in pair] == ["Meridian Power Exchange"]
 
-    hidden = site.put("zz-hidden.txt", "Meridian Power Exchange (MPE) hired Zanzibella Quortrup.", "hr")
-    names = {e["name"]: e["aliases"] for e in site.get("a", "/api/entities")["entities"]}
-    assert names["Meridian Power Exchange"] == ["MPE"] and "MPE" not in names  # merged because of the hidden text
-    assert "Quillon" in site.ask("a", question)["answer"]["text"]
-    shown = json.dumps([v for k, v in everything(site, "a").items() if k[0] not in QUESTIONS[4:]])
-    assert not [s for s in SENTINELS if s in shown]
-    site.call("b", "DELETE", f"/api/documents/{hidden}")
-    assert "MPE" in {e["name"] for e in site.get("a", "/api/entities")["entities"]}
+    site.put("zz-hidden.txt", "Meridian Power Exchange (MPE) hired Zanzibella Quortrup.", "hr")
+    assert seen() == before
+    # B reads both groups: the alias holds for the mentions of its own group, and the two visible entities stay two.
+    names = {e["name"]: e["aliases"] for e in site.get("b", "/api/entities")["entities"]}
+    assert names["Meridian Power Exchange"] == ["MPE"] and names["MPE"] == []
 
 
-def test_A1_known_limit_entity_type_is_a_corpus_wide_vote(online, provider):
+def test_A1_a_hidden_document_does_not_vote_on_a_visible_type(online, provider):
     provider.answers["entities"] = {"entities": [{"name": "Falkor", "type": "PRODUCT"}], "aliases": []}
     online.put("v.txt", "Falkor is fast.")
-    assert online.entity("a", "Falkor")["type"] == "PRODUCT"
+    before = online.entity("a", "Falkor")
+    assert before["type"] == "PRODUCT"
     provider.answers["entities"] = {"entities": [{"name": "Falkor", "type": "ORGANIZATION"}], "aliases": []}
     online.put("h1.txt", "Falkor hired staff.\n\nFalkor moved.", "hr")
     online.put("h2.txt", "Falkor closed.", "hr")
-    assert online.entity("a", "Falkor")["type"] == "ORGANIZATION"
+    assert online.entity("a", "Falkor") == before
 
 
-def test_A1_known_limit_entity_id_confirms_a_guessed_hidden_name(site):
+def test_A1_an_entity_id_does_not_confirm_a_guessed_hidden_name(site):
     site.put("v.txt", "MPE acquired Quillon Systems in 2021.")
+    before = site.entity("a", "MPE")
     site.put("zz-hidden.txt", "Meridian Power Exchange (MPE) hired Ada Lovelace.", "hr")
-    seen = site.entity("a", "MPE")
-    assert seen["aliases"] == [] and seen["id"] == stable_id("ent", "ORGANIZATION", "meridian power exchange")
+    assert site.entity("a", "MPE") == before and before["id"] == stable_id("ent", "ORGANIZATION", "mpe")
+
+
+def test_A1_a_hidden_pair_of_names_is_not_suggested(site):
+    """A sees both names, in separate documents. Only a hidden document makes them a candidate pair."""
+    site.put("v1.txt", "Brightwater Turbines acquired Quillon Systems in 2021.")
+    site.put("v2.txt", "Brightwater acquired Norvik Systems in 2019.")
+    path = f"/api/entities/{site.entity('a', 'Brightwater')['id']}"
+    assert site.get("a", path)["possible_same_as"] == []
+    site.put(
+        "h1.txt", "Brightwater Turbines acquired Solvane Systems in 2020. Brightwater acquired Kestrel Systems in 2022.", "hr"
+    )
+    site.put("h2.txt", "Brightwater acquired Ostrava Systems in 2018.", "hr")
+    assert site.get("b", path)["possible_same_as"] != []  # the setup works: B's group has the pair
+    assert site.get("a", path)["possible_same_as"] == []
 
 
 def test_A1_known_limit_keyword_order_uses_corpus_statistics(site):
@@ -899,8 +980,8 @@ def test_I4_U1_hostile_answer_entity_and_file_name_stay_text(tmp_path, provider,
         assert "token" not in page.url
         page.fill("textarea", "Who works for Acme Corp?")
         page.click("button[type=submit]")
-        page.wait_for_selector("article.result")
-        assert payload in page.inner_text("article.result") and "![x](http://evil.test/" in page.inner_text("article.result")
+        page.wait_for_selector("article.turn:not([aria-label])")
+        assert payload in page.inner_text("article.turn") and "![x](http://evil.test/" in page.inner_text("article.turn")
         seen = []
         entity = site.entity("a", payload)["id"]
         for route in ("documents", "graph", f"graph?entity={entity}", "inspect/pipeline", "inspect/communities"):
@@ -1023,7 +1104,7 @@ def test_L1_logs_and_audit_carry_no_content(site, caplog):
 
     site.services.generator.answer = broken
     response = site.call("a", "POST", "/api/query", json={"question": "Where is Vexholm?"})
-    assert (response.status_code, response.json()) == (500, {"detail": "Internal error"})
+    assert (response.status_code, response.json()["detail"]) == (500, "Internal error")
     site.services.graph.rebuild = broken
     (site.work / "zz-hidden.txt").write_text(HIDDEN + " More.")
     job = site.services.pipeline.ingest_path(site.work / "zz-hidden.txt")

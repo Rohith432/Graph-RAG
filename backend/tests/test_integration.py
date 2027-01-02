@@ -372,7 +372,7 @@ def test_failed_jobs_leave_the_index_as_it_was(tmp_path, monkeypatch):
         for owner, name in ((graph, "rebuild"), (relations, "extract")):
             real = getattr(owner, name)
 
-            def fail(*args, _real=real, _name=name):
+            def fail(*args, _real=real, _name=name, **_):
                 if _name == "rebuild":
                     _real(*args)
                 raise RuntimeError("fault")

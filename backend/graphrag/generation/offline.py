@@ -8,11 +8,13 @@ from collections import Counter
 
 from ..config import Settings
 from ..interfaces import GraphStore
-from ..models import Answer, Community, Principal, RetrievalResult
+from ..models import Answer, Community, Intent, Principal, RetrievalResult
 from .asks import read_asks
 from .chain import State, Walker, last_clause, wants_list
+from .compare import compare
 from .draft import Draft, weak_evidence
 from .evidence import Sources, known_assertions
+from .listing import list_answer
 from .statements import expresses, intents_of, statement
 from .text import Question, fits_expected, foreign_names, read_question, squash, terms
 
@@ -52,9 +54,11 @@ class OfflineGenerator:
     def __init__(self, settings: Settings, graph: GraphStore):
         self._settings, self._graph = settings, graph
 
-    def answer(self, result: RetrievalResult, principal: Principal) -> Answer:
+    def answer(self, result: RetrievalResult, principal: Principal, intent: Intent | None = None) -> Answer:
         sources = Sources(result)
         draft = Draft(result, sources, self.name)
+        if intent and intent.route == "list" and (answer := list_answer(self._graph, principal, draft, may_abstain=True)):
+            return answer
         reason = weak_evidence(result, self._settings)
         if reason:
             return draft.abstain(reason)
@@ -62,6 +66,10 @@ class OfflineGenerator:
         missing = missing_name(question, result, sources)
         if missing:
             return draft.abstain(self._unknown(missing, principal))
+        if intent and intent.comparison:
+            text = compare(draft, Walker(self._graph, principal, result, sources, question), question)
+            if text:
+                return draft.finish(self._graph, principal, question, text)
         broad = result.mode == "global" and bool(result.communities)
         if broad and _OVERVIEW.search(question.text):
             text = self._themes(draft, result.communities, principal, question, focused=False)

@@ -15,6 +15,8 @@ STOP = frozenset(
     "what when where why how many much any some all each every other another such same own also only just very more most both "
     "please tell give list explain describe show me name say says said according document documents text source sources".split()
 )
+# Verbs that open a request with a capital: "Compare Acme and Zeta" names two things, not "Compare Acme".
+_REQUESTS = frozenset("compare contrast summarise summarize outline find count".split())
 _ABBREVIATION = re.compile(r"(?:\b(?:Mr|Mrs|Ms|Dr|Prof|Inc|Ltd|Co|Corp|No|St|vs|etc|approx|e\.g|i\.e)|\b[A-Z])\.$")
 _BREAK = re.compile(r"(?<=[.!?])[\"')\]”’]*\s+(?=[\"'(\[“‘]?[A-Z0-9])|\n\s*\n|\n(?=\s*(?:[-*•|#]|\d+[.)]\s))")
 DATE = re.compile(
@@ -142,7 +144,7 @@ def read_question(full: str, links: list[LinkedEntity]) -> Question:
         words = re.sub(r"['’]s\b", "", m.group()).rstrip(".'-").split()
         # A capital at the start of a sentence says nothing about the word.
         if m.start() == 0 or re.search(r"[.?!]\s+$", text[: m.start()]):
-            while words and (words[0].lower() in STOP or (len(words) == 1 and words[0][1:].islower())):
+            while words and (words[0].lower() in STOP | _REQUESTS or (len(words) == 1 and words[0][1:].islower())):
                 words = words[1:]
         # "CEO of Helios" names Helios; "CEO" is the relation asked for.
         while words and (words[0].lower().rstrip(".") in STOP | _HONORIFIC or intents_of(words[0])):

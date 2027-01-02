@@ -10,7 +10,7 @@ from ..models import Assertion
 _T: dict[str, tuple[str, str, str]] = {
     "WORKS_FOR": ("{s} works for {o}", "{o} employs {s}", r"works?|worked|working|employ\w*|employer|job"),
     "LEADS": ("{s} leads {o}", "{o} is led by {s}", r"leads?|led|leader|heads?|headed|manages?|managed|manager|directs?|directed|director|runs?|in charge"),
-    "HAS_CEO": ("{s} has {o} as its CEO", "{o} is the CEO of {s}", r"ceo|chief executive(?: officer)?|boss|runs|leads?|led"),
+    "HAS_CEO": ("{s} has {o} as its CEO", "{o} is the CEO of {s}", r"ceos?|chief executives?(?: officers?)?|boss|runs|leads?|led"),
     "FOUNDED": ("{s} founded {o}", "{o} was founded by {s}", r"(?:co-?)?found(?:ed|er|ers)?|created|creator|established|started"),
     "MEMBER_OF": ("{s} is a member of {o}", "{o} has {s} as a member", r"members?|membership|belongs?|joined"),
     "BORN_IN": ("{s} was born in {o}", "{o} is the birthplace of {s}", r"born|birthplace"),

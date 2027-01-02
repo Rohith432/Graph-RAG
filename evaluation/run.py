@@ -1,4 +1,5 @@
-"""Run the evaluation: python -m evaluation.run {graph,retrieval,answers,external,ablation} [--split dev|test]
+"""Run the evaluation: python -m evaluation.run {graph,retrieval,answers,intents,conversations,external,ablation}
+[--split dev|test]
 
 Tune on dev only. Each run builds the corpus and a fresh index in a temporary directory and writes results.json and
 report.md to evaluation/runs/<time>-<command>-<split>/. Files hold question ids and numbers, never document text.
@@ -25,7 +26,9 @@ from typing import Any
 
 from . import build_corpus, external, validate_gold
 from .adapter import System
+from .conversations import run_conversations
 from .corpus_text import GOLD, ROOT, SOURCES, documents, file_hash, read_jsonl
+from .intents import LABELS, run_intents
 from .scoring import (
     ALL_GROUPS,
     Evidence,
@@ -77,7 +80,10 @@ def describe(args: argparse.Namespace) -> Result:
         "dataset": {
             "sources_sha256": file_hash(*SOURCES.iterdir(), ROOT / "corpus" / "documents.jsonl"),
             "graph_gold_sha256": file_hash(*(GOLD / f"{n}.jsonl" for n in ("entities", "clusters", "relations"))),
-            "questions_sha256": {s: file_hash(GOLD / f"questions_{s}.jsonl") for s in ("dev", "test")},
+            **{
+                f"{name}_sha256": {s: file_hash(GOLD / f"{name}_{s}.jsonl") for s in ("dev", "test")}
+                for name in ("questions", "intents", "conversations")
+            },
         },
     }  # fmt: skip
 
@@ -184,6 +190,17 @@ def retrieval_command(args: argparse.Namespace, work: Path) -> Result:
 def answers_command(args: argparse.Namespace, work: Path) -> Result:
     system, seconds = corpus_system(work, "app")
     return system.describe() | {"ingest_seconds": seconds, "answers": run_answers(system, load_questions(args.split), args.modes)}
+
+
+def intents_command(args: argparse.Namespace, work: Path) -> Result:
+    system = System(work / "app")  # nothing is indexed: the classifier sees the message only
+    return system.describe() | {"intents": run_intents(system, read_jsonl(GOLD / f"intents_{args.split}.jsonl"))}
+
+
+def conversations_command(args: argparse.Namespace, work: Path) -> Result:
+    system, seconds = corpus_system(work, "app")
+    rows = read_jsonl(GOLD / f"conversations_{args.split}.jsonl")
+    return system.describe() | {"ingest_seconds": seconds, "conversations": run_conversations(system, rows)}
 
 
 def external_command(args: argparse.Namespace, work: Path) -> Result:
@@ -416,6 +433,80 @@ ANSWER_NOTE = ("`precision`, `recall` and `false_abstain_rate` describe abstenti
                "correctness. `citation_validity` is an integrity check.")  # fmt: skip
 
 
+LABEL_COLUMNS = ["messages", "macro_f1", "low", "high", "macro_f1_accepting_alternatives", "accuracy", "majority_class",
+                 "majority_macro_f1", "majority_accuracy"]  # fmt: skip
+
+
+def _label_lines(labels: Result) -> Iterator[str]:
+    yield "Macro F1 with a 95% bootstrap interval over paraphrase families or conversations"
+    yield ""
+    yield from _table(labels, "label", LABEL_COLUMNS)
+    gains = {name: row["gain_over_majority"] for name, row in labels.items()}
+    yield "Macro F1, difference from the majority class (paired bootstrap)"
+    yield ""
+    yield from _table(gains, "label")
+    for name, row in labels.items():
+        yield f"### {name}"
+        yield ""
+        yield from _table(row["per_class"], "class")
+        columns = sorted({p for found in row["confusion"].values() for p in found})
+        yield "Rows: gold. Columns: predicted."
+        yield ""
+        yield from _table({g: {p: found.get(p, 0) for p in columns} for g, found in row["confusion"].items()}, "gold")
+
+
+def _intent_lines(result: Result) -> Iterator[str]:
+    yield "## Intents"
+    yield ""
+    yield from _label_lines({name: result["labels"][name] for name in LABELS})
+    yield "### Questions that reach the search"
+    yield ""
+    yield from _table(result["questions_reaching_search"], "group")
+    yield from _table({"classifier": result["latency"] | result["decided_by"]}, "latency and deciding step")
+
+
+def _conversation_lines(result: Result) -> Iterator[str]:
+    yield "## Conversations"
+    yield ""
+    yield f"{result['conversations']} conversations, {result['turns']} turns, {result['scored_questions']} scored questions. {ANSWER_NOTE}"
+    yield ""
+    if result["unmapped_evidence"]:
+        yield f"Gold facts found in no indexed chunk (they count as misses): {', '.join(result['unmapped_evidence'])}."
+        yield ""
+    for subset, metrics in result["comparisons"].items():
+        for metric, rows in metrics.items():
+            headline = subset == "turns that need history"
+            yield f"**{metric}, {subset}, difference from raw** ({'headline' if headline else 'secondary'}; 95% paired bootstrap interval " \
+                  "over conversations, sign-flip p, Holm-adjusted)"  # fmt: skip
+            yield ""
+            yield from _table(rows, "question text", ["n", "difference", "low", "high", "p", "p_holm"])
+    yield from _table(result["systems"], "question text")
+    for key in ("by_reference", "by_form"):
+        for metric in ("recall@5", "containment"):
+            yield f"{metric} {key.replace('_', ' ')} (small groups: descriptive only)"
+            yield ""
+            yield from _table({
+                kind: {"turns": row["turns"]} | {name: cells[metric] for name, cells in row.items() if name != "turns" and metric in cells}
+                for kind, row in result[key].items()
+            }, key.removeprefix("by_"))  # fmt: skip
+    rewriting = result["rewriting"]
+    yield "### Rewriting"
+    yield ""
+    yield from _table(rewriting["carried_entities"], "carried entities")
+    yield from _table({k: {"value": v} for k, v in rewriting.items() if not isinstance(v, dict)}, "measure")
+    yield "### Clarifying questions"
+    yield ""
+    yield from _table({"application": result["clarification"]}, "system")
+    yield "### Isolation (every row except the first and the refusals should be 0)"
+    yield ""
+    yield from _table({k: {"value": v} for k, v in result["isolation"].items()}, "check")
+    understanding = result["understanding"]
+    yield "### Intents inside conversations"
+    yield ""
+    yield from _label_lines({k: v for k, v in understanding.items() if isinstance(v, dict)})
+    yield from _table({k: {"value": v} for k, v in understanding.items() if not isinstance(v, dict)}, "measure")
+
+
 def report(results: Result) -> str:
     run = results["run"]
     lines = [
@@ -447,6 +538,10 @@ def report(results: Result) -> str:
         lines += ["## Retrieval", "", *_question_lines(results["retrieval"], RETRIEVAL_COLUMNS)]
     if "answers" in results:
         lines += ["## Answers", "", ANSWER_NOTE, "", *_question_lines(results["answers"], ANSWER_COLUMNS)]
+    if "intents" in results:
+        lines += _intent_lines(results["intents"])
+    if "conversations" in results:
+        lines += _conversation_lines(results["conversations"])
     for name, data in results.get("datasets", {}).items():
         lines += [f"## {name}", "", f"{data['questions']} questions, {data['passages']} passages, seed {data['seed']}, {data['licence']}, "
                   f"indexed in {data['ingest_seconds']:.1f} s. File SHA-256 `{data['sha256']}`.", ""]  # fmt: skip
@@ -464,8 +559,8 @@ def report(results: Result) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
-COMMANDS = {"graph": graph_command, "retrieval": retrieval_command, "answers": answers_command, "external": external_command,
-            "ablation": ablation_command}  # fmt: skip
+COMMANDS = {"graph": graph_command, "retrieval": retrieval_command, "answers": answers_command, "intents": intents_command,
+            "conversations": conversations_command, "external": external_command, "ablation": ablation_command}  # fmt: skip
 
 
 def arguments(argv: list[str] | None = None) -> argparse.Namespace:

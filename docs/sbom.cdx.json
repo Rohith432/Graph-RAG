@@ -1,0 +1,4751 @@
+{
+ "bomFormat": "CycloneDX",
+ "components": [
+  {
+   "bom-ref": "model:all-MiniLM-L6-v2",
+   "components": [
+    {
+     "bom-ref": "model:all-MiniLM-L6-v2/model_quantized.onnx",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1"
+      }
+     ],
+     "name": "model_quantized.onnx",
+     "type": "file"
+    },
+    {
+     "bom-ref": "model:all-MiniLM-L6-v2/tokenizer.json",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0"
+      }
+     ],
+     "name": "tokenizer.json",
+     "type": "file"
+    }
+   ],
+   "description": "Text embeddings, int8-quantised ONNX export. Licence as declared by the npm republication it comes from.",
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/context-fern-model/-/context-fern-model-1.0.0.tgz"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "name": "all-MiniLM-L6-v2",
+   "type": "machine-learning-model"
+  },
+  {
+   "bom-ref": "model:en-core-web-md@3.8.0",
+   "description": "spaCy English pipeline used for entity extraction.",
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://github.com/explosion/spacy-models/releases/download/en_core_web_md-3.8.0/en_core_web_md-3.8.0-py3-none-any.whl"
+    }
+   ],
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "5e6329fe3fecedb1d1a02c3ea2172ee0fede6cea6e4aefb6a02d832dba78a310"
+    }
+   ],
+   "name": "en-core-web-md",
+   "scope": "required",
+   "type": "machine-learning-model",
+   "version": "3.8.0"
+  },
+  {
+   "bom-ref": "pkg:npm/%40fontsource-variable/atkinson-hyperlegible-next@6.0.1",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "a2d588b26a8bc2cd33156feb58101bc31e0ed76bb7c3e43daaa63c3badd8386ae6546c49d366dda812ec6f1b08e0bea365dabcb5b77ef57c31079eadafcfd068"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "OFL-1.1"
+    }
+   ],
+   "name": "@fontsource-variable/atkinson-hyperlegible-next",
+   "purl": "pkg:npm/%40fontsource-variable/atkinson-hyperlegible-next@6.0.1",
+   "scope": "required",
+   "type": "library",
+   "version": "6.0.1"
+  },
+  {
+   "bom-ref": "pkg:npm/%40fontsource-variable/literata@6.0.4",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "99d069f4a884e2507ca53b8715c615f70efd74c10d79e55e86a646455a64f02bf34b841e34f1b4e070e48ffc13c9c1c64474097724c1055eb87192df2bba6438"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "OFL-1.1"
+    }
+   ],
+   "name": "@fontsource-variable/literata",
+   "purl": "pkg:npm/%40fontsource-variable/literata@6.0.4",
+   "scope": "required",
+   "type": "library",
+   "version": "6.0.4"
+  },
+  {
+   "bom-ref": "pkg:npm/%40jridgewell/resolve-uri@3.1.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "9614ed8eda0402b5818e2b26b5f4bbeb54bd1e5ca7fa7219a8e6556286755e7f363cc34c56793e8e3fcd842e1f017193b3bc9d38d709891e6fc90053303bb6ee"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "@jridgewell/resolve-uri",
+   "purl": "pkg:npm/%40jridgewell/resolve-uri@3.1.3",
+   "scope": "excluded",
+   "type": "library",
+   "version": "3.1.3"
+  },
+  {
+   "bom-ref": "pkg:npm/%40jridgewell/sourcemap-codec@1.6.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "4fb8dffb9ce0b191f0349e25bd0eff69ecdbca4d27357fb32555a998703b558b04c7b6bbaabe5183921bb4916a920cdee58dacaeeab545463c43cdfb39dee217"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "@jridgewell/sourcemap-codec",
+   "purl": "pkg:npm/%40jridgewell/sourcemap-codec@1.6.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.6.0"
+  },
+  {
+   "bom-ref": "pkg:npm/%40jridgewell/trace-mapping@0.3.31",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "cf3351f9275048327373c8e869e3fc410a0242bf0db98c76748232b65d507811191c9f6e5ba85e6ecad881bcfc849c1441aa374d608cb667d5f0dbb5b7038b03"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "@jridgewell/trace-mapping",
+   "purl": "pkg:npm/%40jridgewell/trace-mapping@0.3.31",
+   "scope": "excluded",
+   "type": "library",
+   "version": "0.3.31"
+  },
+  {
+   "bom-ref": "pkg:npm/%40oxc-project/types@0.164.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "d498c470fef41dec56c2ac95729ac09639267ae3ee5f8e796b2894aea9db5c4b7735e37f374faac429259f71b2c1c73277adb94df9aba98de7c282f228eeabea"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "@oxc-project/types",
+   "purl": "pkg:npm/%40oxc-project/types@0.164.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "0.164.0"
+  },
+  {
+   "bom-ref": "pkg:npm/%40rolldown/binding-android-arm-eabi@1.6.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "60c8cc826a9ffe793eb73a36b8a3e682076e1b8129f4f539e50f67785a68d5bdb6a6d2c4974f8e8f0c38a4f87db85688ec49fbca57d7fd1521f5653a4411aaeb"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "@rolldown/binding-android-arm-eabi",
+   "purl": "pkg:npm/%40rolldown/binding-android-arm-eabi@1.6.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.6.0"
+  },
+  {
+   "bom-ref": "pkg:npm/%40rolldown/binding-android-arm64@1.6.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "02ba7f43bdca0a09cace8aff998c497bbf84bf777a68efa17642b5f037482cd440349fb5dccb84e465ba6f59ac3dae7a1a5b1e96bf9620830882f5acc1b1ae32"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "@rolldown/binding-android-arm64",
+   "purl": "pkg:npm/%40rolldown/binding-android-arm64@1.6.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.6.0"
+  },
+  {
+   "bom-ref": "pkg:npm/%40rolldown/binding-darwin-arm64@1.6.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "91472b96beb4d774c5ce390ce2d7197cf1511114e7d91b0682b3a37710823eba75427c750d73777f00100c0b5f3bb8b62b3a7372755cf74612788dfff0a1c685"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "@rolldown/binding-darwin-arm64",
+   "purl": "pkg:npm/%40rolldown/binding-darwin-arm64@1.6.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.6.0"
+  },
+  {
+   "bom-ref": "pkg:npm/%40rolldown/binding-darwin-x64@1.6.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "df234f4f6153c221017647af1dd5cab4ff1ad10eafa0852b49014f1289632923c9604519c9b18a916335b0ec5b9290bb33118a11fc7b42321937416377529058"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "@rolldown/binding-darwin-x64",
+   "purl": "pkg:npm/%40rolldown/binding-darwin-x64@1.6.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.6.0"
+  },
+  {
+   "bom-ref": "pkg:npm/%40rolldown/binding-freebsd-x64@1.6.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "efa933f3dfa224073906c081f7f975fae0f4fce713004b36b1f603e5c86a673608f0d769b7ca26458ae1e4f9177f1ed91ad74b8ffd1000f392bcc10a8939d560"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "@rolldown/binding-freebsd-x64",
+   "purl": "pkg:npm/%40rolldown/binding-freebsd-x64@1.6.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.6.0"
+  },
+  {
+   "bom-ref": "pkg:npm/%40rolldown/binding-linux-arm-gnueabihf@1.6.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "f1c2a1491a01c7e95996c482db02e6c4561165376114bf62da76e65fb5fcef2577ab4ebce0b26e57f0462d77de81e2eae540d8e08e1a68488c931de145a66197"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "@rolldown/binding-linux-arm-gnueabihf",
+   "purl": "pkg:npm/%40rolldown/binding-linux-arm-gnueabihf@1.6.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.6.0"
+  },
+  {
+   "bom-ref": "pkg:npm/%40rolldown/binding-linux-arm64-gnu@1.6.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "52a414e7e49bd4fcfaf4ec25d1a3963c5cb47759f71c028ce5a5404f0da71f7229a1991f322f7aa79bc946d8c9c443df3d1680defe4a764bb51316de33b946d0"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "@rolldown/binding-linux-arm64-gnu",
+   "purl": "pkg:npm/%40rolldown/binding-linux-arm64-gnu@1.6.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.6.0"
+  },
+  {
+   "bom-ref": "pkg:npm/%40rolldown/binding-linux-arm64-musl@1.6.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "8b51731c0ff3634dd18b4d5ec4e54e8df0c41a7d9a81b24559c56351daf5ddd1877e82e4e8be0efec37fddec81061b452643da98a62896ce59d9f20593b1a89c"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "@rolldown/binding-linux-arm64-musl",
+   "purl": "pkg:npm/%40rolldown/binding-linux-arm64-musl@1.6.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.6.0"
+  },
+  {
+   "bom-ref": "pkg:npm/%40rolldown/binding-linux-ppc64-gnu@1.6.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "d988fd6898576545e383cdf678b81dab1d4c16ab0b58b0b4dbce5b24e3c393cc72c0d68332a528fa10e1825c03034fec8f6e54d11cc1ef01990716c71962b1ba"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "@rolldown/binding-linux-ppc64-gnu",
+   "purl": "pkg:npm/%40rolldown/binding-linux-ppc64-gnu@1.6.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.6.0"
+  },
+  {
+   "bom-ref": "pkg:npm/%40rolldown/binding-linux-s390x-gnu@1.6.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "b7750b5309a230e9c263f83b165a8624c6e388d6742f425cc03f4b2907e8f94395802d84612b5ba6d4bb1340a4caab8d02fd51b952127cb82390bc8da3d28897"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "@rolldown/binding-linux-s390x-gnu",
+   "purl": "pkg:npm/%40rolldown/binding-linux-s390x-gnu@1.6.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.6.0"
+  },
+  {
+   "bom-ref": "pkg:npm/%40rolldown/binding-linux-x64-gnu@1.6.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "63d45eedee1a55f03f95f81531b6cc6fdf83d9de24673aa7233d44a5f337f1a9c8bb3d9f1354e426dfb5e37a1763baaf3a4fa5c9507196305759a5917546650a"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "@rolldown/binding-linux-x64-gnu",
+   "purl": "pkg:npm/%40rolldown/binding-linux-x64-gnu@1.6.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.6.0"
+  },
+  {
+   "bom-ref": "pkg:npm/%40rolldown/binding-linux-x64-musl@1.6.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "3b17a126ffaf2b52660fde7468327ad1276e9f3456817b37084bb42fb4d239b10df4a2df2ba8afb33376b7b53e632779a052bb96d9247dddc801d8a8e6dae227"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "@rolldown/binding-linux-x64-musl",
+   "purl": "pkg:npm/%40rolldown/binding-linux-x64-musl@1.6.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.6.0"
+  },
+  {
+   "bom-ref": "pkg:npm/%40rolldown/binding-openharmony-arm64@1.6.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "45ac4464eea2e76ba2c29c92c8fb47b6dfb9a62cb1086b8afb7c0a891efdad8a446bc4b4ff8724438e7cf66f3285166e456b99a3c26c99f853fcb0c5f066cb08"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "@rolldown/binding-openharmony-arm64",
+   "purl": "pkg:npm/%40rolldown/binding-openharmony-arm64@1.6.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.6.0"
+  },
+  {
+   "bom-ref": "pkg:npm/%40rolldown/binding-wasm32-wasi@1.6.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "60d6c27d1b729403044247e59ab4285179a4989d65511bbf166ed2587c373dbdd94619c588e73831afb9effa87185dad8907ce5bfdc9ee0524eb11e9cf0d4c6b"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "@rolldown/binding-wasm32-wasi",
+   "purl": "pkg:npm/%40rolldown/binding-wasm32-wasi@1.6.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.6.0"
+  },
+  {
+   "bom-ref": "pkg:npm/%40rolldown/binding-win32-arm64-msvc@1.6.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "f2c145052ce1ff51ce1f7d662b696f8d52ac581fe7592f12a7157f5a668912cbe1af6c50e2e98f9276ad636bc354f96afcbf289bae5d199c910e59f3e60c03d5"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "@rolldown/binding-win32-arm64-msvc",
+   "purl": "pkg:npm/%40rolldown/binding-win32-arm64-msvc@1.6.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.6.0"
+  },
+  {
+   "bom-ref": "pkg:npm/%40rolldown/binding-win32-x64-msvc@1.6.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "2d05b275e432a5891d5e415e395aa1cefa9a8c0b225466947703926b89688f062fd7b48d0a97a520f84b793899b77b2ea9ef12124d6da2295b030efb837a5103"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "@rolldown/binding-win32-x64-msvc",
+   "purl": "pkg:npm/%40rolldown/binding-win32-x64-msvc@1.6.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.6.0"
+  },
+  {
+   "bom-ref": "pkg:npm/%40rolldown/pluginutils@1.1.2",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "f6bd5c0ed0f44f134117d955a16dd78f6f71cbe2beeb9f35c3848dfbec29a820e9f8f1bb8ba84bd6253a1f7a71cb450b900a402da867e2cf2ebcdfc0b0a00858"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "@rolldown/pluginutils",
+   "purl": "pkg:npm/%40rolldown/pluginutils@1.1.2",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.1.2"
+  },
+  {
+   "bom-ref": "pkg:npm/%40types/chai@5.2.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "330e79f28780f5f15bbfae7fcb8987b570ecf5b3e714c6402ff8f174f154a4e1c72175fdd667201076d2e4b6a1afea7064547c03b19095e456788e9c1850b650"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "@types/chai",
+   "purl": "pkg:npm/%40types/chai@5.2.3",
+   "scope": "excluded",
+   "type": "library",
+   "version": "5.2.3"
+  },
+  {
+   "bom-ref": "pkg:npm/%40types/deep-eql@4.0.2",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "73d87d75554c8a030f7386f04ef0b9771aada8967040f78fb168cf96948e9e88dba2bea91aa764e78d657c0ec0a8542be6907505176ad23b98f5d6fcd41c3217"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "@types/deep-eql",
+   "purl": "pkg:npm/%40types/deep-eql@4.0.2",
+   "scope": "excluded",
+   "type": "library",
+   "version": "4.0.2"
+  },
+  {
+   "bom-ref": "pkg:npm/%40types/estree@1.0.11",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "60174d7b925c8d8474b0f8495b54087910a6235d58858bda46e182b3df9609e4d36fe6216f6044d9731ee7fc00a85d7414ae60dfeab53c38500017d3eda5f482"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "@types/estree",
+   "purl": "pkg:npm/%40types/estree@1.0.11",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.0.11"
+  },
+  {
+   "bom-ref": "pkg:npm/%40types/react-dom@19.3.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "648edb538da66575ca1e7fea34b130d88adb888354ed7e7ebdf81d8b10479023696165e32a07d0fcffaec866f90a338b07d51c9d37a0debca542d5768729b8e1"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "@types/react-dom",
+   "purl": "pkg:npm/%40types/react-dom@19.3.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "19.3.0"
+  },
+  {
+   "bom-ref": "pkg:npm/%40types/react@19.3.4",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "4fec994e180d4d9ddf6dd8fcdaf51964c3bc26d1dde988875c785deb92e42328bcc2b5a6737acc5e042c14cd0cec0a8daa4afe03462fbe0f7e0e8e8c94ae466c"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "@types/react",
+   "purl": "pkg:npm/%40types/react@19.3.4",
+   "scope": "excluded",
+   "type": "library",
+   "version": "19.3.4"
+  },
+  {
+   "bom-ref": "pkg:npm/%40vitejs/plugin-react@6.4.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "5363a7d6411bbe5e8bf6892bf26e45313c189b0fc55914ad9e88830c9d0bad0157ecc970962c1a6ae0fcc6507009119cf8672aa8d77299c29dd1f743a409db7f"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "@vitejs/plugin-react",
+   "purl": "pkg:npm/%40vitejs/plugin-react@6.4.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "6.4.0"
+  },
+  {
+   "bom-ref": "pkg:npm/%40vitest/mocker@5.1.2",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "50673def0508cb4262dbef46c731c42623a18b091aba4804ed561c50d9e3a57dec5a7c10f17a2098d5d7e16c8eba4c5880a6fc361d9715aeca21dd198e999585"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "@vitest/mocker",
+   "purl": "pkg:npm/%40vitest/mocker@5.1.2",
+   "scope": "excluded",
+   "type": "library",
+   "version": "5.1.2"
+  },
+  {
+   "bom-ref": "pkg:npm/%40vitest/spy@5.1.2",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "3d0974ff7fa9f46698ef5f8c1f2c0dea8c877cb8550c3e6471b9bba0d465740d85d04c4c5374bc450767a6d789f6014074ae4fe8a0a013a2ea0a9520cb9ecacc"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "@vitest/spy",
+   "purl": "pkg:npm/%40vitest/spy@5.1.2",
+   "scope": "excluded",
+   "type": "library",
+   "version": "5.1.2"
+  },
+  {
+   "bom-ref": "pkg:npm/assertion-error@2.0.1",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "2338bc45071f7ea09e3558058a02a58b5b2c92521ba479c261ce809275c662807a82b26ac9e6f2ee3bf5d895108264c09c80e76dc935bb192c4f87733773d604"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "assertion-error",
+   "purl": "pkg:npm/assertion-error@2.0.1",
+   "scope": "excluded",
+   "type": "library",
+   "version": "2.0.1"
+  },
+  {
+   "bom-ref": "pkg:npm/axe-core@4.14.1",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "1477dafa598d8d065f273d6af302aa203c02e83131707b7fa648cd41bd3d6b734f8c22a0dab86ee6a6f64b8afbe804b214d36db85a2826965edfb3a0b9d546b5"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MPL-2.0"
+    }
+   ],
+   "name": "axe-core",
+   "purl": "pkg:npm/axe-core@4.14.1",
+   "scope": "excluded",
+   "type": "library",
+   "version": "4.14.1"
+  },
+  {
+   "bom-ref": "pkg:npm/chai@6.3.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "5d602dc09e8e1cefad8f410a0acd18d946a69f23b1b1e65696d538c76536c21f20e008a0763c2fb548ef2cfdadaa403f6afc4712dcf135aa86abf6063707242a"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "chai",
+   "purl": "pkg:npm/chai@6.3.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "6.3.0"
+  },
+  {
+   "bom-ref": "pkg:npm/cose-base@2.2.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "03396072c09b50cca69000ce26d426df03bd4b796d3df60e143e74df791e427f4d27321bb67663f9474125eec362697ff1375bb47256de3e7c48e9ca85663fe6"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "cose-base",
+   "purl": "pkg:npm/cose-base@2.2.0",
+   "scope": "required",
+   "type": "library",
+   "version": "2.2.0"
+  },
+  {
+   "bom-ref": "pkg:npm/csstype@3.2.4",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "3e829aa0fcd06a99c4a2a5129c7c75bba5ba92ef0254480ab27a669b35379b59f09227693c143c57f66adbe6d636bb0e2a828bc1319d6f1eb117b0573f5ccb55"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "csstype",
+   "purl": "pkg:npm/csstype@3.2.4",
+   "scope": "excluded",
+   "type": "library",
+   "version": "3.2.4"
+  },
+  {
+   "bom-ref": "pkg:npm/cytoscape-fcose@2.2.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "922d7f56e4481c50b3c5636bb2c84760fb3a2fb4ef2eedc32fe4f220612c45cbd51119b1a246dfe46764ee61716674dd886b6703871f4a68d924cbe2a92b99ad"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "cytoscape-fcose",
+   "purl": "pkg:npm/cytoscape-fcose@2.2.0",
+   "scope": "required",
+   "type": "library",
+   "version": "2.2.0"
+  },
+  {
+   "bom-ref": "pkg:npm/cytoscape@3.35.1",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "12aeef17e4738c356652b7e6fc5a605471e19c72848c72e16cb96f6cb7ec5270d88101d9dd6a10ccc5163f3e45e4e0834819a8a1b3262f9c46aafacf3a6cdc02"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "cytoscape",
+   "purl": "pkg:npm/cytoscape@3.35.1",
+   "scope": "required",
+   "type": "library",
+   "version": "3.35.1"
+  },
+  {
+   "bom-ref": "pkg:npm/detect-libc@2.1.2",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "06d8f604e38ef37a375b21f9f5ef0c817b3111055c6ab9143a9118aee6c1d2eaf09cdd74c90dfae2bb22072535d67665a966199b4e62fe87fb8a8e26ce2841b5"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "Apache-2.0"
+    }
+   ],
+   "name": "detect-libc",
+   "purl": "pkg:npm/detect-libc@2.1.2",
+   "scope": "excluded",
+   "type": "library",
+   "version": "2.1.2"
+  },
+  {
+   "bom-ref": "pkg:npm/es-module-lexer@2.3.2",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "a681c6a4e4400688c926e72757d29b39abc44d6f250559e98645bbec4479fc1439173ee85d2a0235e93b207def4799d18ddb04cfddba89b1585fc2ad2d099dcb"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "es-module-lexer",
+   "purl": "pkg:npm/es-module-lexer@2.3.2",
+   "scope": "excluded",
+   "type": "library",
+   "version": "2.3.2"
+  },
+  {
+   "bom-ref": "pkg:npm/estree-walker@3.0.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "ed150a7d781230c933b7a66e5e6a9aa4ebab2c63cf7e08fa97db9167b9511a896f934cb6ca871cdf92dd731282e4f419767d8332a8a8010d8da1672b4ca9a6ea"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "estree-walker",
+   "purl": "pkg:npm/estree-walker@3.0.3",
+   "scope": "excluded",
+   "type": "library",
+   "version": "3.0.3"
+  },
+  {
+   "bom-ref": "pkg:npm/expect-type@1.4.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "29f61b9a9466d156cb8c4bd56bdc86c028bd188df8c6f8bb03f1d761640eeb90920f6bb731ccd4252bb05ca148c651ac801422cd5f6ae49f4d1e3e151b49fea4"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "Apache-2.0"
+    }
+   ],
+   "name": "expect-type",
+   "purl": "pkg:npm/expect-type@1.4.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.4.0"
+  },
+  {
+   "bom-ref": "pkg:npm/fdir@6.5.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "b486d8b596ee70eb340511aa3c992c84951874bf920c7edd54cf208f2f84469dd60148cb105244fb4da46a7c87b708d63a7c2b298062c0098cd29e242c90275e"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "fdir",
+   "purl": "pkg:npm/fdir@6.5.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "6.5.0"
+  },
+  {
+   "bom-ref": "pkg:npm/fsevents@2.3.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "e71a037d7f9f2fb7da0139da82658fa5b16dc21fd1efb5a630caaa1c64bae42defbc1d181eb805f81d58999df8e35b4c8f99fade4d36d765cda09c339617df43"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "fsevents",
+   "purl": "pkg:npm/fsevents@2.3.3",
+   "scope": "excluded",
+   "type": "library",
+   "version": "2.3.3"
+  },
+  {
+   "bom-ref": "pkg:npm/layout-base@2.0.1",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "769decf76fae348d61588a4f187de32b693113694c8dd5ddafe0c7f329d91e977a3d4947eb1e9c6ee5e7a0c9a236e9b39ea68d3b7d71bbd7bbf45d2eb99d0916"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "layout-base",
+   "purl": "pkg:npm/layout-base@2.0.1",
+   "scope": "required",
+   "type": "library",
+   "version": "2.0.1"
+  },
+  {
+   "bom-ref": "pkg:npm/lightningcss-android-arm64@1.33.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "804a514da94a768b29e016fca96b5cda23a013949e2079694b5ba9f5b16adb003262197551d4ce6d88877bdf3310cf5242f4a8a906752100f424da60dcc979a6"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MPL-2.0"
+    }
+   ],
+   "name": "lightningcss-android-arm64",
+   "purl": "pkg:npm/lightningcss-android-arm64@1.33.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.33.0"
+  },
+  {
+   "bom-ref": "pkg:npm/lightningcss-darwin-arm64@1.33.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "49c89acfc79e9cd4ca9fd6f7b7bfb1af48a94e9f58c4a418e27a704379ab46e2f404054704bc99c687e168a04056dce6b5167fcd3ca8d3fb68e01d6e586fc38e"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MPL-2.0"
+    }
+   ],
+   "name": "lightningcss-darwin-arm64",
+   "purl": "pkg:npm/lightningcss-darwin-arm64@1.33.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.33.0"
+  },
+  {
+   "bom-ref": "pkg:npm/lightningcss-darwin-x64@1.33.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "67950f031ceb8e558d3721b2ea2eb9709cf3be02790f74fac0cbecfa05a963d77ba9184036bc6a029e8b871220661584c35f117c94c6711c63b8b201afe9bc5d"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MPL-2.0"
+    }
+   ],
+   "name": "lightningcss-darwin-x64",
+   "purl": "pkg:npm/lightningcss-darwin-x64@1.33.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.33.0"
+  },
+  {
+   "bom-ref": "pkg:npm/lightningcss-freebsd-x64@1.33.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "41033f4e2fe141a8c9c0263e4625ae099f6c76d23f5d093b9c32b9bc2f2491dc22c5ecce94382f0f1efe453f908cae857054f8329b2ea019c7228fcedd2b5146"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MPL-2.0"
+    }
+   ],
+   "name": "lightningcss-freebsd-x64",
+   "purl": "pkg:npm/lightningcss-freebsd-x64@1.33.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.33.0"
+  },
+  {
+   "bom-ref": "pkg:npm/lightningcss-linux-arm-gnueabihf@1.33.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "37b15505eea24b6e0c94ce91ff84414f11a14217991aceed890f54df652d17be4dccfe50ef158f46a2c108ac65450464deb6358c220f2f3c7b5b33a1b942112d"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MPL-2.0"
+    }
+   ],
+   "name": "lightningcss-linux-arm-gnueabihf",
+   "purl": "pkg:npm/lightningcss-linux-arm-gnueabihf@1.33.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.33.0"
+  },
+  {
+   "bom-ref": "pkg:npm/lightningcss-linux-arm64-gnu@1.33.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "8f6bff8ad9b2e0794dc6573abe829762006a362d0d8362d2860e33ec6b9fa4482cd393fedacb815728bd23a607ab9ba8545c7d1138a7dde08484b5725c64272a"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MPL-2.0"
+    }
+   ],
+   "name": "lightningcss-linux-arm64-gnu",
+   "purl": "pkg:npm/lightningcss-linux-arm64-gnu@1.33.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.33.0"
+  },
+  {
+   "bom-ref": "pkg:npm/lightningcss-linux-arm64-musl@1.33.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "ca23b944e32e6108176c2eb4ca3654e4261215918a5cbd071404d7b7d987267d7ecd6e79a02b4c23d35f7158582cc1432fb815ee804fa27fc498c3068363afb5"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MPL-2.0"
+    }
+   ],
+   "name": "lightningcss-linux-arm64-musl",
+   "purl": "pkg:npm/lightningcss-linux-arm64-musl@1.33.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.33.0"
+  },
+  {
+   "bom-ref": "pkg:npm/lightningcss-linux-x64-gnu@1.33.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "6abf89bbb2e670dd09a381692f88691726f0346f7fdc0fc1af9296da7da3c8e0e0dcc1195da0d800375e9a8352f810cd7cc80abf29492e3e12e6dc9101cb6e02"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MPL-2.0"
+    }
+   ],
+   "name": "lightningcss-linux-x64-gnu",
+   "purl": "pkg:npm/lightningcss-linux-x64-gnu@1.33.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.33.0"
+  },
+  {
+   "bom-ref": "pkg:npm/lightningcss-linux-x64-musl@1.33.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "4588986e4a24c34b6b7caaaacdf179e658229f010fac3dce2437d3b89cc5b3530aea21670de9dacf57ea2cbb57e084c6dce92d2505ce7936b0d5ac2b0409593f"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MPL-2.0"
+    }
+   ],
+   "name": "lightningcss-linux-x64-musl",
+   "purl": "pkg:npm/lightningcss-linux-x64-musl@1.33.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.33.0"
+  },
+  {
+   "bom-ref": "pkg:npm/lightningcss-win32-arm64-msvc@1.33.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "d4af8c3df2d2155a69873a5d6df92195693ac01ad339b0734b64fa75bd743cd399811f46a15b005b3c0dcae8546186d3a76de3fb846b9dc7ee8d9e2e0335efc0"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MPL-2.0"
+    }
+   ],
+   "name": "lightningcss-win32-arm64-msvc",
+   "purl": "pkg:npm/lightningcss-win32-arm64-msvc@1.33.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.33.0"
+  },
+  {
+   "bom-ref": "pkg:npm/lightningcss-win32-x64-msvc@1.33.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "3a5108083c7f5e5d05a92a786ebcbccc59c2bc6a628371a5e200aabaf6301eea892840b5fa7f4d8039e216fa871a632fd5992a0c9ac3a8a292ca44c35fe7a1b8"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MPL-2.0"
+    }
+   ],
+   "name": "lightningcss-win32-x64-msvc",
+   "purl": "pkg:npm/lightningcss-win32-x64-msvc@1.33.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.33.0"
+  },
+  {
+   "bom-ref": "pkg:npm/lightningcss@1.33.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "5a4503ae88ee26cd3192019fdae756c5adf21814713edc54901efd8ba68264b46073b3ccf1f65ef53a2c7cf0dcbc4a5065bb850129c762644b04b51b98b38820"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MPL-2.0"
+    }
+   ],
+   "name": "lightningcss",
+   "purl": "pkg:npm/lightningcss@1.33.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.33.0"
+  },
+  {
+   "bom-ref": "pkg:npm/magic-string@1.5.4",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "877861f78b36837efa16fcf9f049b2428a6eeb2fa5c33945b75ea23127e19bc598f4d302c5b06ccd2fe7eafac553c1f065939cf8835ac8bfa4a938bac1c3ad3f"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "magic-string",
+   "purl": "pkg:npm/magic-string@1.5.4",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.5.4"
+  },
+  {
+   "bom-ref": "pkg:npm/nanoid@3.3.20",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "b8a760d86dc63422909fd6f260ea716c6aab4f67c63b9291b7927ff1bde9a24f2b4faab119617a871332262118b407fe155c98b83f6145a0ea5f9b8f15827865"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "nanoid",
+   "purl": "pkg:npm/nanoid@3.3.20",
+   "scope": "excluded",
+   "type": "library",
+   "version": "3.3.20"
+  },
+  {
+   "bom-ref": "pkg:npm/napi-windows-process-start-time@0.1.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "cc7c61ccab0816edde95c877785c3af5611419cefd0c585b7379c3fd610ecd62ffa4514b6515b5dc41e7b8ed1cfb46239dc139b82692f48087c4e05791beaf3f"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "napi-windows-process-start-time",
+   "purl": "pkg:npm/napi-windows-process-start-time@0.1.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "0.1.0"
+  },
+  {
+   "bom-ref": "pkg:npm/obug@3.0.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "e6fbc1e7e5bb78fbfea77baac62f91716d570332d6d3f871b77ff85f82dce2a1ee7733a1981881c0e63a0d1a1be169da9c0106bcd70b8c5f8a34eb9fad4a0443"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "obug",
+   "purl": "pkg:npm/obug@3.0.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "3.0.0"
+  },
+  {
+   "bom-ref": "pkg:npm/picocolors@1.1.1",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "c5c787dac9e1b5be4cf658aa0ec984c39ea57b7efa993664117fe311bfd1c4d1727a036e97b78db250973fd1438ff2dcbb45fc284c8c71e3f69eda5a1eb0c454"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "ISC"
+    }
+   ],
+   "name": "picocolors",
+   "purl": "pkg:npm/picocolors@1.1.1",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.1.1"
+  },
+  {
+   "bom-ref": "pkg:npm/picomatch@4.0.7",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "a9c26ef3c436216a89b030f9dbd24a31dc069bf76f2275b81ef427470887f49b62849bf318eb1c0ed1c4df1d6904a794393cac43c91598b9c9da426eef285c18"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "picomatch",
+   "purl": "pkg:npm/picomatch@4.0.7",
+   "scope": "excluded",
+   "type": "library",
+   "version": "4.0.7"
+  },
+  {
+   "bom-ref": "pkg:npm/postcss@8.5.35",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "05c3b60084eb99c2cc4fd13a78f31e3c5d9bf3320eddb0d0af07288e7099167709d15e5c7484d2d3d4ce493ee68f5c26fe508230f9b0918517de4639cdd2e27c"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "postcss",
+   "purl": "pkg:npm/postcss@8.5.35",
+   "scope": "excluded",
+   "type": "library",
+   "version": "8.5.35"
+  },
+  {
+   "bom-ref": "pkg:npm/react-dom@19.3.1",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "6346c0473e77961102d4d302012b34fe3f9f681ff3aaddd1f21a6f8357bcfbad59549e142f451d0b87016d77d931c22e86b7e07882d32def9978109abd03ed29"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "react-dom",
+   "purl": "pkg:npm/react-dom@19.3.1",
+   "scope": "required",
+   "type": "library",
+   "version": "19.3.1"
+  },
+  {
+   "bom-ref": "pkg:npm/react@19.3.1",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "40d85676dee7ae05565901b9f10b86b004778efdc76dee266f8bf3ef0d9cb271dabdc89926075ad423cd6a5745e9e571bfdd2e7778d45e92a51cbebd80edfccb"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "react",
+   "purl": "pkg:npm/react@19.3.1",
+   "scope": "required",
+   "type": "library",
+   "version": "19.3.1"
+  },
+  {
+   "bom-ref": "pkg:npm/rolldown@1.6.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "1f40b9bc450a36749ff91136640c7854730e5fcb5a5955f04da4135d5be5b8ac49c9ec3f2017b22be5b3008a1b9380a457b4469316f8dd2567820a6c9383b731"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "rolldown",
+   "purl": "pkg:npm/rolldown@1.6.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.6.0"
+  },
+  {
+   "bom-ref": "pkg:npm/scheduler@0.28.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "8eea2b7c2988908c3cb53fa9e415d29ba3c98d017fc9c11898acb3511088b7f45a64884bf8fba56d0f58bb6cf51dd3890dda834e5c40d7ec4a0661d726c73303"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "scheduler",
+   "purl": "pkg:npm/scheduler@0.28.0",
+   "scope": "required",
+   "type": "library",
+   "version": "0.28.0"
+  },
+  {
+   "bom-ref": "pkg:npm/source-map-js@1.3.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "a5d5157c859c2b490280af37d626ea9190dc2fb23dce58e33aed134059c0f9f890eb2d4262a601ed19133871cee39146320e4ffccbe4ffee13a10ee001800be5"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "BSD-3-Clause"
+    }
+   ],
+   "name": "source-map-js",
+   "purl": "pkg:npm/source-map-js@1.3.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.3.0"
+  },
+  {
+   "bom-ref": "pkg:npm/std-env@4.3.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "3ad53f1204359089b92b0a90a410ba644317ad946e8b5d70f3381f4d6a7c71d3bd07c39a3ec6c0f1b4c73b63fe1cda3556551318c541c0f87276eea9a1e5e26a"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "std-env",
+   "purl": "pkg:npm/std-env@4.3.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "4.3.0"
+  },
+  {
+   "bom-ref": "pkg:npm/tinybench@6.2.6",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "d154eec0b0a78609673dcacdd4de10004d8e22360fdb9609cbafe8e581181ba23dbeb27ecfad165f8b4b828ccecb1a383393f45f02cefd29f03df1fe9a547f62"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "tinybench",
+   "purl": "pkg:npm/tinybench@6.2.6",
+   "scope": "excluded",
+   "type": "library",
+   "version": "6.2.6"
+  },
+  {
+   "bom-ref": "pkg:npm/tinyexec@1.6.0",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "d0d5655f3d0c1d0d9ce949021206ac8f7c3433c84c8f72811751b2df9c87d3226d3a8c1f728463de97a2f63658273e5ae19e0c30b2ff4bbff97764e0d1f5f80b"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "tinyexec",
+   "purl": "pkg:npm/tinyexec@1.6.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.6.0"
+  },
+  {
+   "bom-ref": "pkg:npm/tinyglobby@0.2.17",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "c1747f758a5ca8a99f5a911d66388a24ec023459dd0f40cc9eb5bf7188d51adb449017d581c2c51e836b963e3b9a339589cf72c8dbbae5a96c805e0d4324dada"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "tinyglobby",
+   "purl": "pkg:npm/tinyglobby@0.2.17",
+   "scope": "excluded",
+   "type": "library",
+   "version": "0.2.17"
+  },
+  {
+   "bom-ref": "pkg:npm/typescript@6.0.3",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "cb64efbb14993c3c906a490544f6472859be28a56a222b1d83dfc26709bd7edbca5cb3fc3515a3dfcfce0e335baf8dd2b285ea36e022b047f519d0b1a9671d07"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "Apache-2.0"
+    }
+   ],
+   "name": "typescript",
+   "purl": "pkg:npm/typescript@6.0.3",
+   "scope": "excluded",
+   "type": "library",
+   "version": "6.0.3"
+  },
+  {
+   "bom-ref": "pkg:npm/vite@8.4.6",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "6f5cf4cc425b901d3765ec39881d490611038dfba4b7f5bca523327defa7917b7a1f912dc2cf1030daeea67bb6fac6efcbccf01e65bb1dee3b0eb6174a0a5d03"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "vite",
+   "purl": "pkg:npm/vite@8.4.6",
+   "scope": "excluded",
+   "type": "library",
+   "version": "8.4.6"
+  },
+  {
+   "bom-ref": "pkg:npm/vitest@5.1.2",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "5486b6c17576d3c5ab69751bcc7f9d414ac6705a4fb9a89103c1e58574bc47afeccbd7329f0e8e32a1a3f1f980947d61a2dee1b930ad594135e3e15d5d4dde2f"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "vitest",
+   "purl": "pkg:npm/vitest@5.1.2",
+   "scope": "excluded",
+   "type": "library",
+   "version": "5.1.2"
+  },
+  {
+   "bom-ref": "pkg:npm/why-is-node-running@3.2.1",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "4dbd85521078bd4b064257d2aae40b62402992e3c01505c6173c562871ee995cf674af97d51526fc79c80f8f937c819827591373039a0a4fdbb9808426be988d"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "why-is-node-running",
+   "purl": "pkg:npm/why-is-node-running@3.2.1",
+   "scope": "excluded",
+   "type": "library",
+   "version": "3.2.1"
+  },
+  {
+   "bom-ref": "pkg:pypi/annotated-doc@0.0.7",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "0a30ef8f5322a4173720ae6712dc9a5e58f5a19868f3f167b4b5778db066c2b5"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/0b/7d/bdbf3062e5dae31da8b3de1e3269110beb93d268df4a7f6d22b167c6cee0/annotated_doc-0.0.7.tar.gz"
+    }
+   ],
+   "name": "annotated-doc",
+   "purl": "pkg:pypi/annotated-doc@0.0.7",
+   "scope": "required",
+   "type": "library",
+   "version": "0.0.7"
+  },
+  {
+   "bom-ref": "pkg:pypi/annotated-types@0.9.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "11f17b0eb9a5cfd57c449c85cc6e642cd0f741ed77b0f9edd66b90d1b693aeb4"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/e6/03/54b10bdbc876e04212438dcc5701ed3f5baa5c4ad0ab0af981ffb2479754/annotated_types-0.9.0.tar.gz"
+    }
+   ],
+   "name": "annotated-types",
+   "purl": "pkg:pypi/annotated-types@0.9.0",
+   "scope": "required",
+   "type": "library",
+   "version": "0.9.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/anyio@4.17.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "2515199c94f945303809de7ec0437b677bee5d6e3900542e3b2d3c437aa39a87"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/ce/19/fa55962e25ecd5e897310590262162001f34e4e3b2f411864d1da59e66e1/anyio-4.17.0.tar.gz"
+    }
+   ],
+   "name": "anyio",
+   "purl": "pkg:pypi/anyio@4.17.0",
+   "scope": "required",
+   "type": "library",
+   "version": "4.17.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/attrs@26.2.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "6e19876ece1d8bd5020d0b66478b4142e1e24ba33a98e56124f3fec104b5fcb2"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/66/87/815d4a9039fe91f01dfdc85910dd6abf5ff54b2c31b81b90f7f68c8a0566/attrs-26.2.0.tar.gz"
+    }
+   ],
+   "name": "attrs",
+   "purl": "pkg:pypi/attrs@26.2.0",
+   "scope": "required",
+   "type": "library",
+   "version": "26.2.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/beautifulsoup4@4.15.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "288e3ca7d54b06f2ac191970bc275c1939cb46d450b255bf6718b04aa37ab4f7"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/43/65/318323f98dbee45d42dff61d8f047181bc6f2268a9068cfad035a46be5af/beautifulsoup4-4.15.0.tar.gz"
+    }
+   ],
+   "name": "beautifulsoup4",
+   "purl": "pkg:pypi/beautifulsoup4@4.15.0",
+   "scope": "required",
+   "type": "library",
+   "version": "4.15.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/blis@1.3.4",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "c125acd77ccf0184f476b6a599f9819727e19ed311904ed3281118a3d06082d9"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/f9/b4/ebcfcce88ce01e4867a659f1db43593be00f150ad6d14bf1df42c85a9965/blis-1.3.4.tar.gz"
+    }
+   ],
+   "name": "blis",
+   "purl": "pkg:pypi/blis@1.3.4",
+   "scope": "required",
+   "type": "library",
+   "version": "1.3.4"
+  },
+  {
+   "bom-ref": "pkg:pypi/boolean-py@5.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "60cbc4bad079753721d32649545505362c754e121570ada4658b852a3a318d95"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/c4/cf/85379f13b76f3a69bca86b60237978af17d6aa0bc5998978c3b8cf05abb2/boolean_py-5.0.tar.gz"
+    }
+   ],
+   "name": "boolean-py",
+   "purl": "pkg:pypi/boolean-py@5.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "5.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/cachecontrol@0.15.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "52157b539eb64d85c8c793660e86cf05cf95fad7b98c8ef6846e4a0ddffdb193"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/f6/03/825d9b1cb14c5ca1ce4dec89fbb87ef87bdd5d45eb5bd96a463aa1ead457/cachecontrol-0.15.0.tar.gz"
+    }
+   ],
+   "name": "cachecontrol",
+   "purl": "pkg:pypi/cachecontrol@0.15.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "0.15.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/catalogue@2.0.10",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "4f56daa940913d3f09d589c191c74e5a6d51762b3a9e37dd53b7437afd6cda15"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/38/b4/244d58127e1cdf04cf2dc7d9566f0d24ef01d5ce21811bab088ecc62b5ea/catalogue-2.0.10.tar.gz"
+    }
+   ],
+   "name": "catalogue",
+   "purl": "pkg:pypi/catalogue@2.0.10",
+   "scope": "required",
+   "type": "library",
+   "version": "2.0.10"
+  },
+  {
+   "bom-ref": "pkg:pypi/certifi@2026.11.20",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "af1cb240a8133f105aa52684a3a3258339d7f2fd0bd4e2812698ff5cf5588c4e"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/51/33/4cd27639502f010084bcef7a2036391dd637439901341ce1a530f36f6e51/certifi-2026.11.20.tar.gz"
+    }
+   ],
+   "name": "certifi",
+   "purl": "pkg:pypi/certifi@2026.11.20",
+   "scope": "required",
+   "type": "library",
+   "version": "2026.11.20"
+  },
+  {
+   "bom-ref": "pkg:pypi/cffi@2.1.1",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "dd31f52ea1086513bb9df30f8fcee9b8918323ae067a3d5b78bc826a000712be"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/9e/ef/008a1939e372c06329a3fce4279c02f328488f3526744906eeec3da7ad5f/cffi-2.1.1.tar.gz"
+    }
+   ],
+   "name": "cffi",
+   "purl": "pkg:pypi/cffi@2.1.1",
+   "scope": "required",
+   "type": "library",
+   "version": "2.1.1"
+  },
+  {
+   "bom-ref": "pkg:pypi/charset-normalizer@3.5.3",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "a250888753faa289e2997962fbb17c4960cbdb58575533ca6fceee68c224bdff"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/c2/c3/cae6d3bdefd96a941ffc247c714ac4babc488a69012e11c058f6c17c6c47/charset_normalizer-3.5.3.tar.gz"
+    }
+   ],
+   "name": "charset-normalizer",
+   "purl": "pkg:pypi/charset-normalizer@3.5.3",
+   "scope": "required",
+   "type": "library",
+   "version": "3.5.3"
+  },
+  {
+   "bom-ref": "pkg:pypi/click@8.5.1",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "9bbfada76703fd1d784b83eea012e3e8c6a001a876543ef104fa56aaaeb072b4"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/45/37/edbf1b0707709013c0cf2e8317e03d97ed29bf4cac709fe328904ae92a38/click-8.5.1.tar.gz"
+    }
+   ],
+   "name": "click",
+   "purl": "pkg:pypi/click@8.5.1",
+   "scope": "required",
+   "type": "library",
+   "version": "8.5.1"
+  },
+  {
+   "bom-ref": "pkg:pypi/cloudpathlib@0.26.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "6ea02248f2db7cb10729caf1edbdec92587dfdbbd3df8c71a32aedd4ae55715a"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/23/25/627c75939f4db1395e7b2e60bec885ed278f7cdbea06b2456d72dcc51c09/cloudpathlib-0.26.0.tar.gz"
+    }
+   ],
+   "name": "cloudpathlib",
+   "purl": "pkg:pypi/cloudpathlib@0.26.0",
+   "scope": "required",
+   "type": "library",
+   "version": "0.26.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/colorama@0.4.6",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "08695f5cb7ed6e0531a20572697297273c47b8cae5a63ffc6d6ed5c201be6e44"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/d8/53/6f443c9a4a8358a93a6792e2acffb9d9d5cb0a5cfd8802644b7b1c9a02e4/colorama-0.4.6.tar.gz"
+    }
+   ],
+   "name": "colorama",
+   "purl": "pkg:pypi/colorama@0.4.6",
+   "scope": "required",
+   "type": "library",
+   "version": "0.4.6"
+  },
+  {
+   "bom-ref": "pkg:pypi/confection@1.3.4",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "560aebbeabaaeee369c54e21afc97953165b2166909ea81e14e341838f4b260d"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/3e/b0/f43e446048750a34149532084abea73a79ec693e277e6db45da8662b754f/confection-1.3.4.tar.gz"
+    }
+   ],
+   "name": "confection",
+   "purl": "pkg:pypi/confection@1.3.4",
+   "scope": "required",
+   "type": "library",
+   "version": "1.3.4"
+  },
+  {
+   "bom-ref": "pkg:pypi/coverage@7.18.1",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "27d352937b4b1de611490c8f40576798ca006c8838a7e322d6dd3c03519f6139"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/06/78/3912927ad93c35b2ac2f990c9becbc4957b5ad00bd7d81c2b19672af7757/coverage-7.18.1.tar.gz"
+    }
+   ],
+   "name": "coverage",
+   "purl": "pkg:pypi/coverage@7.18.1",
+   "scope": "excluded",
+   "type": "library",
+   "version": "7.18.1"
+  },
+  {
+   "bom-ref": "pkg:pypi/cryptography@51.0.1",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "1f763c5bcb70bd3edcf94ba085ea576de3e1f8ca77703b7c06838a67762d7483"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/e5/a7/3c9b78fd33e9c264b88fb9233dba784eb3516c892386b404f93e4cb5c68b/cryptography-51.0.1.tar.gz"
+    }
+   ],
+   "name": "cryptography",
+   "purl": "pkg:pypi/cryptography@51.0.1",
+   "scope": "required",
+   "type": "library",
+   "version": "51.0.1"
+  },
+  {
+   "bom-ref": "pkg:pypi/cyclonedx-python-lib@11.14.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "c8b4bf9c27c560e501b2070bb3f2513b653d65351e8516ae88fe3788efda30b9"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/db/01/8f498378c712632b3f4d022c464412831ebf3485516f3cbf0e8e1cf08062/cyclonedx_python_lib-11.14.0.tar.gz"
+    }
+   ],
+   "name": "cyclonedx-python-lib",
+   "purl": "pkg:pypi/cyclonedx-python-lib@11.14.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "11.14.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/cymem@2.0.16",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "a1f2f2bf8632f152867967a86dd58014064aa09bf9cb17ae297f4c33a8fc8b6e"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/06/eb/f7983fc45fc18498924800219b9423b689803509fe24a3cb775ed8cdf707/cymem-2.0.16.tar.gz"
+    }
+   ],
+   "name": "cymem",
+   "purl": "pkg:pypi/cymem@2.0.16",
+   "scope": "required",
+   "type": "library",
+   "version": "2.0.16"
+  },
+  {
+   "bom-ref": "pkg:pypi/defusedxml@0.7.1",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "1bb3032db185915b62d7c6209c5a8792be6a32ab2fedacc84e01b52c51aa3e69"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/0f/d5/c66da9b79e5bdb124974bfe172b4daf3c984ebd9c2a06e2b8a4dc7331c72/defusedxml-0.7.1.tar.gz"
+    }
+   ],
+   "name": "defusedxml",
+   "purl": "pkg:pypi/defusedxml@0.7.1",
+   "scope": "required",
+   "type": "library",
+   "version": "0.7.1"
+  },
+  {
+   "bom-ref": "pkg:pypi/et-xmlfile@2.0.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "dab3f4764309081ce75662649be815c4c9081e88f0837825f90fd28317d4da54"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/d3/38/af70d7ab1ae9d4da450eeec1fa3918940a5fafb9055e934af8d6eb0c2313/et_xmlfile-2.0.0.tar.gz"
+    }
+   ],
+   "name": "et-xmlfile",
+   "purl": "pkg:pypi/et-xmlfile@2.0.0",
+   "scope": "required",
+   "type": "library",
+   "version": "2.0.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/fastapi@0.170.9",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "c1297aecff12d940a4aa9f0ca5225718f728dc5dea6302b6e2a9b09d72ea7ad7"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/15/69/e6b2e1334dc6cf898c838d34fe7191fbefc0c06873385d8ef9f7ce3f314d/fastapi-0.170.9.tar.gz"
+    }
+   ],
+   "name": "fastapi",
+   "purl": "pkg:pypi/fastapi@0.170.9",
+   "scope": "required",
+   "type": "library",
+   "version": "0.170.9"
+  },
+  {
+   "bom-ref": "pkg:pypi/filelock@4.7.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "e8bd243a446fc6d5b72beaf66ea9c8fe861b9c9282cd22866c41e9899182c076"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/fd/31/6a97257d2f6c287adae314ac5cdaf20fd89d700497daacbb16b9fa415b73/filelock-4.7.0.tar.gz"
+    }
+   ],
+   "name": "filelock",
+   "purl": "pkg:pypi/filelock@4.7.0",
+   "scope": "required",
+   "type": "library",
+   "version": "4.7.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/flatbuffers@26.12.11",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "9b2ec241bf7e98b82efd06f422308af4a47e5dbe920997caa4debc7318d532ca"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/16/5e/b88b67bff5f878109d34db3b2c01054aea23d1934524e618ea57e546ff13/flatbuffers-26.12.11.tar.gz"
+    }
+   ],
+   "name": "flatbuffers",
+   "purl": "pkg:pypi/flatbuffers@26.12.11",
+   "scope": "required",
+   "type": "library",
+   "version": "26.12.11"
+  },
+  {
+   "bom-ref": "pkg:pypi/fsspec@2026.9.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "0f08147951c8cb31d844c3547d631053b127863b60be04cf06e121333ee0e2fe"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/77/cd/9be253869fc42e764de7f3dedd6969af7d44ff9c3375214a3442a6f3fc08/fsspec-2026.9.0.tar.gz"
+    }
+   ],
+   "name": "fsspec",
+   "purl": "pkg:pypi/fsspec@2026.9.0",
+   "scope": "required",
+   "type": "library",
+   "version": "2026.9.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/graspologic-native@1.3.1",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "fa6be9c292508b8a876d45ac98ee550534d9e33fcf7129a6df8a95573101be4c"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/b1/25/607bcadd51954aa98892e44d1536560abb06a81ff48288982bd8303983ee/graspologic_native-1.3.1.tar.gz"
+    }
+   ],
+   "name": "graspologic-native",
+   "purl": "pkg:pypi/graspologic-native@1.3.1",
+   "scope": "required",
+   "type": "library",
+   "version": "1.3.1"
+  },
+  {
+   "bom-ref": "pkg:pypi/greenlet@3.5.6",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "8e67c43bdfc88d5fee6db0d3e40175b362fc95fb85f0412d233b9b203c53a575"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/3e/6e/0091f175ccd02b02bc8811bbcbcc6ac2e980be116e3b2f7a736ca322bf84/greenlet-3.5.6.tar.gz"
+    }
+   ],
+   "name": "greenlet",
+   "purl": "pkg:pypi/greenlet@3.5.6",
+   "scope": "excluded",
+   "type": "library",
+   "version": "3.5.6"
+  },
+  {
+   "bom-ref": "pkg:pypi/h11@0.16.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "4e35b956cf45792e4caa5885e69fba00bdbc6ffafbfa020300e549b208ee5ff1"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/01/ee/02a2c011bdab74c6fb3c75474d40b3052059d95df7e73351460c8588d963/h11-0.16.0.tar.gz"
+    }
+   ],
+   "name": "h11",
+   "purl": "pkg:pypi/h11@0.16.0",
+   "scope": "required",
+   "type": "library",
+   "version": "0.16.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/hf-xet@1.8.2",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "bc5440eace7757dd6353bc93e55f8b22e3c3903f26373440fb70032758f0887f"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/57/16/670f8c1f11c6ffe28390804cb8e0164fb1db17b263e4a898633b21ef8d8b/hf_xet-1.8.2.tar.gz"
+    }
+   ],
+   "name": "hf-xet",
+   "purl": "pkg:pypi/hf-xet@1.8.2",
+   "scope": "required",
+   "type": "library",
+   "version": "1.8.2"
+  },
+  {
+   "bom-ref": "pkg:pypi/httpcore2@2.18.4",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "f8f285fb4c43aa6225502cedc15e12f0f92f1e1db336299f0e2992df9a925458"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/ee/c4/98a56d2345696b70ce89f794e630dffbeb5629e2aa0387f6ee8974c52f0b/httpcore2-2.18.4.tar.gz"
+    }
+   ],
+   "name": "httpcore2",
+   "purl": "pkg:pypi/httpcore2@2.18.4",
+   "scope": "required",
+   "type": "library",
+   "version": "2.18.4"
+  },
+  {
+   "bom-ref": "pkg:pypi/httpcore@1.0.9",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "6e34463af53fd2ab5d807f399a9b45ea31c3dfa2276f15a2c3f00afff6e176e8"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/06/94/82699a10bca87a5556c9c59b5963f2d039dbd239f25bc2a63907a05a14cb/httpcore-1.0.9.tar.gz"
+    }
+   ],
+   "name": "httpcore",
+   "purl": "pkg:pypi/httpcore@1.0.9",
+   "scope": "required",
+   "type": "library",
+   "version": "1.0.9"
+  },
+  {
+   "bom-ref": "pkg:pypi/httpx2-jsfetch@1.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "70a0e3eabfef7cce5ad9c629f7d01ca05e418f586646f4ddf14782e4c1454c60"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/cd/c4/0e5636363151a2a1795e0a77617168b9ca438e1748ec05fc9b5687f93d64/httpx2_jsfetch-1.0.tar.gz"
+    }
+   ],
+   "name": "httpx2-jsfetch",
+   "purl": "pkg:pypi/httpx2-jsfetch@1.0",
+   "scope": "required",
+   "type": "library",
+   "version": "1.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/httpx2@2.18.4",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "7004a5b106745b48a99065df79d62b7718a5ae8808e50ed2dfc11b0609972e19"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/11/98/fa05686ed01cbdae6f85d6bc92448f8c432821096a525763716713825c5a/httpx2-2.18.4.tar.gz"
+    }
+   ],
+   "name": "httpx2",
+   "purl": "pkg:pypi/httpx2@2.18.4",
+   "scope": "required",
+   "type": "library",
+   "version": "2.18.4"
+  },
+  {
+   "bom-ref": "pkg:pypi/httpx@0.29.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "700928ee6c1f4213795e67c47eba8f8553639069fea89199f71d654e38edc593"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/9a/d5/b4d2c4d397b7c0222635cd069098f232fb5cba31f6749e77b339e263b52c/httpx-0.29.0.tar.gz"
+    }
+   ],
+   "name": "httpx",
+   "purl": "pkg:pypi/httpx@0.29.0",
+   "scope": "required",
+   "type": "library",
+   "version": "0.29.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/huggingface-hub@2.9.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "08e97630ce5248b617c0a686a3be71763c64a2722e985866a8100efccb8ea68e"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/35/cd/354955ee4d70891dbca64a31c77fdf0b22cb7eed2e19598f657a3f885562/huggingface_hub-2.9.0.tar.gz"
+    }
+   ],
+   "name": "huggingface-hub",
+   "purl": "pkg:pypi/huggingface-hub@2.9.0",
+   "scope": "required",
+   "type": "library",
+   "version": "2.9.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/hypothesis@6.179.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "b8c963946aec56cb8f2e3f03e7a829f65e3f2bf97b2e8e81075cf57e1f57c0b0"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/15/cc/7119370e5635a9ed9679ae190e69ae6e2892b13b37a754422315e0753f27/hypothesis-6.179.0-cp311-abi3-macosx_10_12_x86_64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "489f0727ec8b6a93567c88c1108bfb93110441b35c878fe8fbf5fdf949ac5528"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/a9/e9/23c98acd56835ba46c172ac84e070ba380224183966836287a430e5ee0f0/hypothesis-6.179.0-cp311-abi3-macosx_11_0_arm64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "f7ebf974d9149feef44a1d0fd12b604cd7937ecc1c417effc6ad6a3582b36e7f"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/a1/f0/d86c32c4630b1b6c31b4c5642c1cdf9c8b990143737b5ccd2a0222230ab2/hypothesis-6.179.0-cp311-abi3-manylinux1_i686.manylinux_2_5_i686.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "0c745ca6cb3b952b45e50b96bf93f3c235be0bc344eb4d50db8b858b6879346d"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/4c/be/250aa16d3c5684533b2ac1b1c04553793954b6798446fbb1e4c24d128f44/hypothesis-6.179.0-cp311-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "dd31bd71b7bcb10907cb0728e9cfa95f50738254af5192ff7c4c113ccd1b020f"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/b1/e3/2dce7eaffc880bdecc0221c20399abbac1c2a4cfa168f5b164e759eef443/hypothesis-6.179.0-cp311-abi3-manylinux2014_armv7l.manylinux_2_17_armv7l.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "3a5ea8b9056e08cc48d917d70029ac5ca1385acae7e9891e284aa14794ff8f3f"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/b5/9f/1add414a5df770e456ebe2474dd89d2dd3823bb9599b67d303ad9b82ca93/hypothesis-6.179.0-cp311-abi3-manylinux2014_ppc64le.manylinux_2_17_ppc64le.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "927b09840ed71b95b4930f1501b4059ce0163b37a32622afdef294ad7f45ba0d"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/63/2e/d79b8014c8313c4c6b3ff50aba1e8c7e3595a5b4618663ab884317042efa/hypothesis-6.179.0-cp311-abi3-manylinux2014_s390x.manylinux_2_17_s390x.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "21f267fb0177161ecbab67cfdff05fa3a041814c919d24e2b78548924b40a572"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/8f/18/1423b96fa7131c96a96522dd65e03417a1243ae9c04cd71ddccc91e6c699/hypothesis-6.179.0-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "97b4c1acec8a46a5cec07857e6ac6cb40c52e8de042b4949b4d8fbe81ead563c"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/47/13/69b2fdcd8b0ca41423adf1d2bf27fdce093eb6884ffb99fbceb7d937143a/hypothesis-6.179.0-cp311-abi3-manylinux_2_31_riscv64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "f095f7ddbb355da818ab256ec8ed9b30f37c1d99d9d42056ca7bd495b244c1ea"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/e3/49/d74ab30b11e4e2ec18674271db9cd90966087da4fff6d25faac3af95b3ee/hypothesis-6.179.0-cp311-abi3-musllinux_1_2_aarch64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "f941af9287c3a061121827d0da593cc887ba1509ead802cedb15a5147cd68687"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/bc/4b/9261d7d266c907c3fae72fe11fcaaf0c1fec0f4d6b547df5269d18a846ba/hypothesis-6.179.0-cp311-abi3-musllinux_1_2_armv7l.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "e44c29005060df8a300e33b59136807299bc9807adfd7893b12e48636275495f"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/57/2c/4cd15ec09b403aa2ec574cfd5f7b7a751f6e611dad3f279b54ea65cbefde/hypothesis-6.179.0-cp311-abi3-musllinux_1_2_i686.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "6902035bfa5f169ccd06e053c52e2f7ce7cb564b09aed5dfd3fdf7299e93ffb5"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/39/5f/58079ca30909ffdf6f1bca6dc2bd43d22fd3ce6c2475f5a5b368f1742689/hypothesis-6.179.0-cp311-abi3-musllinux_1_2_ppc64le.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "6812dab64f8c6df8c6512b272af1427ae74b0404cf28a5b73331c36274c88297"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/5e/30/bfb50333e47959ffb2daacd13b88e4d7fa3f6462439ad33c642c1e7684de/hypothesis-6.179.0-cp311-abi3-musllinux_1_2_riscv64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "c543bc69f6288abeb708ed405da9d66bb25e736ab42bd97e347c946d9f9d0904"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/37/97/3692c0d5b4be612e089dc993bfa8aef9922501cc30ccbb67bc36d55dd0f1/hypothesis-6.179.0-cp311-abi3-win32.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "d2a9fc93e2bac50c8df812abeef869cf0fa55e7761de61b736b9bdf8bb43eaf1"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/58/dd/048fe66b5af7b5907f59969ad0dd358de199c7b96de95f255f98c327c6cb/hypothesis-6.179.0-cp311-abi3-win_amd64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "c02d23a9ba419453a91a0acbdf86aac03f8432b9dc11e778c3992e6feca6e8f8"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/19/1b/d9a10fb06e54b9dd57a513680c7e4738440d2b9be9f85dd98f1de89cae9e/hypothesis-6.179.0-cp311-abi3-win_arm64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "8990fee777f91e14739ce2cde8649756888455df31c354365d0137b93cb21907"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/5c/b4/cf340153ea0f7237ed082121bcbf779ba32f455211924217c27c807e8396/hypothesis-6.179.0-cp312-cp312-macosx_10_12_x86_64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "4522711b71acc2b973930b512f93c77617d185583a36a5102f175ee50f2ac84e"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/07/8d/57e4b414beafda9c914be5bac9cbfa30d5abf5e4b4df122dc838ded49541/hypothesis-6.179.0-cp312-cp312-macosx_11_0_arm64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "5612390fe2b4096d9dc48a3d63dbe18d02fca5acae89aceda72223b648b961a9"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/5b/e8/f4727a63754a922b2d6e7d7c43e9ce8d9c7fd07994a0bc35a920931d4e89/hypothesis-6.179.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "7a2216ed72200a8cd08b4707cf29927379da2327654d040afa9d86658593167d"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/91/37/5da89cb1ddc51a73e55709b4366b61302cd17455ac598aa146cddd986ba8/hypothesis-6.179.0-cp312-cp312-musllinux_1_2_aarch64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "c1f5cf1515077f9b7e90129a614e2ba4bf1f0b1c10a0098f43393031a6f01760"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/73/4e/aa3c1b00595cb97c80e65ebed1e7692f1ed0560a544322a60766b1c512b3/hypothesis-6.179.0-cp312-cp312-musllinux_1_2_x86_64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "93983eac1ccd030a9c6e8d0403e20991f23b1191168ac493608bcb13948ac0cc"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/c0/a3/120e5caf34f94d365b67059dfe63ae2ef0ab7a344777a0d926217db455e1/hypothesis-6.179.0-cp312-cp312-win_amd64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "df067e1d16985d0291211cced3b62e2117670f2f43cd4a8d717ce328c1bab78e"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/bd/be/0d253e8423265a133a1049731b8652f861c4e2b2321e45b86a1cf947d890/hypothesis-6.179.0-cp313-cp313-macosx_10_12_x86_64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "ca14b43a23cc9508c6a96b1afecc8831577e4c396a4348d7c74c7f6f42be42e1"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/d4/9d/346d043055bbad6e3834d91c0b05178acc5371f1ef0cebc6bfac48dcb150/hypothesis-6.179.0-cp313-cp313-macosx_11_0_arm64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "3351d87bc4694f871426a4409d1fa212b39dc52a1f8dd9244463404e381fd4b9"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/93/6e/9297473e08b9aa8ed8c00a934c1e0d9066ee6aaf4dba4258408b85a16927/hypothesis-6.179.0-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "5cf10e01eb51aa63fa818cf8b7ac25f00d0c371bd48b07453b5201abdd353d12"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/5c/3f/967133cb9effd3296e33fc82fd8de4bbe85f0d8b3cf4e39dd113e85e011c/hypothesis-6.179.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "3f89c704f3d4d7cfa0ac35a8c9504416d8a8cff7b95c13b00db56e8ad6428546"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/df/e3/6a8d052ab4ebc80027c4281314f7959befdfa4e1e66c2c07531161f803bb/hypothesis-6.179.0-cp313-cp313-musllinux_1_2_aarch64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "9de45b69425061c98817e396dba8d35cda4cbc8a16a9ca1041d7220a016a7295"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/ad/29/176efb87abfc3cda406f989b0c59f01b3ea3e61f19dac983497136f39b07/hypothesis-6.179.0-cp313-cp313-musllinux_1_2_x86_64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "79cebe6db93412ad57a39f5660424b1d5b8d94ba29e8f977393a3c01bc50e6d5"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/ee/67/63ea4813ca43948d8336a8fe2d98372ee393785dc870c2d088c632f65229/hypothesis-6.179.0-cp313-cp313-win_amd64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "681e0e5a88b21830b55c7e593558ec86b425cb18de2fe55e413024f382cbb211"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/28/ac/b8644fcaf7c282cb80d1e22c2784cd30dd31af9277e9ca73d1a52153baba/hypothesis-6.179.0-cp314-cp314-macosx_10_12_x86_64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "90329a4238c2c320cbb4e9b6c8152d77094831a22d02e1aa4f8cef2f893722fe"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/a1/53/9b15c9e8edf5648a527f046fa0d918002acc685cd1d2828c1a3425706765/hypothesis-6.179.0-cp314-cp314-macosx_11_0_arm64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "4f2cc61e07cf312292bc5441a35b830f51a3c53e30da91657a0813af1ec0e318"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/9f/01/c61c864ce42ab10c553c2a770768e09ca3ad79a7fc6b0dc9da22b299d13a/hypothesis-6.179.0-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "e78f30df7401b9e4ed10e5ee32c5e1c52767e7e007010d6b49a589d2a0a050ec"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/5c/b8/8e2968417ff7e60bf1f8407e9571177e609c9a3410aefdb50baa86480019/hypothesis-6.179.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "e1b055d09c04d57dc5519d0fbe06d202bb54d7642f88a5f73cee5b642d30fcfe"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/7d/f8/a61b7b77d0667def1a531a798d0e25befc30f34576528d40f6f8c6b86d0d/hypothesis-6.179.0-cp314-cp314-musllinux_1_2_aarch64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "626a6bf0da5daea47acba45c074b3fc8f888b71a251452cc1784e2a66240510b"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/6b/8d/a748887da68db259f52ff095ba10d1ad5327ec51e45ca0d0a51c7a0a4a3e/hypothesis-6.179.0-cp314-cp314-musllinux_1_2_x86_64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "8185c64fb220b50f54442d7d6578d44564c6403880e7b3a923c2d4ef797a1b58"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/62/d6/9758cdb0d61f5684c237258d5fdaebe86ce265117da144fe95fdf13a9b81/hypothesis-6.179.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "5d8f10b86844bb529a67bd7d72ee0ac22643a714df0eb8cbdfb7eb4581d94055"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/bb/6c/b5eb305dda9183ee6bcc3c32a0b3afa92a64d73daa899afdd7b3f8dea0b2/hypothesis-6.179.0-cp314-cp314-win_amd64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "5512342f9e1b66b9e9e2751580b078e364e660f70889717afaf4c5a716d80d21"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/47/6a/a3afaa114e6267cc5a93666a984fb1bcd657ff98095da875232d2d0d8ebf/hypothesis-6.179.0-cp314-cp314t-macosx_10_12_x86_64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "cb61cd315e6ca9536dffdf578aed8e2780f499682a20942b92e036cffc784046"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/1a/cd/9c016318cbebe1eb8f8358db368f466a305f4db2ac9a56f5ada7d1422513/hypothesis-6.179.0-cp314-cp314t-macosx_11_0_arm64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "f0eb01f92a32eada03ebe2c7480d4279292ad2326b72585e5f427c6dd4651fae"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/f2/bf/541b69af3d163aaa4c9c3b088004a30804e198e60e7e0d3397fd9ad3f040/hypothesis-6.179.0-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "cee729a50192e1d7361d6ce708334df3d8fc40e79a7e98238b41e0de558bc88c"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/9e/33/5dde028605839e0ea63ef9730611acf014f77cb37622af9fb5c565b5c08d/hypothesis-6.179.0-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "99025b86fa92e967d5660d53197e76cbb367ca1a93ccfd22ff35c4378fd3f41a"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/5f/f6/de27074cb0d0a2c863a330a6bbb37c8896766c7d4eb91c9bf0d034fa44b7/hypothesis-6.179.0-cp314-cp314t-musllinux_1_2_aarch64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "a710d7b231a69a44a2ac9629fde4129ff4c62475bbc4c587b301b5071ce98557"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/9c/f5/5ba1b6d964161d093ae4c3482d59688f6193c19f584febd9a42931cb1352/hypothesis-6.179.0-cp314-cp314t-musllinux_1_2_x86_64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "a232dee35504b737b44e125d39d615f6de159fa1be581fa56cbcb9e46c1b2610"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/01/12/d3732f95d60bf078c463a4c3293160324185e6bbf6f786fb5258c5ee9b1b/hypothesis-6.179.0-cp314-cp314t-win_amd64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "88b579776edaacb4e16d804fc6b30b006520f1e0f19daa042e6b27ca8aff9fbc"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/8b/96/5e2ba9ec7a84b5b6575406af5aecbefb78d3ccb602e99ecc642fe64f6968/hypothesis-6.179.0-cp315-abi3.abi3t-macosx_10_12_x86_64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "2f8a73af216d1d7049bc28163b637c4c041f981566e9c1122b437fa3c1478f31"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/77/f1/44b168ebddaa083b286b806ad9955bd27d2ff4135755f3015142f23daac5/hypothesis-6.179.0-cp315-abi3.abi3t-macosx_11_0_arm64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "757cc6484d903ab79bc55bccf1afbb7823828fc2233e4c48d2d5bdc4a813673f"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/c4/e7/fc267d058f66c069bbcbe4dd195808430d3f50fa8f8220823eced7c921e0/hypothesis-6.179.0-cp315-abi3.abi3t-manylinux1_i686.manylinux_2_5_i686.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "84733a99d0477ae854979ea01fc782262092f02c67d7f90c73766b8cddfaf23a"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/93/cd/7199b9c9e3416bed3141fb06976b9f28d9e6d889e610902ab484f25bc1c0/hypothesis-6.179.0-cp315-abi3.abi3t-manylinux2014_aarch64.manylinux_2_17_aarch64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "f3f770677195a39add6ff8951a8f950695b4711203240e816aae8e9c77826084"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/3e/7e/e3faf22308b086a0fb137df918284269549bb146061350b00a27835b1105/hypothesis-6.179.0-cp315-abi3.abi3t-manylinux2014_armv7l.manylinux_2_17_armv7l.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "b1303cb66f27ac949b9e05f3fbc70296d766d3d83a725f5a172c190c93977ab1"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/bc/a9/77ed1cf42bc08a6a7fd9a10509ac86cf99a410a6f92d243a34e3e93870eb/hypothesis-6.179.0-cp315-abi3.abi3t-manylinux2014_ppc64le.manylinux_2_17_ppc64le.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "356c78022fb74330e276b021c940e22df34c228a2da8f0e0d5143c9ca653c134"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/09/01/8bce6f36deca2fe6a5d637a5c6432ee4efce9142ef76a5de8af7451951f2/hypothesis-6.179.0-cp315-abi3.abi3t-manylinux2014_s390x.manylinux_2_17_s390x.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "c2aa58821f9ae33235689d313ea99d4ae887459cd86ecb32c4d5ca48cec1f180"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/26/7f/401cc659995e6b4650c8af0edac2a7195dee3e4c8d874bd179c0a136d2f3/hypothesis-6.179.0-cp315-abi3.abi3t-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "4c0c15124e549744418aa89bdfa273194c9d59277f55b569ac9d1c99f1e34517"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/72/33/0859e62f8ccc270ce27d158b7160ccff70cd57db4ae0567a025860a51581/hypothesis-6.179.0-cp315-abi3.abi3t-manylinux_2_31_riscv64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "070ffc438df3b9c7630c2cef674f5f0448081c9e9277e92ff4fd139706249add"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/3c/3f/3cb480ef69243ccfaf556c909180cb7c949ff2d15f2f62382b1dee3b2bd9/hypothesis-6.179.0-cp315-abi3.abi3t-musllinux_1_2_aarch64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "2be17862adb85f88b1867d35cd23f3edbfdd9a2eb639ddf841f8717363857321"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/88/14/a4a4c00039c6c1c50be6276c1b6acd43363392f723109e38caada2bc8180/hypothesis-6.179.0-cp315-abi3.abi3t-musllinux_1_2_armv7l.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "4d1e13f155458bb0425e2e3e5fe6eca4da5cea495c7a3cbb33c8a3ce28b3e8a5"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/59/e5/ab732c9b3e0ed194060ad350b397ab50068b5abefe9dce4d4beda6f44a22/hypothesis-6.179.0-cp315-abi3.abi3t-musllinux_1_2_i686.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "f10f433342ea7686d38c01eb5e2a3249a8c19b82d97f03371b71e86786ef7b6e"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/1e/ac/c746891ef3a296a16d9cfba767d9570b873de37a59fb68f2b1cc194199ab/hypothesis-6.179.0-cp315-abi3.abi3t-musllinux_1_2_ppc64le.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "7802eb60eed56e155aebbad54277b489ceca2ee5d687874c4109580c98cc8701"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/f5/0b/594d29165b7a87e8a64e24c33ecc37917e634fb0cb8a88d2c4508f2a57bf/hypothesis-6.179.0-cp315-abi3.abi3t-musllinux_1_2_riscv64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "cec4d85182bd01e6b02024333d03708c120b74c6ac54fa897145569c58247d31"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/42/f2/949dabe252524821e4948a07039e8ad2b088bf6781d4c645bed5de6707a5/hypothesis-6.179.0-cp315-abi3.abi3t-musllinux_1_2_x86_64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "521ac3281248bf4be267162b44c037878501a691e1d2b080fcba710e5f6c16c8"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/e9/07/95d3339cbf20be1bf739e456432e5c00ef02c87f094b3f698d170f0dc561/hypothesis-6.179.0-cp315-abi3.abi3t-win32.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "76c1ece77fd2d50de08810b4a673d37475fd06b5ef30ff750e32b3da00e0be95"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/61/81/646f8a94c2f3bbb6df24bf5a801398440ce8715e67ad45c453abff28c574/hypothesis-6.179.0-cp315-abi3.abi3t-win_amd64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "7e10b708828a9de1ae751cab644242a5f9e2958350fa7ed87ca22984d10a0a6a"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/3c/f8/0c60f81e0b74a4a67275f934b82a6d2ffeebb08bd3834b56b4267e8d93e0/hypothesis-6.179.0-cp315-abi3.abi3t-win_arm64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "42c01b0e153e6fc96a5c01922a4478d04aebef0038a593d215b18d75df808ce3"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/99/39/05b0b4e90e51220cc199f68466369e456c43781f9d41770a28a0f5f20cec/hypothesis-6.179.0-pp312-pypy312_pp80-macosx_10_12_x86_64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "62ad2b7c53d839994b5703a096199b063f7aa0a3e8515a19a6d8500800811405"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/77/ac/e4224824635969df0469d8d3abfbf7e6c5c8c7abb42653b66e2904b82d93/hypothesis-6.179.0-pp312-pypy312_pp80-macosx_11_0_arm64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "b926258c33590153a4d0d9edea6b6031be62079e38c6ea21d2ab5828525ea665"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/42/da/6aceffcacc7cf08deed32dd1fa041db15469d0cd03a99bfcf999a71709a5/hypothesis-6.179.0-pp312-pypy312_pp80-manylinux2014_aarch64.manylinux_2_17_aarch64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "d6de594427d9819cb588d6c113e485c8f6ad96dbc193609787b677f22e37b460"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/53/8a/493dadfc67ac272d804540586fce49e2851bb8a5c83ea4f8ec38c2ef3f92/hypothesis-6.179.0-pp312-pypy312_pp80-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "95f3f9c3de423dd6d64097903a5ccca7dd63e11cf368439797aa8a9326d8755f"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/d1/5c/728a10915eae2bc5620382f1d76cf1bed62f9f83f90952d0d2fc441c6665/hypothesis-6.179.0-pp312-pypy312_pp80-win_amd64.whl"
+    }
+   ],
+   "name": "hypothesis",
+   "purl": "pkg:pypi/hypothesis@6.179.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "6.179.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/idna@3.22",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "136575f565152762663bf6bd8c7f11b78fc2e31c9b7bc2305c5a7bc61b7788ed"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/f4/93/83426e4c44739bb1a111a50d9bbb4a6153da9626b0a662a5abf646d95a02/idna-3.22.tar.gz"
+    }
+   ],
+   "name": "idna",
+   "purl": "pkg:pypi/idna@3.22",
+   "scope": "required",
+   "type": "library",
+   "version": "3.22"
+  },
+  {
+   "bom-ref": "pkg:pypi/iniconfig@2.3.1",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "67f4b9c50da0dedf52af349e7749a80a9057a5031199791b906c3bb3ae878960"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/01/e1/2069291243c926a2ff1cd706c7f3eeb9b62144bf60f77c9fb9ff2fb26bd3/iniconfig-2.3.1.tar.gz"
+    }
+   ],
+   "name": "iniconfig",
+   "purl": "pkg:pypi/iniconfig@2.3.1",
+   "scope": "excluded",
+   "type": "library",
+   "version": "2.3.1"
+  },
+  {
+   "bom-ref": "pkg:pypi/jinja2@3.1.6",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "0137fb05990d35f1275a587e9aee6d56da821fc83491a0fb838183be43f66d6d"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/df/bf/f7da0350254c0ed7c72f3e33cef02e048281fec7ecec5f032d4aac52226b/jinja2-3.1.6.tar.gz"
+    }
+   ],
+   "name": "jinja2",
+   "purl": "pkg:pypi/jinja2@3.1.6",
+   "scope": "required",
+   "type": "library",
+   "version": "3.1.6"
+  },
+  {
+   "bom-ref": "pkg:pypi/jsonschema-specifications@2025.9.1",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "b540987f239e745613c7a9176f3edb72b832a4ac465cf02712288397832b5e8d"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/19/74/a633ee74eb36c44aa6d1095e7cc5569bebf04342ee146178e2d36600708b/jsonschema_specifications-2025.9.1.tar.gz"
+    }
+   ],
+   "name": "jsonschema-specifications",
+   "purl": "pkg:pypi/jsonschema-specifications@2025.9.1",
+   "scope": "required",
+   "type": "library",
+   "version": "2025.9.1"
+  },
+  {
+   "bom-ref": "pkg:pypi/jsonschema@4.26.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "0c26707e2efad8aa1bfc5b7ce170f3fccc2e4918ff85989ba9ffa9facb2be326"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/b3/fc/e067678238fa451312d4c62bf6e6cf5ec56375422aee02f9cb5f909b3047/jsonschema-4.26.0.tar.gz"
+    }
+   ],
+   "name": "jsonschema",
+   "purl": "pkg:pypi/jsonschema@4.26.0",
+   "scope": "required",
+   "type": "library",
+   "version": "4.26.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/license-expression@30.4.4",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "73448f0aacd8d0808895bdc4b2c8e01a8d67646e4188f887375398c761f340fd"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/40/71/d89bb0e71b1415453980fd32315f2a037aad9f7f70f695c7cec7035feb13/license_expression-30.4.4.tar.gz"
+    }
+   ],
+   "name": "license-expression",
+   "purl": "pkg:pypi/license-expression@30.4.4",
+   "scope": "excluded",
+   "type": "library",
+   "version": "30.4.4"
+  },
+  {
+   "bom-ref": "pkg:pypi/lxml@6.2.1",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "6cb01e7459e7a99d0e446ef323ec4e2c50549407d606756d1ed5f3e0dc82b8c6"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/7c/b6/bf9f4746ced527642368ca56a9afe7f8c640fbf672c0f3d64d90f3d4a11f/lxml-6.2.1.tar.gz"
+    }
+   ],
+   "name": "lxml",
+   "purl": "pkg:pypi/lxml@6.2.1",
+   "scope": "required",
+   "type": "library",
+   "version": "6.2.1"
+  },
+  {
+   "bom-ref": "pkg:pypi/markdown-it-py@4.4.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "fd3818d620986c906b06e15cd8d2013a55fe58c948ce1fe6f2ebf926145a0503"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/d6/42/7307c420a8571c10f5a10ecc9f5cccbb433093f4ba69e03f32efb09e05e6/markdown_it_py-4.4.0.tar.gz"
+    }
+   ],
+   "name": "markdown-it-py",
+   "purl": "pkg:pypi/markdown-it-py@4.4.0",
+   "scope": "required",
+   "type": "library",
+   "version": "4.4.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/markupsafe@3.0.4",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "2e9ad7dd851bf45fab9f75cbff4cb493fee9979e8d8c7c9c3ee119022518edd6"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/38/9b/e422a865e1d5d57d0e509b4e0bf1c1a70a7f6382c29a5aa428df994c8bc8/markupsafe-3.0.4.tar.gz"
+    }
+   ],
+   "name": "markupsafe",
+   "purl": "pkg:pypi/markupsafe@3.0.4",
+   "scope": "required",
+   "type": "library",
+   "version": "3.0.4"
+  },
+  {
+   "bom-ref": "pkg:pypi/mdurl@0.1.2",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "bb413d29f5eea38f31dd4754dd7377d4465116fb207585f97bf925588687c1ba"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/d6/54/cfe61301667036ec958cb99bd3efefba235e65cdeb9c84d24a8293ba1d90/mdurl-0.1.2.tar.gz"
+    }
+   ],
+   "name": "mdurl",
+   "purl": "pkg:pypi/mdurl@0.1.2",
+   "scope": "required",
+   "type": "library",
+   "version": "0.1.2"
+  },
+  {
+   "bom-ref": "pkg:pypi/msgpack@1.2.4",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "475c44e12f2a5de766a8448783f149c9b33f3f49b88953c6cd739a77d93c732c"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/cc/52/1ec7ead2c7528bf3d1db73e886fa4df10f9e6f0eb7854a448b7090cfcef7/msgpack-1.2.4.tar.gz"
+    }
+   ],
+   "name": "msgpack",
+   "purl": "pkg:pypi/msgpack@1.2.4",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.2.4"
+  },
+  {
+   "bom-ref": "pkg:pypi/murmurhash@1.0.16",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "09794ace87d87d4adbefe6c614a31ecc5cc65ef815a5c61a02bf3055150bdbbf"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/0c/0a/1a7e365e3315188ef5bc683950c6108170bd49aa5912a7aeb2463a9317e8/murmurhash-1.0.16.tar.gz"
+    }
+   ],
+   "name": "murmurhash",
+   "purl": "pkg:pypi/murmurhash@1.0.16",
+   "scope": "required",
+   "type": "library",
+   "version": "1.0.16"
+  },
+  {
+   "bom-ref": "pkg:pypi/networkx@3.7",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "fd77a511bd90f39f3d016351345b52cf5319b813bdca01de3f755d3cca62e96a"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/dc/76/3af777226b63a5e64a6b36b1ec5855c14e2b94a37096d4760e595fc43511/networkx-3.7.tar.gz"
+    }
+   ],
+   "name": "networkx",
+   "purl": "pkg:pypi/networkx@3.7",
+   "scope": "required",
+   "type": "library",
+   "version": "3.7"
+  },
+  {
+   "bom-ref": "pkg:pypi/numpy@2.6.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "6fcc9ec1756182441386a98badcdda90f3f4146b80732bbb8dd0f46e2e5ac42f"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/fd/66/434d5e79011b6858131da5fe68ec436187e4524c5448d8b070ecfa4b7088/numpy-2.6.0.tar.gz"
+    }
+   ],
+   "name": "numpy",
+   "purl": "pkg:pypi/numpy@2.6.0",
+   "scope": "required",
+   "type": "library",
+   "version": "2.6.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/onnxruntime@1.32.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "d52510bbbcc880c13b826f7d75cdf33ac5cf0bb864d960000fc29ce73f0cb83e"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/6f/a4/480cd367bc135dd9951c89d461cc6af6be9302cd2ce91e231f6cb0e7ee1b/onnxruntime-1.32.0-cp312-cp312-macosx_14_0_arm64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "e36c187006e7a7c8b8d6d57f1a209dd63f52430dca6c282b177718ad6b841054"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/4a/8f/1e43fb994513c7c7a9c6965272ef89d963c1bd4080993a6267bf913701d1/onnxruntime-1.32.0-cp312-cp312-manylinux_2_28_aarch64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "99e1074c4b2197accd5073052a465361be17b89c093b8ffb6e6bd8f986c52df8"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/a3/81/55845186c20cba59f614991f4065dea148e48eeb9749893768c85ce64327/onnxruntime-1.32.0-cp312-cp312-manylinux_2_28_x86_64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "efe7456952c243a05a53d5b8732953625144642c2f3989094277f6217f0c0c40"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/a9/3e/27039badc39a1b01628b6b40b1ff1bf4a886e6dfb2f311c483606b7c86f7/onnxruntime-1.32.0-cp312-cp312-win_amd64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "64d394c69d561af3efd4d4f49dcac8f11d0ce135a20701c16d53b74056cd4cf8"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/5d/e1/2ee4e15cebe7c2868e1d9ef391450db0951e6bbb2f01b2eb926722e19397/onnxruntime-1.32.0-cp312-cp312-win_arm64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "27bf5dad46355a8a435c9c4e1556464d99ca834ea44e0f452909712068b8821b"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/f1/0c/97eb4ac42266545d7630e8231f8cc969f5c3f144d2ee6cb568ef45f81360/onnxruntime-1.32.0-cp313-cp313-macosx_14_0_arm64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "54d02baff2df38777b4c3cc7af326406fe8b8a48f54720f4c446d2d327920a79"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/96/c7/26be6be3ebe42597a521645a7bb18701ce0716af87af0cd2c9281d2e84a5/onnxruntime-1.32.0-cp313-cp313-manylinux_2_28_aarch64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "02ea12a28c069ea8510093d95a7f6ff8126bfd9fc5c0d3381c03b80fb2b424ba"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/92/74/1f7c51522822e93aa91f633ebcd75688e2deebeca5901b2e6da8a8c5ad7c/onnxruntime-1.32.0-cp313-cp313-manylinux_2_28_x86_64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "c7f9aa98036ba2a47aa041a4a8c6d0a1f7bfe1bde44c131dcd15ce334f2f148d"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/6f/ee/a776ccc71ba54de3739c20c7c815d9695c55db1d08e2b3c621452676c23f/onnxruntime-1.32.0-cp313-cp313-win_amd64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "29e4b0fdd3bea834ace358bd8c48641266ec327f730363ab0ab5d0ca574d38fe"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/9b/08/9474c3f1a098da173cfd91047e1c6badaf0cfb4f5bd5598c54581a24c6d2/onnxruntime-1.32.0-cp313-cp313-win_arm64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "b01314ab8aa8176919818b19b899cd1cd72b5e4fc33e1127396f043206b6ceed"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/08/3b/28be6dee643e29086c86b0b778e43d73e9c910aa044e8ac67856a9452131/onnxruntime-1.32.0-cp313-cp313t-manylinux_2_28_aarch64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "926b6a87ffdcef56805b213807c28b97ae53763a630795baee1dfb420c2a5b68"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/4a/b0/8cc346bc2113c51d185d5f6ecbf8962c28ae2dfbc5461d9d36b79a267c6e/onnxruntime-1.32.0-cp313-cp313t-manylinux_2_28_x86_64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "ab327b736552324af8d2a38bef5a65ed773f67184a36ff642beec7f5b4e9b03f"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/39/d7/2aaaf8e62912c222cbda5779ffacbea026e4953682680ca3eddd41075774/onnxruntime-1.32.0-cp314-cp314-macosx_14_0_arm64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "4135431395c1f37de0811f452c20a8b774f51812fda6c49611ed9899bbdbeeb4"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/04/69/325c7e39e7000eadbbbfe39c07b42a3d2958a095cd46eeeb44cc235b2ed9/onnxruntime-1.32.0-cp314-cp314-manylinux_2_28_aarch64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "48b878f9551d465aa79ee94ecaf49a1f6b5d27f2975efa775ded374db14d0af1"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/94/b5/cd55e7f1dfcf2e5fbf3a6915a8c6b4cf81df091e81de2db40e58357ffba4/onnxruntime-1.32.0-cp314-cp314-manylinux_2_28_x86_64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "2b08ee990d00ab2ee129c5e039f7339963335a4d76f5bd22bfb4f896ae1cec0a"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/da/50/bcc038601b4c044f07925ac11dc04e8ad4bbea87db9b4b3a2ac0823c6ddb/onnxruntime-1.32.0-cp314-cp314-win_amd64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "b33d822c19d036944bd969491d20095fc8def8ad0f32a969f6376df7568c0344"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/67/12/c7a4ddc0e13e34ca16306b952ccc65be3fba1ef67eee96461c55bb3d155d/onnxruntime-1.32.0-cp314-cp314-win_arm64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "2c4338c899144fd055a86c1d89424001db60e48a474e198c0fd0d1d577e4b663"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/f4/36/3a7a2333b88b7cb30b7b63185467f0476fd78e72ec33a51592edd3c3ead3/onnxruntime-1.32.0-cp314-cp314t-manylinux_2_28_aarch64.whl"
+    },
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "b224d11cfaecc95b85bdbd69f1673a984c7879af5823bb3ff377b9cb90b176fc"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/c2/db/80ef2ff511eb24c21eebea2649a4d2db611107fb35171bf4fd2515ae1070/onnxruntime-1.32.0-cp314-cp314t-manylinux_2_28_x86_64.whl"
+    }
+   ],
+   "name": "onnxruntime",
+   "purl": "pkg:pypi/onnxruntime@1.32.0",
+   "scope": "required",
+   "type": "library",
+   "version": "1.32.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/openpyxl@3.1.5",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "cf0e3cf56142039133628b5acffe8ef0c12bc902d2aadd3e0fe5878dc08d1050"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/3d/f9/88d94a75de065ea32619465d2f77b29a0469500e99012523b91cc4141cd1/openpyxl-3.1.5.tar.gz"
+    }
+   ],
+   "name": "openpyxl",
+   "purl": "pkg:pypi/openpyxl@3.1.5",
+   "scope": "required",
+   "type": "library",
+   "version": "3.1.5"
+  },
+  {
+   "bom-ref": "pkg:pypi/opentelemetry-api@1.46.2",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "8d740299afccbd592fce4e3b37cb48f5f4719ed1ace5415b6e5db9654725ad16"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/ce/34/4c10355ecd42186c1b6585ec1bb8515e7ea2b62aa271664feb60f723e9e1/opentelemetry_api-1.46.2.tar.gz"
+    }
+   ],
+   "name": "opentelemetry-api",
+   "purl": "pkg:pypi/opentelemetry-api@1.46.2",
+   "scope": "required",
+   "type": "library",
+   "version": "1.46.2"
+  },
+  {
+   "bom-ref": "pkg:pypi/packageurl-python@0.17.6",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "1252ce3a102372ca6f86eb968e16f9014c4ba511c5c37d95a7f023e2ca6e5c25"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/f5/d6/3b5a4e3cfaef7a53869a26ceb034d1ff5e5c27c814ce77260a96d50ab7bb/packageurl_python-0.17.6.tar.gz"
+    }
+   ],
+   "name": "packageurl-python",
+   "purl": "pkg:pypi/packageurl-python@0.17.6",
+   "scope": "excluded",
+   "type": "library",
+   "version": "0.17.6"
+  },
+  {
+   "bom-ref": "pkg:pypi/packaging@26.4",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "c4b671c41ddb9bf26e543c37723610d28fb6bf7affc4da17cf048d419d2c062a"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/c3/75/ffb1dc0ed12352139fb4ca0e3fde4325a23e3d0f3f40efe89717bc4f557b/packaging-26.4.tar.gz"
+    }
+   ],
+   "name": "packaging",
+   "purl": "pkg:pypi/packaging@26.4",
+   "scope": "required",
+   "type": "library",
+   "version": "26.4"
+  },
+  {
+   "bom-ref": "pkg:pypi/pdfminer-six@20260107",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "96bfd431e3577a55a0efd25676968ca4ce8fd5b53f14565f85716ff363889602"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/34/a4/5cec1112009f0439a5ca6afa8ace321f0ab2f48da3255b7a1c8953014670/pdfminer_six-20260107.tar.gz"
+    }
+   ],
+   "name": "pdfminer-six",
+   "purl": "pkg:pypi/pdfminer-six@20260107",
+   "scope": "required",
+   "type": "library",
+   "version": "20260107"
+  },
+  {
+   "bom-ref": "pkg:pypi/pdfplumber@0.11.11",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "e38eb7d3a4c822f93067cf6694dcec655f032619f4bd41ebd34f882fc22fbb87"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/96/22/6673c563900b0c69d48d4e7f57db296900375b3c2de776e7527a8fae3735/pdfplumber-0.11.11.tar.gz"
+    }
+   ],
+   "name": "pdfplumber",
+   "purl": "pkg:pypi/pdfplumber@0.11.11",
+   "scope": "required",
+   "type": "library",
+   "version": "0.11.11"
+  },
+  {
+   "bom-ref": "pkg:pypi/pillow@13.0.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "cdcd1ba258178f7356d74170c9a81ba4eab6a5d55748bc402a5a2a6fe6be3510"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/ce/a4/9cc30690a394a8305e8be4c9036aa16d0dfddadd09079860b582f562496d/pillow-13.0.0.tar.gz"
+    }
+   ],
+   "name": "pillow",
+   "purl": "pkg:pypi/pillow@13.0.0",
+   "scope": "required",
+   "type": "library",
+   "version": "13.0.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/pip-api@0.0.35",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "14dea05d7b3b68f4c7582213e3ae8932bbba8e1f754bf06b95263d5fa6ab4363"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/fc/08/47dfc28aa16ef0dbc38dd7c6e4fe24d124c3ed3a722a4a3e5021584a588c/pip_api-0.0.35.tar.gz"
+    }
+   ],
+   "name": "pip-api",
+   "purl": "pkg:pypi/pip-api@0.0.35",
+   "scope": "excluded",
+   "type": "library",
+   "version": "0.0.35"
+  },
+  {
+   "bom-ref": "pkg:pypi/pip-audit@2.10.1",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "1eb4565d19ebe5d48996f4b770b4d2b32887e12cb12cfa637f1a064011b55ffc"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/66/a4/f21d5f0a0edabcbce31560b73c7c5a6f72ae87af4236fd1069c8f59a353d/pip_audit-2.10.1.tar.gz"
+    }
+   ],
+   "name": "pip-audit",
+   "purl": "pkg:pypi/pip-audit@2.10.1",
+   "scope": "excluded",
+   "type": "library",
+   "version": "2.10.1"
+  },
+  {
+   "bom-ref": "pkg:pypi/pip-requirements-parser@32.0.1",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "b4fa3a7a0be38243123cf9d1f3518da10c51bdb165a2b2985566247f9155a7d3"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/5e/2a/63b574101850e7f7b306ddbdb02cb294380d37948140eecd468fae392b54/pip-requirements-parser-32.0.1.tar.gz"
+    }
+   ],
+   "name": "pip-requirements-parser",
+   "purl": "pkg:pypi/pip-requirements-parser@32.0.1",
+   "scope": "excluded",
+   "type": "library",
+   "version": "32.0.1"
+  },
+  {
+   "bom-ref": "pkg:pypi/pip@26.3.1",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "ee241985dd691cdaad474d27452e5014a546fb24b174c8b6419f8b77792c6a79"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/a0/8b/08f444d34df3d628402a0ab6ba23de930808fe69f56f4a6cd25aecbf7609/pip-26.3.1.tar.gz"
+    }
+   ],
+   "name": "pip",
+   "purl": "pkg:pypi/pip@26.3.1",
+   "scope": "excluded",
+   "type": "library",
+   "version": "26.3.1"
+  },
+  {
+   "bom-ref": "pkg:pypi/platformdirs@4.16.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "95b650a05a7ff99a7b1dc618e19ae3fd4711431d0bd42fef3ece7d4014b6a2ef"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/b8/8d/c3b0840a40572d99481fdec63432d5c628be59b9757f1c94252c6196a8b6/platformdirs-4.16.0.tar.gz"
+    }
+   ],
+   "name": "platformdirs",
+   "purl": "pkg:pypi/platformdirs@4.16.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "4.16.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/playwright@1.66.1",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "c9a5b33627171be1ad3c917b3712d6fa6d0a8bc18b43159c362da115ee79c231"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/0f/a8/a59cea22dfb51f0d57fe3c346a01838787bf1ea4be2e7c7aa469e4cc5478/playwright-1.66.1.tar.gz"
+    }
+   ],
+   "name": "playwright",
+   "purl": "pkg:pypi/playwright@1.66.1",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.66.1"
+  },
+  {
+   "bom-ref": "pkg:pypi/pluggy@1.7.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "d1eaa46ebb595891b860ab086b4d09c8588af65ebd4361b8e8f4bb8920b90ba8"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/bf/db/7fc19e6f2dc92a966727031389fc2e08b558f0f25eb7403c1119ad4713cd/pluggy-1.7.0.tar.gz"
+    }
+   ],
+   "name": "pluggy",
+   "purl": "pkg:pypi/pluggy@1.7.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.7.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/preshed@3.0.16",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "54b106e850a40dd1e2a9b03f191e1dc7198dcdafcacdc08fbc2c708db6ad14fd"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/74/5a/3960ce99e5bb1c122ab17e1d16232e59ff9236c885579daf88f412cfa3eb/preshed-3.0.16.tar.gz"
+    }
+   ],
+   "name": "preshed",
+   "purl": "pkg:pypi/preshed@3.0.16",
+   "scope": "required",
+   "type": "library",
+   "version": "3.0.16"
+  },
+  {
+   "bom-ref": "pkg:pypi/protobuf@7.37.1",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "31850dc4fd9169be656bcf8f02821cf58f952e50470e5d528490e07d0cdf6019"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/09/7c/fce343fae4aba7b09f027d29c98eb005dc464f7ba12eb3b6b43187c3a178/protobuf-7.37.1.tar.gz"
+    }
+   ],
+   "name": "protobuf",
+   "purl": "pkg:pypi/protobuf@7.37.1",
+   "scope": "required",
+   "type": "library",
+   "version": "7.37.1"
+  },
+  {
+   "bom-ref": "pkg:pypi/psutil@7.2.2",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "0746f5f8d406af344fd547f1c8daa5f5c33dbc293bb8d6a16d80b4bb88f59372"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/aa/c6/d1ddf4abb55e93cebc4f2ed8b5d6dbad109ecb8d63748dd2b20ab5e57ebe/psutil-7.2.2.tar.gz"
+    }
+   ],
+   "name": "psutil",
+   "purl": "pkg:pypi/psutil@7.2.2",
+   "scope": "excluded",
+   "type": "library",
+   "version": "7.2.2"
+  },
+  {
+   "bom-ref": "pkg:pypi/py-serializable@2.2.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "8e4fa02e8de819c0488ccdb69c2d3109274adcf224c02357fd8729cb12727aab"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/48/8c/cad9596066de835b304be48b0eefa30dae1834afae6e670805831cc05ea2/py_serializable-2.2.0.tar.gz"
+    }
+   ],
+   "name": "py-serializable",
+   "purl": "pkg:pypi/py-serializable@2.2.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "2.2.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/pycparser@3.13",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "6a1b2214c736bc4a3b63775f12e9294dff7ce84665c25aa1110841aeba0515c3"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/e5/45/6c67c3414e4eab7d2ddb4f426084b57526e9f9795130afedd06ee6f3a316/pycparser-3.13.tar.gz"
+    }
+   ],
+   "name": "pycparser",
+   "purl": "pkg:pypi/pycparser@3.13",
+   "scope": "required",
+   "type": "library",
+   "version": "3.13"
+  },
+  {
+   "bom-ref": "pkg:pypi/pydantic-core@2.50.5",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "1e740886083ff95530d694e6a3f09ed914bcf92a496d16acd307c6c3484fc36d"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/fb/63/0ceb815a7762576027ce388544c573d440574f95afb1302a2496b96db548/pydantic_core-2.50.5.tar.gz"
+    }
+   ],
+   "name": "pydantic-core",
+   "purl": "pkg:pypi/pydantic-core@2.50.5",
+   "scope": "required",
+   "type": "library",
+   "version": "2.50.5"
+  },
+  {
+   "bom-ref": "pkg:pypi/pydantic-settings@2.16.4",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "673acf91cd87e608bdebb9fe45796ba643714357299f9484642d5601b145b508"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/5b/4f/bc9ffaa137ad0f0b0391632531e089cb0a6cfc879d7ef3185cfc00af60ab/pydantic_settings-2.16.4.tar.gz"
+    }
+   ],
+   "name": "pydantic-settings",
+   "purl": "pkg:pypi/pydantic-settings@2.16.4",
+   "scope": "required",
+   "type": "library",
+   "version": "2.16.4"
+  },
+  {
+   "bom-ref": "pkg:pypi/pydantic@2.14.4",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "7c19f1d46f8accf55a4617a6116e1ade64840870f397b846a2c53fb9019414ba"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/8e/25/3ec212432a6031b65f043eaca9c820ddf87c0d0aa330023e64f79fcb5db6/pydantic-2.14.4.tar.gz"
+    }
+   ],
+   "name": "pydantic",
+   "purl": "pkg:pypi/pydantic@2.14.4",
+   "scope": "required",
+   "type": "library",
+   "version": "2.14.4"
+  },
+  {
+   "bom-ref": "pkg:pypi/pygments@2.21.1",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "53c6f74de0141a082ac434e208b3f467b4698804b75b40e5e1570f331b04243d"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/79/ed/5d12f19e8ad5e6a2ba0e1e10cdb1de6ee77a266065dc893645412aeb82bc/pygments-2.21.1.tar.gz"
+    }
+   ],
+   "name": "pygments",
+   "purl": "pkg:pypi/pygments@2.21.1",
+   "scope": "required",
+   "type": "library",
+   "version": "2.21.1"
+  },
+  {
+   "bom-ref": "pkg:pypi/pyparsing@3.3.4",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "dc235457bb2f8ec8dd7c902195634c4287a65c7a8cd616570a530538299fc260"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/c7/e0/19c8f1e51bdf2c0d288cf7a626aaec489fe1f523510b9a2844bbbc36b74e/pyparsing-3.3.4.tar.gz"
+    }
+   ],
+   "name": "pyparsing",
+   "purl": "pkg:pypi/pyparsing@3.3.4",
+   "scope": "excluded",
+   "type": "library",
+   "version": "3.3.4"
+  },
+  {
+   "bom-ref": "pkg:pypi/pypdfium2@5.16.1",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "d0fb82bc5746fffd19943b2b71a0d982f73d833926a52a607a5bbb83c81b200a"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/30/3d/0075a2e881a2b34b3eda9a433abc3dbdbc198ec6a5b50b7486ca0cc515a4/pypdfium2-5.16.1.tar.gz"
+    }
+   ],
+   "name": "pypdfium2",
+   "purl": "pkg:pypi/pypdfium2@5.16.1",
+   "scope": "required",
+   "type": "library",
+   "version": "5.16.1"
+  },
+  {
+   "bom-ref": "pkg:pypi/pytesseract@0.3.13",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "4bf5f880c99406f52a3cfc2633e42d9dc67615e69d8a509d74867d3baddb5db9"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/9f/a6/7d679b83c285974a7cb94d739b461fa7e7a9b17a3abfd7bf6cbc5c2394b0/pytesseract-0.3.13.tar.gz"
+    }
+   ],
+   "name": "pytesseract",
+   "purl": "pkg:pypi/pytesseract@0.3.13",
+   "scope": "required",
+   "type": "library",
+   "version": "0.3.13"
+  },
+  {
+   "bom-ref": "pkg:pypi/pytest-cov@7.1.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "30674f2b5f6351aa09702a9c8c364f6a01c27aae0c1366ae8016160d1efc56b2"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/b1/51/a849f96e117386044471c8ec2bd6cfebacda285da9525c9106aeb28da671/pytest_cov-7.1.0.tar.gz"
+    }
+   ],
+   "name": "pytest-cov",
+   "purl": "pkg:pypi/pytest-cov@7.1.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "7.1.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/pytest@9.2.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "97c4f3b1f3c7414aa36465e09b8220f1d03627993bd51b1282e193753c80557b"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/79/42/bb4641652e58dedeac2ec51abc1f8cae4fee4ec63899a0999016229a0f2a/pytest-9.2.0.tar.gz"
+    }
+   ],
+   "name": "pytest",
+   "purl": "pkg:pypi/pytest@9.2.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "9.2.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/python-docx@1.2.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "7bc9d7b7d8a69c9c02ca09216118c86552704edc23bac179283f2e38f86220ce"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/a9/f7/eddfe33871520adab45aaa1a71f0402a2252050c14c7e3009446c8f4701c/python_docx-1.2.0.tar.gz"
+    }
+   ],
+   "name": "python-docx",
+   "purl": "pkg:pypi/python-docx@1.2.0",
+   "scope": "required",
+   "type": "library",
+   "version": "1.2.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/python-dotenv@1.2.5",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "1167a9181eac99aaee333b23145ef2c9c4f616bb079738aa7f4ccd2bbcaac245"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/82/6c/4ad2b1fd498588b670e69dede1e18e9e12674789105b7bf0e373abbd06f2/python_dotenv-1.2.5.tar.gz"
+    }
+   ],
+   "name": "python-dotenv",
+   "purl": "pkg:pypi/python-dotenv@1.2.5",
+   "scope": "required",
+   "type": "library",
+   "version": "1.2.5"
+  },
+  {
+   "bom-ref": "pkg:pypi/python-multipart@0.0.37",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "fb853e2f2e160cd6139a296c638bb656ab78c5fd37ae07b73e50801b7d936808"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/fa/17/7e96d50b03f937bdd5702269da3c680d4fcd483f29d7caa6a38696332743/python_multipart-0.0.37.tar.gz"
+    }
+   ],
+   "name": "python-multipart",
+   "purl": "pkg:pypi/python-multipart@0.0.37",
+   "scope": "required",
+   "type": "library",
+   "version": "0.0.37"
+  },
+  {
+   "bom-ref": "pkg:pypi/python-pptx@1.0.2",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "479a8af0eaf0f0d76b6f00b0887732874ad2e3188230315290cd1f9dd9cc7095"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/52/a9/0c0db8d37b2b8a645666f7fd8accea4c6224e013c42b1d5c17c93590cd06/python_pptx-1.0.2.tar.gz"
+    }
+   ],
+   "name": "python-pptx",
+   "purl": "pkg:pypi/python-pptx@1.0.2",
+   "scope": "required",
+   "type": "library",
+   "version": "1.0.2"
+  },
+  {
+   "bom-ref": "pkg:pypi/pyyaml@6.0.5",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "0a4ff1cc504d5eb9d6b29df2b701379809d9a98a6d30c09a0ae135feb9b3b5f4"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/e8/84/61687654a726c5a28b92f74c70745ee9bf769167e0222135399fe183abbe/pyyaml-6.0.5.tar.gz"
+    }
+   ],
+   "name": "pyyaml",
+   "purl": "pkg:pypi/pyyaml@6.0.5",
+   "scope": "required",
+   "type": "library",
+   "version": "6.0.5"
+  },
+  {
+   "bom-ref": "pkg:pypi/rapidfuzz@4.0.1",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "e8605966c19d216f498e28e8f52ff9f9446dfb2df75666869bf5a8140d50216a"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/6a/17/033148c9d1e6564ddd13b942ede94ce389ec21c6034bfcdcc4589e6d3b81/rapidfuzz-4.0.1.tar.gz"
+    }
+   ],
+   "name": "rapidfuzz",
+   "purl": "pkg:pypi/rapidfuzz@4.0.1",
+   "scope": "required",
+   "type": "library",
+   "version": "4.0.1"
+  },
+  {
+   "bom-ref": "pkg:pypi/referencing@0.37.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "44aefc3142c5b842538163acb373e24cce6632bd54bdb01b21ad5863489f50d8"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/22/f5/df4e9027acead3ecc63e50fe1e36aca1523e1719559c499951bb4b53188f/referencing-0.37.0.tar.gz"
+    }
+   ],
+   "name": "referencing",
+   "purl": "pkg:pypi/referencing@0.37.0",
+   "scope": "required",
+   "type": "library",
+   "version": "0.37.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/reportlab@5.2.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "4bb927fdabbff6ec52d4cdf53a2668388c5a9261e509797782772c9cd25a1da2"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/9c/61/0144d3b836aeb225809b3ba98197f5f6c5e8a0241ea31fd8fc5c593ff0a3/reportlab-5.2.0.tar.gz"
+    }
+   ],
+   "name": "reportlab",
+   "purl": "pkg:pypi/reportlab@5.2.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "5.2.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/requests@2.34.2",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "f288924cae4e29463698d6d60bc6a4da69c89185ad1e0bcc4104f584e960b9ed"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/ac/c3/e2a2b89f2d3e2179abd6d00ebd70bff6273f37fb3e0cc209f48b39d00cbf/requests-2.34.2.tar.gz"
+    }
+   ],
+   "name": "requests",
+   "purl": "pkg:pypi/requests@2.34.2",
+   "scope": "required",
+   "type": "library",
+   "version": "2.34.2"
+  },
+  {
+   "bom-ref": "pkg:pypi/rich@15.0.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "edd07a4824c6b40189fb7ac9bc4c52536e9780fbbfbddf6f1e2502c31b068c36"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/c0/8f/0722ca900cc807c13a6a0c696dacf35430f72e0ec571c4275d2371fca3e9/rich-15.0.0.tar.gz"
+    }
+   ],
+   "name": "rich",
+   "purl": "pkg:pypi/rich@15.0.0",
+   "scope": "required",
+   "type": "library",
+   "version": "15.0.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/rpds-py@2026.12.2",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "25ef24f80492d603a231817ccbbb31c89807cc871b4cc092f326eb16d2682f81"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/df/04/a77c9b884034402146cfca306ee4d350f2d42551f21a4b8a31a51755f740/rpds_py-2026.12.2.tar.gz"
+    }
+   ],
+   "name": "rpds-py",
+   "purl": "pkg:pypi/rpds-py@2026.12.2",
+   "scope": "required",
+   "type": "library",
+   "version": "2026.12.2"
+  },
+  {
+   "bom-ref": "pkg:pypi/ruff@0.17.8",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "8e95a0096bebf3ac5d6eb70e10ec8c72be80d33591d6edd1c5c6bc999650f248"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/b5/fc/9faf7712666969381e815e9925bd8dccb8b21e81c1f8281de3c3ac0ad1dd/ruff-0.17.8.tar.gz"
+    }
+   ],
+   "name": "ruff",
+   "purl": "pkg:pypi/ruff@0.17.8",
+   "scope": "excluded",
+   "type": "library",
+   "version": "0.17.8"
+  },
+  {
+   "bom-ref": "pkg:pypi/scipy@1.18.1",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "52c4b7422442aba924d03ad4019852b08a92e64ea187b933135687bfe2747307"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/7e/74/66de6258867beb2ef08f35f9f2ac017a52cacd5081714d239ff1a442d458/scipy-1.18.1.tar.gz"
+    }
+   ],
+   "name": "scipy",
+   "purl": "pkg:pypi/scipy@1.18.1",
+   "scope": "required",
+   "type": "library",
+   "version": "1.18.1"
+  },
+  {
+   "bom-ref": "pkg:pypi/setuptools@84.2.1",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "3ff8b3b5492a0aa66960f4419365a86b84e013070d4313e4d4a6894f5d64d6bc"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/70/b3/c19426f783614d625699a4b247faf628ea9ab1db228674491767b417f9e1/setuptools-84.2.1.tar.gz"
+    }
+   ],
+   "name": "setuptools",
+   "purl": "pkg:pypi/setuptools@84.2.1",
+   "scope": "required",
+   "type": "library",
+   "version": "84.2.1"
+  },
+  {
+   "bom-ref": "pkg:pypi/shellingham@1.5.4",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "8dbca0739d487e5bd35ab3ca4b36e11c4078f3a234bfce294b0a0291363404de"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/58/15/8b3609fd3830ef7b27b655beb4b4e9c62313a4e8da8c676e142cc210d58e/shellingham-1.5.4.tar.gz"
+    }
+   ],
+   "name": "shellingham",
+   "purl": "pkg:pypi/shellingham@1.5.4",
+   "scope": "required",
+   "type": "library",
+   "version": "1.5.4"
+  },
+  {
+   "bom-ref": "pkg:pypi/smart-open@10.1.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "b84499f4e4ebb644509311309e945a005eefaef576fcd57fb6cf29b2a438a1fa"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/be/f2/bb0901aee0c9adc900b530b22395374ec50558d4f52ad4f87d0701dd02b3/smart_open-10.1.0.tar.gz"
+    }
+   ],
+   "name": "smart-open",
+   "purl": "pkg:pypi/smart-open@10.1.0",
+   "scope": "required",
+   "type": "library",
+   "version": "10.1.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/sortedcontainers@2.4.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "25caa5a06cc30b6b83d11423433f65d1f9d76c4c6a0c90e3379eaa43b9bfdb88"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/e8/c4/ba2f8066cceb6f23394729afe52f3bf7adec04bf9ed2c820b39e19299111/sortedcontainers-2.4.0.tar.gz"
+    }
+   ],
+   "name": "sortedcontainers",
+   "purl": "pkg:pypi/sortedcontainers@2.4.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "2.4.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/soupsieve@4.1.6",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "7bf8e1f92ffd3fffa5ed6e6bea5522ffebb7ea54e1d50e53552f3f5973bd6290"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/57/81/cca525e61310a48ce0e1e52e91e6decd9dbdf3c2c349ff650a97fb401378/soupsieve-4.1.6.tar.gz"
+    }
+   ],
+   "name": "soupsieve",
+   "purl": "pkg:pypi/soupsieve@4.1.6",
+   "scope": "required",
+   "type": "library",
+   "version": "4.1.6"
+  },
+  {
+   "bom-ref": "pkg:pypi/spacy-legacy@3.0.12",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "b37d6e0c9b6e1d7ca1cf5bc7152ab64a4c4671f59c85adaf7a3fcb870357a774"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/d9/79/91f9d7cc8db5642acad830dcc4b49ba65a7790152832c4eceb305e46d681/spacy-legacy-3.0.12.tar.gz"
+    }
+   ],
+   "name": "spacy-legacy",
+   "purl": "pkg:pypi/spacy-legacy@3.0.12",
+   "scope": "required",
+   "type": "library",
+   "version": "3.0.12"
+  },
+  {
+   "bom-ref": "pkg:pypi/spacy-loggers@1.0.5",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "d60b0bdbf915a60e516cc2e653baeff946f0cfc461b452d11a4d5458c6fe5f24"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/67/3d/926db774c9c98acf66cb4ed7faf6c377746f3e00b84b700d0868b95d0712/spacy-loggers-1.0.5.tar.gz"
+    }
+   ],
+   "name": "spacy-loggers",
+   "purl": "pkg:pypi/spacy-loggers@1.0.5",
+   "scope": "required",
+   "type": "library",
+   "version": "1.0.5"
+  },
+  {
+   "bom-ref": "pkg:pypi/spacy@3.8.21",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "58713ae0d552095a66eb138a7083817d46c400c9cfdced422f09628f370ee237"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/a8/e2/17378fdfe16bd3a921c2000c6badf46e47a32e9fb18b0208f00b28a21117/spacy-3.8.21.tar.gz"
+    }
+   ],
+   "name": "spacy",
+   "purl": "pkg:pypi/spacy@3.8.21",
+   "scope": "required",
+   "type": "library",
+   "version": "3.8.21"
+  },
+  {
+   "bom-ref": "pkg:pypi/srsly@2.5.6",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "8f7cbc9b24bf39ca17ee5cd50d9ebfe9adaa5f00b11457358c551730fe165160"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/6d/58/01a228fa8d43f58cec76488124e02c31c6443addeb93af6571f859604cd1/srsly-2.5.6.tar.gz"
+    }
+   ],
+   "name": "srsly",
+   "purl": "pkg:pypi/srsly@2.5.6",
+   "scope": "required",
+   "type": "library",
+   "version": "2.5.6"
+  },
+  {
+   "bom-ref": "pkg:pypi/starlette@1.11.2",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "1b1fea89bb142be4c71d5f5570ad4f113a418c5909c5bb351a69a041a4cd89dc"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/91/87/250059077b15ef8892c054aa12a5cf4c7dc9e546c5d91bc07ccfb04c6e56/starlette-1.11.2.tar.gz"
+    }
+   ],
+   "name": "starlette",
+   "purl": "pkg:pypi/starlette@1.11.2",
+   "scope": "required",
+   "type": "library",
+   "version": "1.11.2"
+  },
+  {
+   "bom-ref": "pkg:pypi/thinc@10.0.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "fca954898365f66d9a128eccec51c0151c4298d9bdd6ca2d7094a0686f674b3f"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/d0/c2/f56f651e54b2baf3899cc28b3a56967d0a0410a599c17c43b2f8dd47dc51/thinc-10.0.0.tar.gz"
+    }
+   ],
+   "name": "thinc",
+   "purl": "pkg:pypi/thinc@10.0.0",
+   "scope": "required",
+   "type": "library",
+   "version": "10.0.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/tokenizers@0.23.3",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "cded33237c77caeef62944d32aa9a7ef42bdce2b3497e18d137e072a8c4be438"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/e0/7c/2cabb2174e772636683008f2c5621949b645da7d303c596589e84516a184/tokenizers-0.23.3.tar.gz"
+    }
+   ],
+   "name": "tokenizers",
+   "purl": "pkg:pypi/tokenizers@0.23.3",
+   "scope": "required",
+   "type": "library",
+   "version": "0.23.3"
+  },
+  {
+   "bom-ref": "pkg:pypi/tomli-w@1.2.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "2dd14fac5a47c27be9cd4c976af5a12d87fb1f0b4512f81d69cce3b35ae25021"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/19/75/241269d1da26b624c0d5e110e8149093c759b7a286138f4efd61a60e75fe/tomli_w-1.2.0.tar.gz"
+    }
+   ],
+   "name": "tomli-w",
+   "purl": "pkg:pypi/tomli-w@1.2.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "1.2.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/tomli@2.5.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "264507556cd8b8c8e7c6ee037cdf443a463f03f4c958e57195e3d369711b8ff6"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/b0/78/9ad63712633ed3ab5cc1a648d863d7e7da371e9425e209555a0fe711b695/tomli-2.5.0.tar.gz"
+    }
+   ],
+   "name": "tomli",
+   "purl": "pkg:pypi/tomli@2.5.0",
+   "scope": "excluded",
+   "type": "library",
+   "version": "2.5.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/tqdm@4.70.2",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "ade66c02b42aad5b97ae4ac56d6a3811e1bba404be081ae325e95d510f39079c"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/68/5d/76f17d96e65e5f163a14e16be5e52e6b86aab549c9fd36a016e731256081/tqdm-4.70.2.tar.gz"
+    }
+   ],
+   "name": "tqdm",
+   "purl": "pkg:pypi/tqdm@4.70.2",
+   "scope": "required",
+   "type": "library",
+   "version": "4.70.2"
+  },
+  {
+   "bom-ref": "pkg:pypi/truststore@0.10.5",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "30d36967ccaded5cbb38d602c433f53600036c79d502f4533a49b60a03bbefcd"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/ee/9f/c5201d42a484c061e528825fc8e2d565f5abd50a4ced6fb7d29c4ec99b2b/truststore-0.10.5.tar.gz"
+    }
+   ],
+   "name": "truststore",
+   "purl": "pkg:pypi/truststore@0.10.5",
+   "scope": "required",
+   "type": "library",
+   "version": "0.10.5"
+  },
+  {
+   "bom-ref": "pkg:pypi/typer@0.35.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "05d30e1894cb77b5df7f29c62daa427e9135d4e926e836eac1a50fca8cb915d1"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/0e/4e/d076a521b10ef43deaaeb1ad9a8e43e426bfe5d1afe7d9034d2803ee647d/typer-0.35.0.tar.gz"
+    }
+   ],
+   "name": "typer",
+   "purl": "pkg:pypi/typer@0.35.0",
+   "scope": "required",
+   "type": "library",
+   "version": "0.35.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/typing-extensions@4.16.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "dc983d19a509c94dba722ee6abd33940f7c05a89e243c47e907eb4db6f1a43e5"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/f6/cc/6253133b5bb138fc3306cebfbda2c520f545d36b5be2c7255cc528bb45d6/typing_extensions-4.16.0.tar.gz"
+    }
+   ],
+   "name": "typing-extensions",
+   "purl": "pkg:pypi/typing-extensions@4.16.0",
+   "scope": "required",
+   "type": "library",
+   "version": "4.16.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/typing-inspection@0.4.5",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "7f16c411e7930dc79596d42ab44672a3fe5f60eb34b781a1647e7872363120c7"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/ff/50/0195198eb1d75bab716bb0a813abea4cc394bfa17a92a189f021a34859af/typing_inspection-0.4.5.tar.gz"
+    }
+   ],
+   "name": "typing-inspection",
+   "purl": "pkg:pypi/typing-inspection@0.4.5",
+   "scope": "required",
+   "type": "library",
+   "version": "0.4.5"
+  },
+  {
+   "bom-ref": "pkg:pypi/urllib3@2.8.1",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "e7d3300530d62cdca7358781619e2d9ec169098e948ec0a2c5bef45b652f6b95"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/d4/a4/bbf89623456fed491a6620fb1983795ae40d3bdd29baa3816895f4047240/urllib3-2.8.1.tar.gz"
+    }
+   ],
+   "name": "urllib3",
+   "purl": "pkg:pypi/urllib3@2.8.1",
+   "scope": "required",
+   "type": "library",
+   "version": "2.8.1"
+  },
+  {
+   "bom-ref": "pkg:pypi/uvicorn@0.58.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "fa388b2da85283ab6fe2d656cff2c5e067c510b10db907ef71b5903deca4c62f"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/2c/8f/89bff6f7703a2663a234374ee3ae9ec6b99815cb4cfbec2b9f78f781b749/uvicorn-0.58.0.tar.gz"
+    }
+   ],
+   "name": "uvicorn",
+   "purl": "pkg:pypi/uvicorn@0.58.0",
+   "scope": "required",
+   "type": "library",
+   "version": "0.58.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/wasabi@1.1.3",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "4bb3008f003809db0c3e28b4daf20906ea871a2bb43f9914197d540f4f2e0878"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/ac/f9/054e6e2f1071e963b5e746b48d1e3727470b2a490834d18ad92364929db3/wasabi-1.1.3.tar.gz"
+    }
+   ],
+   "name": "wasabi",
+   "purl": "pkg:pypi/wasabi@1.1.3",
+   "scope": "required",
+   "type": "library",
+   "version": "1.1.3"
+  },
+  {
+   "bom-ref": "pkg:pypi/weasel@1.1.0",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "9d7a05e976956a2506e9b0c7615187b0591f7922153070a98e8bb25272892639"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/7f/17/1d8e575b263d0d928c6939992e9b1b312ec52e431f2deb3f3482a5f1a738/weasel-1.1.0.tar.gz"
+    }
+   ],
+   "name": "weasel",
+   "purl": "pkg:pypi/weasel@1.1.0",
+   "scope": "required",
+   "type": "library",
+   "version": "1.1.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/wrapt@2.5.2",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "551cb49e88b3722faad780303833bc4fa70685fb1773270fb98b40d39d9fddbf"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/9c/b0/f752d19e1e83ab8bd64aeccfde32ff086aee3ef08520f7340b69a8d0a4d2/wrapt-2.5.2.tar.gz"
+    }
+   ],
+   "name": "wrapt",
+   "purl": "pkg:pypi/wrapt@2.5.2",
+   "scope": "required",
+   "type": "library",
+   "version": "2.5.2"
+  },
+  {
+   "bom-ref": "pkg:pypi/xlsxwriter@3.3.8",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "a34a7924a26d8c302d3a05f6324e18c76ff65f7b47efd7d0af585b786b79c007"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/07/ae/b824c978b69d55dc28590677064a1e61c120dd977810647da6f4acd95c50/xlsxwriter-3.3.8.tar.gz"
+    }
+   ],
+   "name": "xlsxwriter",
+   "purl": "pkg:pypi/xlsxwriter@3.3.8",
+   "scope": "required",
+   "type": "library",
+   "version": "3.3.8"
+  }
+ ],
+ "metadata": {
+  "component": {
+   "bom-ref": "app",
+   "name": "graphrag-local",
+   "type": "application",
+   "version": "0.1.0"
+  }
+ },
+ "specVersion": "1.6",
+ "version": 1
+}

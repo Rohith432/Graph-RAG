@@ -265,13 +265,28 @@ def latency(values: list[float]) -> dict[str, float]:
     return {"p50_ms": median(ordered), "p95_ms": ordered[min(len(ordered) - 1, int(0.95 * len(ordered)))]}
 
 
-def compare(runs: dict[str, dict[str, dict[str, float]]], baseline: str, challengers: list[str], metric: str) -> dict[str, Any]:
-    """Paired per-question difference of each challenger from the baseline, Holm-adjusted over the challengers."""
+def compare(
+    runs: dict[str, dict[str, dict[str, float]]],
+    baseline: str,
+    challengers: list[str],
+    metric: str,
+    clusters: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    """Paired per-question difference of each challenger from the baseline, Holm-adjusted over the challengers.
+    `clusters` (question id -> conversation) makes whole conversations the unit of resampling."""
     out: dict[str, Any] = {}
     for name in challengers:
         ids = [i for i in runs[baseline] if metric in runs[baseline][i] and metric in runs[name][i]]
         a, b = ([runs[run][i][metric] for i in ids] for run in (name, baseline))
-        out[name] = {"n": len(ids), **m.paired_bootstrap(a, b), "p": m.paired_randomisation(a, b)}
+        if clusters is None:
+            out[name] = {"n": len(ids), **m.paired_bootstrap(a, b), "p": m.paired_randomisation(a, b)}
+            continue
+        groups = [clusters[i] for i in ids]
+        sums = [
+            [sum(v for v, g in zip(values, groups, strict=True) if g == group) for group in dict.fromkeys(groups)]
+            for values in (a, b)
+        ]
+        out[name] = {"n": len(ids), **m.cluster_bootstrap(a, b, groups), "p": m.paired_randomisation(*sums)}
     for name, p in m.holm({name: row["p"] for name, row in out.items()}).items():
         out[name]["p_holm"] = p
     return out

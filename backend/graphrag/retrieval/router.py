@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from ..models import LinkedEntity
+from ..models import Intent, LinkedEntity
 
 _GLOBAL = re.compile(
     r"\b(overview|overall|summar(y|ies|i[sz]e[sd]?)|themes?|topics?|trends?|patterns?|in general|big picture|high[- ]level"
@@ -23,13 +23,19 @@ _CHAIN = re.compile(
 )
 
 
-def route(question: str, links: list[LinkedEntity]) -> tuple[str, str]:
+def route(question: str, links: list[LinkedEntity], intent: Intent | None = None) -> tuple[str, str]:
+    """Names in the question come first, then what the classifier says, then the wording rules."""
     # Candidates of one ambiguous name are one mention, and an embedding guess is not a name the question contains.
     named = {x.matched_text.casefold() for x in links if x.method != "embedding"}
-    if not named and _GLOBAL.search(question):
-        return "global", "aggregate_wording_without_named_entity"
     if len(named) >= 2:
         return "multi_hop", "two_or_more_named_entities"
+    if intent and intent.source != "default":
+        if intent.route == "multi_hop":
+            return "multi_hop", f"intent_{intent.source}"
+        if intent.route == "overview" and not named:  # an overview of one named thing is a local question
+            return "global", f"intent_{intent.source}"
+    if not named and _GLOBAL.search(question):
+        return "global", "aggregate_wording_without_named_entity"
     if _CHAIN.search(question):
         return "multi_hop", "relational_chaining_wording"
     return "local", "default"

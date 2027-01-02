@@ -15,13 +15,18 @@ from .models import (
     Chunk,
     Community,
     Conflict,
+    Conversation,
     Entity,
     EntityExtraction,
+    Intent,
     LLMResult,
     ParsedDocument,
     Principal,
     RelationExtraction,
     RetrievalResult,
+    Rewrite,
+    Turn,
+    UserFact,
 )  # fmt: skip
 
 Tier = Literal["small", "medium", "large"]
@@ -114,6 +119,7 @@ class GraphStore(Protocol):  # graphrag.graph.store.SqliteGraphStore(db, embedde
         relations: set[str] | None = None,
         with_evidence: bool = True,
     ) -> list[Assertion]: ...
+    def possible_same_as(self, entity_id: str, groups: frozenset[str]) -> list[dict[str, Any]]: ...  # shape of GET /entities/{id}
     def conflicts(self, groups: frozenset[str], entity_ids: set[str] | None = None) -> list[Conflict]: ...
     def projection(self, groups: frozenset[str]) -> Projection: ...  # cached per (index_version, groups)
     def communities(

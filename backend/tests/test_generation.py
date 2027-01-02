@@ -319,7 +319,7 @@ def test_llm_answer_maps_whitespace_back_to_the_original():
         says(claim("Tidewater makes sonar modules [9].", ("C1", "Tidewater Sensors makes sonar modules for harbour drones.")))
     )
     a = run(found("What does Tidewater Sensors make?"), llm)
-    assert a.generator == "fake:medium-model" and a.text == "Tidewater makes sonar modules [1]."
+    assert a.generator.startswith("fake:medium-model (answer@") and a.text == "Tidewater makes sonar modules [1]."
     assert a.citations[0].quote == "Tidewater Sensors makes sonar\nmodules for harbour drones."
     assert llm.calls[0]["tier"] == "medium"
 

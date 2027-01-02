@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { api, configure, type Meta, type Mode, type QueryResponse } from "./api";
-import { messageOf, useLoad } from "./hooks";
+import { useCallback, useEffect, useState } from "react";
+import { api, configure, type Meta } from "./api";
+import { useChat } from "./chat";
+import { useLoad } from "./hooks";
 import { Passage } from "./Passage";
 import { useRoute, type View } from "./route";
 import { clearToken, saveToken, takeToken } from "./session";
@@ -111,38 +112,11 @@ function Privacy({ meta }: { meta: Meta }) {
   );
 }
 
-export interface AskState {
-  question: string;
-  mode: Mode;
-  useCache: boolean;
-  busy: boolean;
-  error: string | null;
-  response: QueryResponse | null;
-}
-
 function Workspace({ theme, themeButton }: { theme: Theme; themeButton: React.ReactNode }) {
   const route = useRoute();
   const meta = useLoad("meta", api.meta);
   const [passage, setPassage] = useState<PassageRef | null>(null);
-  const [ask, setAsk] = useState<AskState>({ question: "", mode: "auto", useCache: true, busy: false, error: null, response: null });
-  const running = useRef<AbortController | null>(null);
-  const patch = useCallback((p: Partial<AskState>) => setAsk((a) => ({ ...a, ...p })), []);
-
-  const submit = async () => {
-    const question = ask.question.trim();
-    if (!question) return;
-    running.current?.abort();
-    const ctl = new AbortController();
-    running.current = ctl;
-    patch({ busy: true, error: null, response: null });
-    try {
-      const response = await api.query(question, ask.mode, ask.useCache, ctl.signal);
-      if (running.current === ctl) patch({ response, busy: false });
-    } catch (e) {
-      if (running.current === ctl) patch({ busy: false, error: ctl.signal.aborted ? null : messageOf(e) });
-    }
-  };
-  useEffect(() => () => running.current?.abort(), []);
+  const chat = useChat(route);
 
   const label = NAV.find((n) => n.view === route.view)!.label;
   useEffect(() => {
@@ -156,7 +130,8 @@ function Workspace({ theme, themeButton }: { theme: Theme; themeButton: React.Re
         href="#main"
         onClick={(e) => {
           e.preventDefault(); // The fragment holds the route.
-          document.getElementById("main")?.focus();
+          // On the Ask view this also skips the list of conversations.
+          (document.getElementById("chat") ?? document.getElementById("main"))?.focus();
         }}
       >
         Skip to content
@@ -166,7 +141,7 @@ function Workspace({ theme, themeButton }: { theme: Theme; themeButton: React.Re
           <span className="brand">GraphRAG</span>
           <nav aria-label="Views">
             {NAV.map((n) => (
-              <a key={n.view} href={`#/${n.view}`} aria-current={n.view === route.view ? "page" : undefined}>
+              <a key={n.view} href={n.view === "ask" && chat.id ? `#/ask/${encodeURIComponent(chat.id)}` : `#/${n.view}`} aria-current={n.view === route.view ? "page" : undefined}>
                 {n.label}
               </a>
             ))}
@@ -177,10 +152,10 @@ function Workspace({ theme, themeButton }: { theme: Theme; themeButton: React.Re
       </header>
       <main id="main" tabIndex={-1} className={`view view-${route.view}`}>
         {meta.error && <Problem message={meta.error} retry={meta.reload} />}
-        {meta.data && route.view === "ask" && <Ask state={ask} patch={patch} submit={submit} stop={() => running.current?.abort()} meta={meta.data} />}
+        {meta.data && route.view === "ask" && <Ask chat={chat} meta={meta.data} />}
         {meta.data && route.view === "graph" && <Graph meta={meta.data} params={route.params} theme={theme} />}
-        {meta.data && route.view === "documents" && <Documents meta={meta.data} onChange={meta.reload} />}
-        {meta.data && route.view === "inspect" && <Inspect meta={meta.data} sub={route.sub} last={ask.response} />}
+        {meta.data && route.view === "documents" && <Documents meta={meta.data} onChange={meta.reload} onDeleted={chat.forgetDocument} />}
+        {meta.data && route.view === "inspect" && <Inspect meta={meta.data} sub={route.sub} turns={chat.turns} turnId={route.params.get("turn")} />}
       </main>
       {passage && <Passage key={`${passage.chunkId}${passage.quote ?? ""}`} passage={passage} onClose={() => setPassage(null)} />}
     </PassageContext.Provider>

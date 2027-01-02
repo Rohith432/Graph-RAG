@@ -9,10 +9,15 @@ import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
+from typing import get_args
 
+from .cache.store import SqliteCache
 from .config import Settings
+from .conversation.service import UnknownConversation
 from .db import Database
 from .llm import LLMError
+from .models import Mode
+from .pipeline import empty_logs
 from .security.audit import audit
 from .security.backup import backup, restore
 from .security.principals import LOCAL_ADMIN, Principals
@@ -90,16 +95,49 @@ def ingest(args, settings: Settings) -> int:
     return 1 if failed else 0
 
 
-def ask(args, settings: Settings) -> int:
-    services = _services(settings)
+def _local_admin(services, settings: Settings):
     principals = Principals(services.db)
     principals.ensure_local_admin(settings.data_dir)
-    response = services.pipeline.query(args.question, principals.get(LOCAL_ADMIN), args.mode)
+    return principals.get(LOCAL_ADMIN)
+
+
+def _ask(services, who, question: str, conversation_id: str | None, mode: str) -> None:
+    try:
+        response = services.chat.ask(question, who, conversation_id, mode)
+    except UnknownConversation:
+        raise ValueError("No such conversation") from None
     audit(services.db, LOCAL_ADMIN, "query", count=len(response.answer.citations))
+    if response.turn and response.turn.rewrite.changed:
+        print(f"(searched: {response.turn.rewrite.standalone})")
     print(response.answer.text)
     for c in response.answer.citations:
         print(f'  [{c.n}] {c.document_title}{f", p. {c.page}" if c.page else ""}: "{c.quote}"')
+
+
+def ask(args, settings: Settings) -> int:
+    services = _services(settings)
+    _ask(services, _local_admin(services, settings), args.question, args.conversation, args.mode)
     return 0
+
+
+def chat(args, settings: Settings) -> int:
+    """One conversation, until an empty line or the end of the input."""
+    services = _services(settings)
+    who = _local_admin(services, settings)
+    conversation_id = args.conversation or services.conversations.create(who).id
+    print(f"Conversation {conversation_id}. An empty line ends it.")
+    while True:
+        try:
+            question = input("> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return 0
+        if not question:
+            return 0
+        try:
+            _ask(services, who, question[:2000], conversation_id, args.mode)
+        except LLMError as exc:  # the next message may work again
+            print(f"Error: {exc}", file=sys.stderr)
 
 
 def user(args, settings: Settings) -> int:
@@ -113,6 +151,11 @@ def user(args, settings: Settings) -> int:
     if args.action == "remove":
         if not principals.remove(args.name):
             raise ValueError("No such user")
+        # Their questions are in the saved answers too; a running server notices the change.
+        cache = SqliteCache(settings.cache_path, settings.cache_max_mb, settings.cache_enabled)
+        cache.invalidate(f"user:{args.name}")
+        cache.close()
+        empty_logs(settings)
         print("Removed")
     else:
         token = principals.add(args.name, args.groups.split(","), args.admin)
@@ -182,7 +225,11 @@ def _parser() -> argparse.ArgumentParser:
     sub.add_argument("--group", default="default", help="access group of the documents")
     sub = command("ask", ask, "answer one question as the local admin")
     sub.add_argument("question")
-    sub.add_argument("--mode", default="auto", choices=["auto", "local", "global", "multi_hop", "hybrid", "vector", "keyword"])
+    sub.add_argument("--conversation", metavar="ID", help="continue this conversation, and store the question and answer in it")
+    sub.add_argument("--mode", default="auto", choices=get_args(Mode))
+    sub = command("chat", chat, "ask questions in a conversation as the local admin")
+    sub.add_argument("--conversation", metavar="ID", help="continue this conversation instead of starting one")
+    sub.add_argument("--mode", default="auto", choices=get_args(Mode))
     users = command("user", user, "manage users").add_subparsers(dest="action", required=True)
     sub = users.add_parser("add", help=f"add a user, or change the groups of one (also of {LOCAL_ADMIN})")
     sub.add_argument("name")

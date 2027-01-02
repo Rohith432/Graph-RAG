@@ -188,7 +188,7 @@ class Walker:
                 step = replace(state, at=goal, steps=(*state.steps, (a, end == "S")), seen=state.seen | {goal})
                 for i in pending:
                     ask = self.asks[i]
-                    if a.relation not in ask.ends or not self._titled(a, ask):
+                    if a.relation not in ask.ends or not self.titled(a, ask):
                         continue
                     # The first relation is what the word means; the others are looser readings of it.
                     cost_here = cost + 0.3 * pending.index(i) + (0.15 if a.relation != next(iter(ask.ends)) else 0)
@@ -211,7 +211,7 @@ class Walker:
         names -= {t for x in self.q.links if x.entity.id in state.seen for t in terms(x.matched_text)}
         return len(new & (self.rest | names) - self._words(state)[0])
 
-    def _titled(self, a: Assertion, ask: Ask) -> bool:
+    def titled(self, a: Assertion, ask: Ask) -> bool:
         """A title in the question ("president", "chief executive") has to be the title in the source."""
         title = terms(ask.words)
         if len(title) == 1:
@@ -242,6 +242,11 @@ class Walker:
         if self.q.tense == "past":
             return 0.0 if ended else 0.4
         return 0.5 if ended and self.q.tense == "now" and not at else 0.0
+
+    def holds_then(self, a: Assertion) -> bool:
+        """Does the fact fit the time the question is about?"""
+        cost = self._untimely(a)
+        return cost is not None and cost < 0.4
 
     def _judge(self, state: State, order: list[int], best: dict[str, State]) -> None:
         a, _ = state.steps[-1]

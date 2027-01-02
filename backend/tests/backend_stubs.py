@@ -73,7 +73,7 @@ class StubEntities:
         self.fail = None
         self.calls = 0
 
-    def extract(self, text):
+    def extract(self, text, *, title=None):
         if self.fail:
             raise self.fail
         self.calls += 1
@@ -89,7 +89,7 @@ class StubEntities:
 class StubRelations:
     fingerprint = "stub-relations"
 
-    def extract(self, text, entities):
+    def extract(self, text, entities, *, title=None):
         found = [
             RawRelation(
                 source=m[1],
@@ -204,6 +204,9 @@ class StubGraph:
                 )
         return list(out.values())
 
+    def possible_same_as(self, entity_id, groups):
+        return []
+
     def conflicts(self, groups, entity_ids=None):
         return []
 
@@ -227,7 +230,7 @@ class StubRetriever:
         self.db = db
         self.calls = 0
 
-    def retrieve(self, question, principal, mode="auto", top_k=None, use_cache=True):
+    def retrieve(self, question, principal, mode="auto", top_k=None, use_cache=True, intent=None, owner=""):
         self.calls += 1
         words = re.findall(r"\w+", question.lower())
         with self.db.connect() as con:
@@ -248,7 +251,7 @@ class StubGenerator:
     name = "stub"
     fail = None
 
-    def answer(self, result, principal):
+    def answer(self, result, principal, intent=None):
         if self.fail:
             raise self.fail
         citations = [

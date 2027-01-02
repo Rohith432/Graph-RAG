@@ -1,0 +1,25 @@
+{
+  "entities": {
+    "2": "821ab3885f16defa573b8a07bbc9c5449687ec9facce5fadc51850e8496c6b7d"
+  },
+  "relations": {
+    "2": "84d4254ccf4a77f6f500d748774ca0f4e5b0ac9d00f0657c86bdceb037395dbd",
+    "3": "86a9115b0f9b9f00db7c2acf0e85f9bbe928cba5289a1f83b64d4d3acde0e706"
+  },
+  "community_summary": {
+    "2": "09152d6c6739da83a9c021386ff48be40d54bb49cd1342353b75612168b0003b"
+  },
+  "answer": {
+    "2": "51e1ced477b27dac8d0f4b47629db029c42871cdfcfc0f730f1db9b5a4c18212"
+  },
+  "global_reduce": {
+    "2": "65b63929960638455e1783a8a42b2333db5184b2eedb28923ec7302660191e5c"
+  },
+  "intent": {
+    "1": "b2acc94c81f861e56a3400f49cf15815272c9a72ab7e5df08c1b9346803015ca",
+    "2": "7aac76a33f07e5f202d04a4709297749c6f70514f00edbf57b35af10e7795c89"
+  },
+  "rewrite": {
+    "1": "87ddc9e1c7a8a3fea5f2674b8c5b4b6e98602fffe81c621fe51f17faedebe52f"
+  }
+}

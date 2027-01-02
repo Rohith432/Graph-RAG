@@ -1,4 +1,5 @@
-"""DOCX, PPTX, XLSX, and DOC via a sandboxed LibreOffice conversion. Zip safety is checked by the caller."""
+"""DOCX, PPTX, XLSX (run in the parsing child) and the sandboxed LibreOffice conversion of DOC (run by the server).
+Zip safety is checked by the caller. Libraries are imported per format, to keep the child's start short."""
 
 from __future__ import annotations
 
@@ -6,11 +7,6 @@ import io
 import tempfile
 import threading
 from pathlib import Path
-
-import docx
-import openpyxl
-import pptx
-from docx.table import Table
 
 from ..interfaces import IngestError
 from . import sandbox
@@ -34,6 +30,9 @@ def _doc_date(out: Out) -> None:
 
 
 def parse_docx(data: bytes, out: Out) -> None:
+    import docx
+    from docx.table import Table
+
     document = docx.Document(io.BytesIO(data))
     _properties(document.core_properties, out)
     headings = Headings()
@@ -65,6 +64,8 @@ def _shapes(shapes):
 
 
 def parse_pptx(data: bytes, out: Out, max_pages: int) -> None:
+    import pptx
+
     deck = pptx.Presentation(io.BytesIO(data))
     _properties(deck.core_properties, out)
     if len(deck.slides) > max_pages:
@@ -90,6 +91,8 @@ def parse_pptx(data: bytes, out: Out, max_pages: int) -> None:
 
 
 def parse_xlsx(data: bytes, out: Out, max_pages: int, max_cells: int) -> None:
+    import openpyxl
+
     book = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True, keep_links=False)
     try:
         _properties(book.properties, out)
@@ -116,7 +119,8 @@ def parse_xlsx(data: bytes, out: Out, max_pages: int, max_cells: int) -> None:
         book.close()
 
 
-def parse_doc(data: bytes, out: Out) -> None:
+def convert_doc(data: bytes, out: Out) -> bytes:
+    """Return the document as a checked DOCX."""
     with _CONVERSION, tempfile.TemporaryDirectory(prefix="graphrag-doc-") as work:
         source = Path(work, "input.doc")
         source.write_bytes(data)
@@ -131,4 +135,4 @@ def parse_doc(data: bytes, out: Out) -> None:
             raise IngestError("The file could not be converted; it may be corrupt or unsupported.")
         converted = result.read_bytes()
     check_ooxml(converted, "docx")
-    parse_docx(converted, out)
+    return converted

@@ -7,7 +7,7 @@ import { count, humanize, linkedOnly, percent, place, relationLabel, sentence } 
 import type { Theme } from "../theme";
 import { GROUP_COLOURS } from "../types";
 import { AssertionFacts, EvidenceItem, Loading, Problem, Statement, StatusTag, TypeMark, useOpenPassage } from "../ui";
-import { EntityLink } from "./Ask";
+import { EntityLink } from "./Turn";
 
 const LIMIT = 300;
 

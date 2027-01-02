@@ -112,7 +112,8 @@ a {
   outline-offset: 2px;
   border-radius: 2px;
 }
-main:focus {
+main:focus,
+.chat:focus {
   outline: none;
 }
 mark {
@@ -194,7 +195,7 @@ button.quiet {
   background: none;
 }
 button.link {
-  min-height: 0;
+  min-height: 1.5rem;
   border: 0;
   background: none;
   padding: 0.1rem 0;
@@ -238,6 +239,7 @@ legend {
 }
 summary {
   cursor: pointer;
+  min-height: 1.5rem;
 }
 progress {
   width: 100%;
@@ -460,41 +462,298 @@ progress {
 }
 
 /* ---------- ask ---------- */
-.composer {
+#root:has(.view-ask) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+.view-ask {
+  flex: 1;
+  width: 100%;
   display: grid;
+  padding-block: 0;
+}
+/* Keeps whatever has the focus clear of the composer. */
+:root:has(.dock) {
+  scroll-padding-bottom: var(--dock, 9rem);
+}
+.ask {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  gap: 3rem;
+}
+.ask-side {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100dvh;
+  max-height: 100%;
+  padding-block: 1.5rem 1rem;
+}
+.library {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  height: 100%;
+}
+.library [role="status"]:empty {
+  display: none;
+}
+.library-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  /* Room for focus rings, which overflow would clip. */
+  padding: 4px;
+  margin-inline: -4px;
+}
+.library-list li {
+  padding: 0.5rem 0.75rem;
+  border-inline-start: 3px solid transparent;
+  border-bottom: 1px solid var(--rule);
+}
+.library-list li.current {
+  border-inline-start-color: var(--pen);
+}
+.library-list li > a {
+  display: block;
+  padding-block: 0.15rem;
+  color: var(--ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.library-list li > a:hover {
+  text-decoration: underline;
+}
+.library-list .current > a {
+  font-weight: 650;
+}
+.library-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0 0.75rem;
+  font-size: 0.875rem;
+}
+.library-actions {
+  display: flex;
   gap: 0.75rem;
-  max-width: 62rem;
+}
+.library-actions .link {
+  min-height: 1.5rem;
+}
+@media (hover: hover) and (min-width: 901px) {
+  .library-list li:not(.current, :hover, :focus-within) .library-actions {
+    opacity: 0;
+  }
+}
+.chat {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 66rem;
+  padding-top: 1.5rem;
+}
+.chat-head h1 {
+  overflow-wrap: anywhere;
+}
+.chat-head .sr-only + .chat-actions {
+  margin-top: 0;
+}
+.chat-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.transcript {
+  flex: 1;
+  padding-bottom: 2rem;
+}
+.turn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+  padding-block: 1.5rem;
+  scroll-margin-top: 0.5rem;
+}
+.turn + .turn {
+  border-top: 1px solid var(--rule);
+}
+.asked {
+  font-size: 1.25rem;
+  max-width: 48ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.asked + .muted {
+  margin-top: -0.5rem;
+}
+/* The application speaks in its own typeface; Literata is for documents and answers made from them. */
+.app-reply {
+  font-size: 1.125rem;
+  line-height: 1.6;
+  max-width: 42rem;
+  white-space: pre-wrap;
+}
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  white-space: normal;
+}
+.options button {
+  text-align: start;
+}
+.told {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 42rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+}
+.withheld {
+  max-width: 42rem;
+  padding-inline-start: 1rem;
+  border-inline-start: 4px solid var(--edge);
+}
+.fold > summary {
+  width: fit-content;
+  color: var(--soft);
+}
+.fold > summary ~ * {
+  margin-top: 0.75rem;
+}
+.dock {
+  position: sticky;
+  bottom: var(--keyboard, 0px);
+  z-index: 5;
+  background: var(--desk);
+  border-top: 1px solid var(--rule);
+  padding-block: 0.75rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.composer {
+  display: flex;
+  align-items: end;
+  gap: 0.75rem;
+  background: var(--desk);
 }
 .composer textarea {
-  font: 400 1.25rem/1.5 var(--read);
-  padding: 0.75rem 1rem;
-  resize: vertical;
+  flex: 1;
+  min-width: 0;
+  font: 400 1.125rem/1.5 var(--read);
+  padding: 0.6rem 0.9rem;
+  resize: none;
+  field-sizing: content;
+  min-height: 3rem;
+  max-height: 9rem;
 }
-.composer-row {
+.composer textarea::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+.composer button {
+  min-width: 5rem;
+  min-height: 3rem;
+}
+.composer button[aria-disabled="true"] {
+  cursor: default;
+  background: var(--paper);
+  color: var(--soft);
+  border-color: var(--edge);
+}
+.composer-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 0 1.5rem;
+  font-size: 0.9375rem;
+}
+.composer-foot > p {
+  flex: 1 1 20rem;
+  padding-block: 0.25rem;
+}
+.composer-foot strong {
+  color: var(--dispute);
+}
+.method > summary {
+  min-height: 1.9rem;
+  padding-block: 0.25rem;
+}
+.method[open] {
+  flex-basis: 100%;
+}
+.method-body {
   display: grid;
-  grid-template-columns: 12rem minmax(0, 1fr) auto auto;
-  align-items: end;
-  gap: 0.75rem 1.25rem;
+  grid-template-columns: 12rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  padding-block: 0.25rem 0.5rem;
 }
-.composer-row > .muted {
-  align-self: end;
-  padding-bottom: 0.5rem;
+/* A short window (zoomed in, or an open keyboard) keeps only the question box in place. */
+@media (max-height: 30rem) {
+  .dock {
+    display: contents;
+  }
+  .composer {
+    position: sticky;
+    bottom: var(--keyboard, 0px);
+    z-index: 5;
+    padding-block: 0.5rem;
+    border-top: 1px solid var(--rule);
+  }
+  .composer textarea {
+    max-height: 5rem;
+  }
+  .composer-foot {
+    padding-bottom: 1rem;
+  }
+  .ask-side {
+    position: static;
+    height: auto;
+  }
 }
-.composer-row > .check {
-  min-height: 2.5rem;
+@media (max-height: 16rem) {
+  .composer {
+    position: static;
+  }
 }
-.composer-row > button {
-  min-width: 6rem;
+.stack {
+  display: grid;
+  gap: 0.75rem;
 }
-.working {
-  margin-top: 2rem;
+.stack + .stack {
+  margin-top: 1.25rem;
+}
+.facts-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 1rem;
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--rule);
+}
+.facts-list li > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.data-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
 }
 .intro {
-  margin-top: 2.5rem;
+  margin-top: 1rem;
   max-width: 62rem;
 }
 .intro h2 {
-  margin-top: 2rem;
+  margin-top: 1.5rem;
 }
 .key {
   margin-top: 0.75rem;
@@ -518,20 +777,15 @@ progress {
   margin-inline-start: 0.4rem;
   vertical-align: 0.1em;
 }
-.result {
-  margin-top: 2rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--rule);
-}
-.asked {
-  font-size: 1.5rem;
-  max-width: 45ch;
-}
 .reading {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(16rem, 24rem);
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem 3rem;
-  margin-top: 1rem;
+}
+@container (min-width: 52rem) {
+  .reading:has(.sources) {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+  }
 }
 .reading-main {
   max-width: 42rem;
@@ -540,7 +794,7 @@ progress {
   align-content: start;
 }
 .answer {
-  font: 400 1.25rem/1.85 var(--read);
+  font: 400 1.125rem/1.85 var(--read);
   white-space: pre-wrap;
 }
 .claims {
@@ -570,11 +824,12 @@ progress {
   gap: 0.6rem;
 }
 .abstained-title {
-  font: 500 1.25rem/1.5 var(--read);
+  font: 500 1.125rem/1.5 var(--read);
 }
 .sources ol {
   display: grid;
-  gap: 1.1rem;
+  gap: 0.9rem;
+  margin-top: 0.5rem;
 }
 .sources li {
   display: grid;
@@ -591,7 +846,7 @@ progress {
   font-size: 0.9375rem;
 }
 .block {
-  margin-top: 2.5rem;
+  margin-top: 1rem;
 }
 .block > h3 {
   font-size: 1.125rem;
@@ -640,6 +895,8 @@ progress {
   border-inline-start: 2px solid var(--pen);
 }
 .stop {
+  display: inline-block;
+  min-height: 1.5rem;
   font-weight: 650;
 }
 .hop {
@@ -946,6 +1203,25 @@ progress {
 }
 
 /* ---------- inspect ---------- */
+.turn-choice {
+  width: min(40rem, 100%);
+}
+.understood dl {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+.understood dl > div {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 0 1rem;
+}
+.understood dt {
+  color: var(--soft);
+}
+.understood dd {
+  overflow-wrap: anywhere;
+}
 .inspect {
   display: grid;
   grid-template-columns: 11rem minmax(0, 1fr);
@@ -1085,8 +1361,8 @@ tr > :first-child {
 @media (max-width: 900px) {
   .graph,
   .documents,
-  .inspect,
-  .reading {
+  .ask,
+  .inspect {
     grid-template-columns: minmax(0, 1fr);
   }
   .graph-details {
@@ -1096,15 +1372,11 @@ tr > :first-child {
     height: 60dvh;
     min-height: 20rem;
   }
-  .composer-row {
-    grid-template-columns: minmax(0, 1fr) auto;
+  .method-body {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .composer-row > .field,
-  .composer-row > .muted {
-    grid-column: 1 / -1;
-  }
-  .composer-row > .muted {
-    padding: 0;
+  .chat {
+    padding-top: 1rem;
   }
   .subnav {
     display: flex;
@@ -1132,6 +1404,7 @@ tr > :first-child {
     padding: 0.6rem 0.5rem;
   }
   .doc-list > li,
+  .understood dl > div,
   .key > div {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.35rem;

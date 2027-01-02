@@ -45,9 +45,10 @@ CREATE TABLE IF NOT EXISTS evidence(id TEXT PRIMARY KEY, assertion_id TEXT NOT N
 CREATE INDEX IF NOT EXISTS evidence_assertion ON evidence(assertion_id);
 CREATE INDEX IF NOT EXISTS evidence_doc ON evidence(document_id);
 CREATE INDEX IF NOT EXISTS evidence_chunk ON evidence(chunk_id);
-CREATE TABLE IF NOT EXISTS possible_same_as(a_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
-  b_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE, score REAL NOT NULL, reason TEXT NOT NULL, PRIMARY KEY(a_id, b_id));
-CREATE TABLE IF NOT EXISTS merge_log(entity_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
+CREATE TABLE IF NOT EXISTS possible_same_as(access_group TEXT NOT NULL, a_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
+  b_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE, score REAL NOT NULL, reason TEXT NOT NULL,
+  PRIMARY KEY(access_group, a_id, b_id));
+CREATE TABLE IF NOT EXISTS merge_log(access_group TEXT NOT NULL, entity_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
   surface TEXT NOT NULL, method TEXT NOT NULL, score REAL NOT NULL, reason TEXT NOT NULL);
 
 -- Communities are computed per permission scope from the graph that scope can see.
@@ -72,7 +73,7 @@ CREATE TABLE IF NOT EXISTS conversations(id TEXT PRIMARY KEY, principal TEXT NOT
   created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS conversations_owner ON conversations(principal, updated_at);
 CREATE TABLE IF NOT EXISTS turns(id TEXT PRIMARY KEY, conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
-  ordinal INTEGER NOT NULL, question TEXT NOT NULL, standalone TEXT NOT NULL, intent_json TEXT NOT NULL,
+  ordinal INTEGER NOT NULL, question TEXT NOT NULL, standalone TEXT NOT NULL, intent_json TEXT NOT NULL, rewrite_json TEXT,
   focus_json TEXT NOT NULL DEFAULT '[]', answer_json TEXT, withheld TEXT, created_at TEXT NOT NULL,
   UNIQUE(conversation_id, ordinal));
 -- No foreign key to documents on purpose: the row must outlive the document long enough to withhold the answer.

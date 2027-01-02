@@ -29,9 +29,9 @@ All rows passed on 2027-01-01. "Limit" refers to the next section.
 | P1g | Support counts distinct files; conflicts are shown | 20 repeats count once; both CEO claims appear. Limit 6 |
 | P2g | Deletion removes everything derived | No sentinel in any database, WAL, cache value or stored file, offline and with a provider. Limit 7 |
 | F1, F4 | Type, signature, size; generated file names | Renamed executables and oversize files leave nothing; names never become paths |
-| F2, F3 | Zip limits counted while inflating; no DTD or entities | 600 MB bomb, false header, traversal, nesting and XXE in docx, xlsx, pptx refused |
-| F5 | Page, pixel, text, memory and time limits; PDFs and images are parsed in a child process | Refused cleanly; a 3 MB PDF that took 4.1 GB is stopped at the child's 1.5 GB cap while the server grows by less than 100 MB; the API answers while a job runs. Limit 2 |
-| F6 | LibreOffice, Tesseract and the PDF and image parsers run without network, keys, or access to your files | Foreign files, sockets and parent environment unreachable; killed with children on timeout. Limits 3, 4 |
+| F2, F3 | Zip limits counted while inflating; no DTD or entities; bounded XML names | 600 MB bomb, false header, traversal, nesting and XXE in docx, xlsx, pptx refused; 3 million distinct element names are refused while the server grows by less than 100 MB |
+| F5 | Page, pixel, text, memory and time limits; files are parsed in a child process (limit 2) | Refused cleanly; a 3 MB PDF that took 4.1 GB is stopped at the child's 1.5 GB cap while the server grows by less than 100 MB; the API answers while a job runs. Memory-heavy docx, xlsx, XML and HTML are refused while the server grows by less than 150 MB and keeps answering (2027-01-02). Limit 2 |
+| F6 | LibreOffice, Tesseract and the parsers run without network, keys, or access to your files | Foreign files, sockets and parent environment unreachable; killed with children on timeout. Limits 3, 4 |
 | F7 | docx, xlsx, pptx need no LibreOffice | They ingest with no converter available |
 | A1 | Access groups filter before retrieval, counting and summarising | One group's view of the tested read endpoints and all 7 modes is identical before and after another group adds a document. Revocation applies to the next request. Limits 1, 5 |
 | W1 | Loopback only, exact Host | Kernel lists one listener, on 127.0.0.1; other hosts get 400 |
@@ -44,15 +44,18 @@ All rows passed on 2027-01-01. "Limit" refers to the next section.
 
 ## Known limits
 
-1. **Entity resolution uses the whole corpus.** A hidden document can decide that two names you can see are one entity (or
-   which type an entity has). That can change counts, links and even turn an abstention into an answer. In the test none of
-   the hidden document's own words appeared. An entity id is a hash of its full name, so a reader who guesses a hidden full
-   name of a visible abbreviation can confirm it. Use separate data directories when groups must not influence each other.
-2. **Office, HTML, XML and text files are still parsed inside the server**, without a memory cap; only their size limits
-   apply. The time limit (15 minutes per document) is checked between blocks and table rows, so one long library call can
-   overrun it. PDFs and images are parsed in a child process (1.5 GB, 10 minutes) and were fixed on 2027-01-01; before that,
-   a 3 MB PDF reached 4.1 GB in the server.
-3. **PDF parsing and OCR fall back to running without the full sandbox** where user namespaces or Landlock are missing
+1. **Names are merged within an access group, never across** (since 2027-01-02). The graph is derived from each group's
+   documents separately, so a hidden document cannot change which visible names are one entity, an entity's type or id, or how
+   dated facts are divided. The price: a reader of several groups can see one thing as two entities, when only one of the
+   groups has the text that connects its names.
+2. **Not everything is parsed in the child.** Every format is parsed there (1.5 GB, 10 minutes) except `.txt` and
+   Markdown files of up to 8 KB, which the server parses itself: starting a child takes about 0.2 s. Their size bounds the
+   memory (under 50 MB in the worst shapes tested) and, in those shapes, the time (under 3 s, without a CPU limit). The
+   upload check stays in the server too: it decodes text files and inflates every zip entry. It is bounded by the size
+   limits but is not flat: one 190 MB XML attribute, which passes it, made the server grow by 380 MB. The parsed text,
+   at most 5 million characters and 200,000 blocks, is held and chunked in the server. A legitimate file that needs more
+   than 1.5 GB to parse is refused.
+3. **Parsing and OCR fall back to running without the full sandbox** where user namespaces or Landlock are missing
    (probably inside Docker; not tested, no Docker here). Memory and time limits still apply, but a parser exploit would then
    have your account's rights. Legacy `.doc` is refused in that case.
 4. **The sandbox is not a virtual machine.** It can read `/etc` and `/usr`, sees command lines of other processes, and has

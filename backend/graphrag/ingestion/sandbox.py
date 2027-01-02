@@ -4,6 +4,7 @@ limits, killed as a group."""
 from __future__ import annotations
 
 import os
+import select
 import signal
 import subprocess
 import sys
@@ -31,11 +32,25 @@ def _spawn(argv: list[str], workdir: str, timeout: float) -> int:
     proc = subprocess.Popen(argv, cwd=workdir, env=_env(workdir), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                             stderr=subprocess.DEVNULL, start_new_session=True)  # fmt: skip
     try:
-        return proc.wait(timeout=timeout)
+        _sleep_until_exit(proc.pid, timeout)
+        return proc.wait(timeout=0 if hasattr(os, "pidfd_open") else timeout)
     finally:
         if proc.poll() is None:
             os.killpg(proc.pid, signal.SIGKILL)
             proc.wait()
+
+
+def _sleep_until_exit(pid: int, timeout: float) -> None:
+    """Popen.wait with a timeout polls in steps of up to 50 ms, a fifth of the time a small file takes. Linux only."""
+    if not hasattr(os, "pidfd_open"):
+        return
+    fd = os.pidfd_open(pid)
+    try:
+        poll = select.poll()
+        poll.register(fd, select.POLLIN)
+        poll.poll(timeout * 1000)
+    finally:
+        os.close(fd)
 
 
 @cache

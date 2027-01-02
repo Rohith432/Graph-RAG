@@ -84,6 +84,7 @@ class RawRelation(Model):
     valid_from: str | None = None  # ISO year / year-month / date, only if the text says so
     valid_to: str | None = None
     confidence: float = 0.5
+    title_endpoint: Literal["source", "target"] | None = None  # this name comes from the document title, not from the chunk
 
 
 class RelationExtraction(Model):
@@ -115,6 +116,7 @@ class Evidence(Model):
     quote: str
     confidence: float
     extractor: str
+    origin: Literal["text", "title"] = "text"  # "title": the quote says "we" or the like, and the document title says who that is
 
 
 class Assertion(Model):
@@ -285,6 +287,7 @@ class Rewrite(Model):
     carried: list[str] = Field(default_factory=list)  # names added from earlier turns
     used_facts: list[str] = Field(default_factory=list)  # UserFact ids
     clarify: str | None = None  # a question to ask instead of searching, when a reference cannot be resolved
+    options: list[str] = Field(default_factory=list)  # names offered by `clarify`, at most 3
 
 
 class Turn(Model):
@@ -294,6 +297,7 @@ class Turn(Model):
     question: str
     standalone: str
     intent: Intent
+    rewrite: Rewrite | None = None  # None when the reader may no longer see it
     focus: list[str] = Field(default_factory=list)  # entity ids in focus after this turn, most recent first
     document_ids: list[str] = Field(default_factory=list)  # every document the stored answer rests on
     answer: Answer | None = None  # None once withheld

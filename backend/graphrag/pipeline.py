@@ -10,9 +10,10 @@ import re
 import sqlite3
 import time
 import unicodedata
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing, contextmanager
+from functools import partial
 from pathlib import Path
 from typing import Any, BinaryIO, NamedTuple, TypeVar
 
@@ -22,18 +23,20 @@ from .db import Database, bump_index_version, now
 from .interfaces import (
     LLM,
     Cache,
+    ConversationStore,
     Embedder,
     EntityExtractor,
     Generator,
     GraphStore,
     IngestError,
+    IntentClassifier,
     Parser,
     RelationExtractor,
     Retriever,
 )  # fmt: skip
 from .jobs import Interrupted, Job, JobRunner, JobStore, Progress, Status
 from .llm import collect_usage
-from .models import Answer, Chunk, ParsedDocument, Principal, QueryResponse, RetrievalResult, TraceStep
+from .models import Answer, Chunk, Intent, ParsedDocument, Principal, QueryResponse, RetrievalResult, TraceStep
 from .security.audit import describe
 from .security.principals import LOCAL_ADMIN
 
@@ -99,14 +102,23 @@ def clean_filename(filename: str) -> str:
     return (stem[: 200 - len(suffix[:20])] + suffix[:20]) or "unnamed"
 
 
+def empty_logs(settings: Settings) -> None:
+    """The write-ahead logs still hold text that was removed from the databases."""
+    for path in (settings.db_path, settings.cache_path):
+        with closing(sqlite3.connect(path, timeout=1)) as con:
+            con.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+
+
 # In a batch of new files the graph is refreshed once this many times its own cost has passed: about a tenth of the time.
 _GRAPH_SPACING = 10
+_EXPIRE_EVERY_S = 86_400
 
 
 class Pipeline:
     def __init__(
         self, settings: Settings, db: Database, cache: Cache, embedder: Embedder, llm: LLM | None, parser: Parser,
         extractors: Extractors, graph: GraphStore, retriever: Retriever, generator: Generator,
+        intents: IntentClassifier, conversations: ConversationStore,
     ):  # fmt: skip
         self.settings = settings
         self.db = db
@@ -118,6 +130,9 @@ class Pipeline:
         self.graph = graph
         self.retriever = retriever
         self.generator = generator
+        self.intents = intents
+        self.conversations = conversations
+        self._expired_at = float("-inf")
         self.jobs = JobStore(db)
         self._graph_ms = 0.0  # cost and end of the last rebuild
         self._graph_at = float("-inf")
@@ -211,8 +226,10 @@ class Pipeline:
         with run.stage("chunk"):
             chunks = self.parser.chunk(document_id, parsed)
         texts = [chunk.text for chunk in chunks]
-        entities = self._extract(run, "entities", self.extractors.entities.extract, texts)
-        relations = self._extract(run, "relations", self.extractors.relations.extract, texts, entities)
+        extract_entities = partial(self.extractors.entities.extract, title=parsed.title)
+        extract_relations = partial(self.extractors.relations.extract, title=parsed.title)
+        entities = self._extract(run, "entities", extract_entities, texts)
+        relations = self._extract(run, "relations", extract_relations, texts, entities)
         with run.stage("embed"):
             before = self._embedding_hits()
             vectors: list[bytes] = []
@@ -243,6 +260,8 @@ class Pipeline:
                     gone, fresh = self._store_chunks(con, document_id, chunks, raw)
                     run.counts |= {"chunks_added": len(fresh), "chunks_removed": len(gone)}
                     run.removed_hashes = set(gone.values())
+                    if self._answers_cite(con, document_id, gone):
+                        self.conversations.forget_document(con, document_id)
                 with run.stage("index", report=False):
                     self._index(con, [chunk for chunk in chunks if chunk.id in fresh], chunks, vectors)
                 with run.stage("graph", report=False):
@@ -273,6 +292,7 @@ class Pipeline:
                 return "done", job.document_id, run.detail()
             chunks = dict(con.execute("SELECT id, sha256 FROM chunks WHERE document_id=?", (job.document_id,)).fetchall())
             self._drop_fts(con, chunks)
+            self.conversations.forget_document(con, job.document_id)
             con.execute("DELETE FROM documents WHERE id=?", (job.document_id,))  # chunks and their derived rows cascade
             con.execute(
                 "DELETE FROM jobs WHERE (document_id=? OR (document_id IS NULL AND filename=? AND access_group=?)) AND id<>?"
@@ -319,6 +339,30 @@ class Pipeline:
         if self.graph_is_stale():
             self.rebuild()
 
+    def idle(self) -> None:
+        """Called by the job runner whenever its queue is empty."""
+        self.settle_graph()
+        if time.monotonic() - self._expired_at >= _EXPIRE_EVERY_S:
+            self.expire()
+
+    def expire(self) -> int:
+        """Delete conversations and facts that are past their retention time."""
+        self._expired_at = time.monotonic()
+        removed = self.conversations.expire()
+        if removed:  # whose they were is not reported, and saved questions are cheap to work out again
+            for stage in ("answer", "retrieval"):
+                self.cache.clear(stage)
+            empty_logs(self.settings)
+        return removed
+
+    def forget_saved(self, owner: str) -> None:
+        """Remove what the cache and the write-ahead logs still hold of a user's conversations."""
+        try:
+            self.cache.invalidate(f"user:{owner}")
+            empty_logs(self.settings)
+        except sqlite3.Error as exc:
+            log.error("cache cleanup failed: %s", describe(exc))
+
     def validate(self) -> list[str]:
         """Problems between the tables and files this module writes; [] when sound."""
         checks = {
@@ -351,18 +395,39 @@ class Pipeline:
         return len(orphans)
 
     # ---------- questions ----------
+    def classify(self, message: str, has_history: bool = False) -> Intent:
+        """A model may be asked when the local rules are unsure; the same message does not pay for that twice."""
+        if self.llm is None:
+            return self.intents.classify(message, has_history=has_history)
+        key = {"message": message, "has_history": has_history, "classifier": self.intents.fingerprint}
+        if stored := self.cache.get("intent", key):
+            return Intent.model_validate(stored)
+        intent = self.intents.classify(message, has_history=has_history)
+        if intent.source == "llm":  # a failed call is tried again next time
+            self.cache.put("intent", key, intent.model_dump(mode="json"), ttl=self.settings.answer_ttl_s)
+        return intent
+
     def query(
-        self, question: str, principal: Principal, mode: str = "auto", top_k: int | None = None, use_cache: bool = True
-    ) -> QueryResponse:
-        """Retrieve, answer, and remember exact repeats for the same reader and index version."""
+        self, question: str, principal: Principal, mode: str = "auto", top_k: int | None = None, use_cache: bool = True,
+        intent: Intent | None = None, owner: str = "",
+    ) -> QueryResponse:  # fmt: skip
+        """Retrieve, answer, and remember exact repeats for the same reader and index version. The question has to stand
+        on its own. `intent` chooses the strategy in 'auto' mode only: a mode that the user picked is used as it is.
+        `owner` names the user whose conversation asks: what is saved for it is not shared, and forget_saved() removes it."""
         started = time.perf_counter()
+        if intent is None and mode == "auto":
+            intent = self.classify(question)
+        plan = intent if mode == "auto" else None
         version = self.db.index_version()
         key = {
             "question": " ".join(unicodedata.normalize("NFC", question).split()), "mode": mode,
             "top_k": top_k or self.settings.top_k, "index_version": version,
             "generator": self.generator.name, "embedder": self.embedder.name,
             "settings": {name: getattr(self.settings, name) for name in _RETRIEVAL_SETTINGS},
+            "plan": [plan.route, plan.source, plan.comparison] if plan else None,
         }  # fmt: skip
+        if owner:
+            key["owner"] = owner
         if use_cache and (stored := self.cache.get("answer", key, scope=principal.scope_key)):
             trace = [
                 step.model_copy(update={"ms": 0.0, "cache_hit": True, "detail": {**step.detail, "computed_ms": step.ms}})
@@ -372,12 +437,12 @@ class Pipeline:
             return QueryResponse(
                 answer=Answer.model_validate(stored["answer"]), retrieval=RetrievalResult.model_validate(stored["retrieval"]),
                 trace=[TraceStep(stage="answer_cache", ms=elapsed, cache_hit=True), *trace],
-                answer_cache_hit=True, total_ms=elapsed,
+                answer_cache_hit=True, total_ms=elapsed, intent=intent,
             )  # fmt: skip
         with collect_usage() as usage:
-            result = self.retriever.retrieve(question, principal, mode, top_k, use_cache)
+            result = self.retriever.retrieve(question, principal, mode, top_k, use_cache, intent=plan, owner=owner)
             generating = time.perf_counter()
-            answer = self.generator.answer(result, principal)
+            answer = self.generator.answer(result, principal, plan)
             generated_ms = (time.perf_counter() - generating) * 1000
         trace = [
             *result.trace,
@@ -394,12 +459,28 @@ class Pipeline:
                 "answer": answer.model_dump(mode="json"), "retrieval": result.model_dump(mode="json"),
                 "trace": [step.model_dump(mode="json") for step in trace], "_llm": bool(usage),
             }  # fmt: skip
-            self.cache.put("answer", key, value, scope=principal.scope_key, ttl=self.settings.answer_ttl_s)
+            self.cache.put("answer", key, value, scope=principal.scope_key, ttl=self.settings.answer_ttl_s,
+                           deps=[f"user:{owner}"] if owner else [])  # fmt: skip
         return QueryResponse(
-            answer=answer, retrieval=result, trace=trace, usage=usage, total_ms=(time.perf_counter() - started) * 1000
+            answer=answer,
+            retrieval=result,
+            trace=trace,
+            usage=usage,
+            intent=intent,
+            total_ms=(time.perf_counter() - started) * 1000,
         )
 
     # ---------- ingest helpers ----------
+    @staticmethod
+    def _answers_cite(con: sqlite3.Connection, document_id: str, chunk_ids: Iterable[str]) -> bool:
+        """Does a stored conversation show text from one of these passages?"""
+        rows = con.execute(
+            "SELECT 1 FROM turns t JOIN turn_documents d ON d.turn_id=t.id WHERE d.document_id=? AND EXISTS"
+            "(SELECT 1 FROM json_each(?) WHERE instr(t.answer_json, value)) LIMIT 1",
+            (document_id, json.dumps(list(chunk_ids))),
+        )
+        return rows.fetchone() is not None
+
     def _extract(self, run: _Run, stage: str, extract: Callable[..., tuple[T, bool]], *columns: list) -> list[T]:
         results, hits = [], 0
         with run.stage(stage), ThreadPoolExecutor(_LLM_WORKERS if self.llm else 1) as pool:
@@ -492,9 +573,7 @@ class Pipeline:
                     for digest in hashes:
                         if not con.execute(f"SELECT 1 FROM {table} WHERE sha256=? LIMIT 1", (digest,)).fetchone():
                             self.cache.invalidate(f"sha:{digest}")
-            for path in (self.settings.db_path, self.settings.cache_path):  # the write-ahead logs still hold removed text
-                with closing(sqlite3.connect(path, timeout=1)) as con:
-                    con.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            empty_logs(self.settings)
         except sqlite3.Error as exc:
             log.error("cache cleanup failed: %s", describe(exc))
 

@@ -210,13 +210,13 @@ def abstention(abstained: Sequence[bool], answerable: Sequence[bool]) -> dict[st
     }
 
 
-def _plain(answer: str) -> str:
+def without_markers(answer: str) -> str:
     return re.sub(r"\[\d{1,2}(?:, ?\d{1,2})*\]", " ", answer)  # citation markers are not answer words
 
 
 def answer_containment(answer: str, gold: Sequence[Sequence[str]]) -> float:
     """Share of the required items of which any alias occurs. Bare yes/no only counts as the first word."""
-    text = _plain(answer)
+    text = without_markers(answer)
     first = normalise(text).split(" ")[0]
     found = sum(
         any(first == normalise(a) if normalise(a) in ("yes", "no") else contains(text, a) for a in aliases) for aliases in gold
@@ -230,13 +230,13 @@ def _answer_words(text: str) -> list[str]:
 
 def exact_match(answer: str, gold: Sequence[Sequence[str]]) -> float:
     """Only defined for questions with one required item; longer lists are scored by containment."""
-    return float(len(gold) == 1 and any(_answer_words(_plain(answer)) == _answer_words(alias) for alias in gold[0]))
+    return float(len(gold) == 1 and any(_answer_words(without_markers(answer)) == _answer_words(alias) for alias in gold[0]))
 
 
 def token_f1(answer: str, gold: Sequence[Sequence[str]]) -> float:
     """SQuAD-style word overlap with the best alias; the items of a list answer are joined by their first alias."""
     options = gold[0] if len(gold) == 1 else [" ".join(aliases[0] for aliases in gold)]
-    words = Counter(_answer_words(_plain(answer)))
+    words = Counter(_answer_words(without_markers(answer)))
     best = 0.0
     for option in options:
         target = Counter(_answer_words(option))
@@ -267,6 +267,21 @@ def citation_prf(
 
 
 # ---------- statistics ----------
+def cluster_bootstrap(
+    a: Sequence[float], b: Sequence[float], clusters: Sequence[Hashable], *, samples: int = 10_000, seed: int = 0
+) -> dict[str, float]:
+    """As paired_bootstrap, but resamples whole clusters, because turns of one conversation are not independent."""
+    differences = defaultdict(list)
+    for x, y, cluster in zip(a, b, clusters, strict=True):
+        differences[cluster].append(x - y)
+    if not differences:
+        raise ValueError("no paired observations")
+    sums, sizes = (np.asarray([f(row) for row in differences.values()], float) for f in (sum, len))
+    chosen = np.random.default_rng(seed).integers(0, len(sums), (samples, len(sums)))
+    low, high = np.percentile(sums[chosen].sum(axis=1) / sizes[chosen].sum(axis=1), [2.5, 97.5])
+    return {"difference": float(sums.sum() / sizes.sum()), "low": float(low), "high": float(high)}
+
+
 def paired_bootstrap(a: Sequence[float], b: Sequence[float], *, samples: int = 10_000, seed: int = 0) -> dict[str, float]:
     """Mean of a - b with a 95% percentile interval over resampled questions."""
     differences = np.asarray(a, float) - np.asarray(b, float)

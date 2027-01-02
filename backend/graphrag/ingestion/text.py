@@ -11,6 +11,8 @@ from ..interfaces import IngestError
 from ..models import Block
 
 DOCUMENT_TIMEOUT_S = 900  # wall time for one document, all steps together
+MAX_BLOCKS = 200_000  # each costs the server about 1 KB whatever its length
+_TOO_MUCH = "The document contains more text than the limit allows."
 
 _NEWLINES = re.compile("\r\n|[\r\x0b\x0c\x85\u2028\u2029]")
 _MONTHS = "january february march april may june july august september october november december".split()
@@ -75,11 +77,25 @@ class Out:
         text = text.strip("\n").rstrip() if kind == "code" else text.strip()
         if not text:
             return
-        self._left -= len(text)
-        if self._left < 0:
-            raise IngestError("The document contains more text than the limit allows.")
         section = " ".join(clean(section).split())[:300] if section else None
-        self.blocks.append(Block(text=text, kind=kind, page=page, section=section or None))
+        self._append(Block(text=text, kind=kind, page=page, section=section or None))
+
+    def accept(self, block: Block) -> None:
+        """Take a block the parsing child made with `add`, under the same limits. It is refused, not cleaned again:
+        a second pass would trim a section that was cut after a space."""
+        self.seconds_left()
+        text, section = block.text, block.section
+        trimmed = text.strip("\n").rstrip() if block.kind == "code" else text.strip()
+        broken = section and (len(section) > 300 or "\n" in section or "\t" in section or clean(section) != section)
+        if not text or text != trimmed or clean(text) != text or broken:
+            raise IngestError("The file could not be parsed; it may be corrupt or unsupported.")
+        self._append(block)
+
+    def _append(self, block: Block) -> None:
+        self._left -= len(block.text)
+        if self._left < 0 or len(self.blocks) >= MAX_BLOCKS:
+            raise IngestError(_TOO_MUCH)
+        self.blocks.append(block)
 
     def paragraphs(self, text: str, kind: str = "text", page: int | None = None, section: str | None = None) -> None:
         for part in re.split(r"\n[ \t]*\n", _NEWLINES.sub("\n", text)):
@@ -111,7 +127,7 @@ class Out:
             lines.append("; ".join(f"{h}: {v}" for h, v in zip(header, cells, strict=False) if v))
             size += len(lines[-1])
             if size > self._left:
-                raise IngestError("The document contains more text than the limit allows.")
+                raise IngestError(_TOO_MUCH)
         if header:
             self.add("\n".join(["Columns: " + "; ".join(header), *lines]), "table", page, section)
 

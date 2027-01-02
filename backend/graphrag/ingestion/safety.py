@@ -1,5 +1,5 @@
 """Checks on raw bytes, run before any parser sees them: extension allowlist, signature, zip limits. Nothing here decodes
-an image or a PDF: that happens only in the parsing child (pdf.py)."""
+an image or a PDF: that happens only in the parsing child (child.py)."""
 
 from __future__ import annotations
 
@@ -16,6 +16,8 @@ from ..interfaces import IngestError
 MAX_ENTRIES = 2000
 MAX_INFLATED = 200 * 1024 * 1024
 MAX_RATIO = 100
+MAX_NAMES = 10_000  # distinct element and attribute names in one part; expat keeps every one in memory
+MAX_TYPES = 1024 * 1024  # [Content_Types].xml is the one part the server builds a tree from
 
 CODE_EXTENSIONS = frozenset(
     "py js jsx mjs ts tsx java kt go rs c h cc cpp hpp cs rb php swift scala sh sql r lua dart css scss vue svelte "
@@ -125,6 +127,8 @@ def check_ooxml(data: bytes, kind: str) -> None:
             for entry in entries:
                 _check_name(entry)
             total = _inspect(archive, archive.getinfo("[Content_Types].xml"), True, 0)
+            if total > MAX_TYPES:
+                raise IngestError("The file expands too much to be processed safely.")
             types = ElementTree.fromstring(archive.read("[Content_Types].xml"), forbid_dtd=True)
             xml_ext, xml_parts = {"xml", "rels"}, set()
             for item in types:
@@ -165,6 +169,7 @@ def _inspect(archive: zipfile.ZipFile, entry: zipfile.ZipInfo, is_xml: bool, tot
                 if is_xml or looks_xml:
                     parser = expat.ParserCreate()
                     parser.StartDoctypeDeclHandler = _forbid_dtd
+                    parser.StartElementHandler = _count_names()
             size += len(block)
             total += len(block)
             if total > MAX_INFLATED or (size > 1 << 20 and size > MAX_RATIO * max(entry.compress_size, 1)):
@@ -176,6 +181,18 @@ def _inspect(archive: zipfile.ZipFile, entry: zipfile.ZipInfo, is_xml: bool, tot
 
 def _forbid_dtd(*_: object) -> None:
     raise IngestError("XML with a DTD or entity declarations is not allowed.")
+
+
+def _count_names():
+    names: set[str] = set()
+
+    def start(name: str, attributes: dict[str, str]) -> None:
+        names.add(name)
+        names.update(attributes)
+        if len(names) > MAX_NAMES:
+            raise IngestError("The file expands too much to be processed safely.")
+
+    return start
 
 
 def _feed(parser, block: bytes, final: bool, strict: bool):

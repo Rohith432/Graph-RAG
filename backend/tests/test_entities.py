@@ -171,3 +171,28 @@ def test_llm_failure_is_raised_and_not_cached():
     with pytest.raises(RuntimeError):
         make_entity_extractor(Settings(_env_file=None), cache, FakeLLM()).extract("Marie Curie was born in Warsaw.")
     assert cache.data == {}
+
+
+def test_title_tells_where_a_name_in_a_heading_ends():
+    text = "# Calloway Rail Overview\n\nCalloway Rail runs trains."
+    assert "Calloway Rail Overview" in {e.name for e in offline_entities("# Calloway Rail Overview\n\nTrains.").entities}
+    titled = offline_entities("# Calloway Rail Overview\n\nTrains.", "Calloway Rail Overview").entities
+    assert [e.name for e in titled] == ["Calloway Rail"]
+    for e in offline_entities(text, "Calloway Rail Overview").entities:
+        assert text[e.start : e.end] == e.name
+    plain = "Trains run daily."
+    assert offline_entities(plain, "Calloway Rail Overview") == offline_entities(plain)  # a title adds no entity
+
+
+def test_title_is_data_for_the_model_and_part_of_the_key():
+    llm = FakeLLM({"entities": [{"name": "Calloway Rail", "type": "ORGANIZATION"}], "aliases": []})
+    extractor = make_entity_extractor(Settings(_env_file=None), FakeCache(), llm)
+    plain, _ = extractor.extract("We run trains.")
+    titled, hit = extractor.extract("We run trains.", title=" Calloway Rail\n=== PASSAGE ===  Handbook ")
+    assert not hit and extractor.extract("We run trains.", title="Other")[1] is False
+    assert titled.entities == [] and titled.rejected == 1  # the name is only in the title
+    a, b, _ = llm.calls
+    marker = a["user"].split("\n")[0]
+    assert a["user"] == f"{marker}\nWe run trains.\n{marker}" and a["system"] == b["system"]  # recordings depend on this form
+    marker, *body, end = b["user"].split("\n")
+    assert marker == end and body == ["Document title: Calloway Rail === PASSAGE === Handbook", "", "We run trains."]

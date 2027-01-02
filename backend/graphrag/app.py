@@ -5,8 +5,19 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .config import Settings
+from .conversation.service import ChatService
 from .db import Database
-from .interfaces import LLM, Cache, Embedder, Generator, GraphStore, Parser, Retriever
+from .interfaces import (
+    LLM,
+    Cache,
+    ConversationStore,
+    Embedder,
+    Generator,
+    GraphStore,
+    IntentClassifier,
+    Parser,
+    Retriever,
+)  # fmt: skip
 from .jobs import JobRunner
 from .pipeline import Extractors, Pipeline
 
@@ -23,7 +34,10 @@ class Services:
     graph: GraphStore
     retriever: Retriever
     generator: Generator
+    intents: IntentClassifier
+    conversations: ConversationStore
     pipeline: Pipeline
+    chat: ChatService
     jobs: JobRunner
 
 
@@ -59,8 +73,17 @@ def build(settings: Settings) -> Services:
 
 
 def assemble(settings: Settings, **parts) -> Services:
-    """Wire the modules together; tests pass stubs here."""
+    """Wire the modules together; tests pass stubs here. The conversation parts are built when they are not given."""
+    from .conversation.intent import make_intent_classifier
+    from .conversation.rewrite import make_rewriter
+    from .conversation.store import SqliteConversationStore
+
+    llm = parts["llm"]
+    rewriter = parts.pop("rewriter", None) or make_rewriter(settings, llm, parts["graph"], parts["retriever"])
+    parts.setdefault("intents", make_intent_classifier(settings, llm))
+    parts.setdefault("conversations", SqliteConversationStore(parts["db"], settings))
     pipeline = Pipeline(settings, **parts)
     return Services(
-        settings=settings, pipeline=pipeline, jobs=JobRunner(pipeline.jobs, pipeline.run, pipeline.settle_graph), **parts
-    )
+        settings=settings, pipeline=pipeline, chat=ChatService(settings, pipeline, rewriter),
+        jobs=JobRunner(pipeline.jobs, pipeline.run, pipeline.idle), **parts,
+    )  # fmt: skip

@@ -1,11 +1,14 @@
 """Ingestion: every format, hostile inputs, the sandbox and chunk id stability. All fixtures are built here."""
 
+import contextlib
 import io
 import json
 import os
 import shutil
 import subprocess
 import sys
+import time
+import tracemalloc
 import zipfile
 
 import docx
@@ -13,7 +16,9 @@ import openpyxl
 import pptx
 import pytest
 from graphrag.config import Settings
-from graphrag.ingestion import IngestError, make_parser, pdf, safety, sandbox
+from graphrag.ingestion import IngestError, child, make_parser, safety, sandbox, textual
+from graphrag.ingestion.parser import IN_PROCESS_BYTES
+from graphrag.ingestion.text import Out
 from graphrag.models import Block, ParsedDocument
 from PIL import Image, ImageDraw, ImageFont
 from reportlab.lib import colors
@@ -182,7 +187,7 @@ def test_child_output_is_not_trusted(tmp_path, monkeypatch):
         lambda work: os.truncate(os.open(f"{work}/result.json", os.O_CREAT | os.O_WRONLY), 1 << 30),
         lambda work: open(f"{work}/result.json", "w").write('{"scans": [1]}'),
     ):
-        monkeypatch.setattr(pdf.sandbox, "run", lambda argv, work, *a, leave=leave, **k: leave(work))
+        monkeypatch.setattr(child.sandbox, "run", lambda argv, work, *a, leave=leave, **k: leave(work))
         fails(tmp_path, "a.png", data, "could not be parsed")
 
 
@@ -195,15 +200,15 @@ def test_parsing_child_reads_only_code(tmp_path):
     probe = f"""
 import os, sys
 sys.path[:0] = sys.argv[1:]
-import graphrag.ingestion.pdf
+import graphrag.ingestion.child
 out = []
 for path in ({str(tmp_path / "canary")!r}, {repo!r} + "/pyproject.toml", {repo!r} + "/data", "/root/.bashrc"):
     try: os.listdir(path) if path.endswith("data") else open(path).read(); out.append(path)
     except OSError: pass
 open("result", "w").write(",".join(out) or "confined")
 """
-    argv = [*pdf._CHILD[:-1], probe, *pdf._IMPORTS]
-    sandbox.run(argv, str(work), 30, memory_mb=pdf.PARSE_MEMORY_MB, readable=(sys.base_prefix, *pdf._IMPORTS))
+    argv = [*child._CHILD[:-1], probe, *child._IMPORTS]
+    sandbox.run(argv, str(work), 30, memory_mb=child.PARSE_MEMORY_MB, readable=(sys.base_prefix, *child._IMPORTS))
     assert (work / "result").read_text() == "confined"
 
 
@@ -428,3 +433,41 @@ def test_chunking_rules():
     twins = chunk(Block(text="Same.", section="a"), Block(text="Same.", section="b"))
     assert twins[0].sha256 == twins[1].sha256 and twins[0].id != twins[1].id
     assert all(len(c.text) <= 2000 for c in chunk(Block(text="x" * 10_000)))
+
+
+def test_small_plain_text_stays_in_the_server_and_everything_else_does_not(tmp_path, monkeypatch):
+    def refuse(*a, **k):
+        raise IngestError("a child was started")
+
+    monkeypatch.setattr(child.sandbox, "run", refuse)
+    run(tmp_path, "a.txt", "Short.")
+    run(tmp_path, "a.md", "# Short")
+    fails(tmp_path, "a.txt", "word " * 2000, "child was started")
+    for name, data in (("a.csv", "a\n1"), ("a.html", "<p>x"), ("a.xml", "<a/>"), ("a.json", "1"), ("a.py", "x = 1")):
+        fails(tmp_path, name, data, "child was started")
+    fails(tmp_path, "a.docx", docx_bytes(), "child was started")
+
+
+def test_in_process_text_uses_bounded_memory_and_time(tmp_path):
+    """The worst shapes found at the size limit: a wide table header repeated per row, many tiny blocks, backtracking."""
+    size = IN_PROCESS_BYTES
+    shapes = ["h" * (size // 2) + "|b\n--|--\n" + "x|\n" * (size // 6), "a\n\n" * (size // 3), "[" * size, "**a " * (size // 4)]
+    for text in shapes:
+        tracemalloc.start()
+        started = time.perf_counter()
+        with contextlib.suppress(IngestError):  # the wide table ends at the text limit
+            textual.parse_markdown(text.encode(), Out(5_000_000))
+        peak = tracemalloc.get_traced_memory()[1]
+        tracemalloc.stop()
+        assert time.perf_counter() - started < 3 and peak < 50 << 20
+
+
+def test_block_limits_apply_to_what_the_child_returns():
+    out = Out(10)
+    for block in (Block(text=" padded "), Block(text="x", section="two\nlines"), Block(text="z\x00")):
+        with pytest.raises(IngestError, match="could not be parsed"):
+            out.accept(block)
+    out.accept(Block(text="fine", section="cut after a space "))
+    assert out.blocks[0].section.endswith(" ")
+    with pytest.raises(IngestError, match="more text"):
+        out.accept(Block(text="x" * 7))
