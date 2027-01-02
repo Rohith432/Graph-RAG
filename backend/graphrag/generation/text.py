@@ -15,10 +15,16 @@ STOP = frozenset(
     "what when where why how many much any some all each every other another such same own also only just very more most both "
     "please tell give list explain describe show me name say says said according document documents text source sources".split()
 )
+# Verbs that open a request with a capital: "Compare Acme and Zeta" names two things, not "Compare Acme".
+_REQUESTS = frozenset("compare contrast summarise summarize outline find count".split())
 _ABBREVIATION = re.compile(r"(?:\b(?:Mr|Mrs|Ms|Dr|Prof|Inc|Ltd|Co|Corp|No|St|vs|etc|approx|e\.g|i\.e)|\b[A-Z])\.$")
 _BREAK = re.compile(r"(?<=[.!?])[\"')\]”’]*\s+(?=[\"'(\[“‘]?[A-Z0-9])|\n\s*\n|\n(?=\s*(?:[-*•|#]|\d+[.)]\s))")
 DATE = re.compile(
     r"\b(?:1[5-9]|20)\d\d\b|\b(?:Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.? \d{1,2}\b|\b\d{1,2}/\d{1,2}/\d{2,4}\b"
+)
+DAY = re.compile(
+    r"\b(?:\d{1,2} )?(?:January|February|March|April|May|June|July|August|September|October|November|December)(?: \d{1,2},)? (?:1[5-9]|20)\d\d\b"
+    r"|\b(?:1[5-9]|20)\d\d(?:-\d\d){0,2}\b"
 )
 _NUMBER_WORDS = "one two three four five six seven eight nine ten eleven twelve twenty thirty forty fifty hundred thousand million billion dozen"
 NUMBER = re.compile(r"\d|\b(?:" + _NUMBER_WORDS.replace(" ", "|") + r")\b", re.I)
@@ -102,6 +108,7 @@ _PERIOD = re.compile(
 _CURRENT = frozenset(
     "now today current currently present presently early late former formerly previou previously once time".split()
 )
+_OFFICE = re.compile(r"C[A-Z]O")
 _HONORIFIC = frozenset("dr mr mrs ms prof professor sir dame".split())
 
 
@@ -139,17 +146,21 @@ def read_question(full: str, links: list[LinkedEntity]) -> Question:
     text = re.sub(r"\bin order to \w+", " ", text)  # a purpose, not a condition on the answer
     names = [m.group(1) for m in re.finditer(r"[\"“]([^\"”]{2,80})[\"”]", text)]
     for m in _NAME.finditer(text):
-        words = re.sub(r"['’]s\b", "", m.group()).rstrip(".'-").split()
-        # A capital at the start of a sentence says nothing about the word.
-        if m.start() == 0 or re.search(r"[.?!]\s+$", text[: m.start()]):
-            while words and (words[0].lower() in STOP or (len(words) == 1 and words[0][1:].islower())):
+        # "Acme's CEO" is the name Acme and a word for what is asked about it.
+        for n, part in enumerate(re.split(r"(?:['’]s|(?<=s)['’])\s+", m.group())):
+            words = re.sub(r"['’]s\b", "", part).rstrip(".'’-").split()
+            # A capital at the start of a sentence says nothing about the word.
+            if n == 0 and (m.start() == 0 or re.search(r"[.?!]\s+$", text[: m.start()])):
+                while words and (words[0].lower() in STOP | _REQUESTS or (len(words) == 1 and words[0][1:].islower())):
+                    words = words[1:]
+            # "CEO of Helios" names Helios; "CEO" is the relation asked for.
+            while words and (
+                words[0].lower().rstrip(".") in STOP | _HONORIFIC or intents_of(words[0]) or _OFFICE.fullmatch(words[0])
+            ):
                 words = words[1:]
-        # "CEO of Helios" names Helios; "CEO" is the relation asked for.
-        while words and (words[0].lower().rstrip(".") in STOP | _HONORIFIC or intents_of(words[0])):
-            words = words[1:]
-        words = [w for w in words if not re.fullmatch(r"(?:1[5-9]|20)\d\d", w)]  # a year is a time, not a name
-        if words:
-            names.append(" ".join(words))
+            words = [w for w in words if not re.fullmatch(r"(?:1[5-9]|20)\d\d", w)]  # a year is a time, not a name
+            if words:
+                names.append(" ".join(words))
     # Linked by similarity only is not proof that the question's name exists in the corpus.
     firm = [link for link in links if link.method != "embedding"]
     names = list(dict.fromkeys(names))

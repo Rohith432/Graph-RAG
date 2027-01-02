@@ -45,9 +45,10 @@ CREATE TABLE IF NOT EXISTS evidence(id TEXT PRIMARY KEY, assertion_id TEXT NOT N
 CREATE INDEX IF NOT EXISTS evidence_assertion ON evidence(assertion_id);
 CREATE INDEX IF NOT EXISTS evidence_doc ON evidence(document_id);
 CREATE INDEX IF NOT EXISTS evidence_chunk ON evidence(chunk_id);
-CREATE TABLE IF NOT EXISTS possible_same_as(a_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
-  b_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE, score REAL NOT NULL, reason TEXT NOT NULL, PRIMARY KEY(a_id, b_id));
-CREATE TABLE IF NOT EXISTS merge_log(entity_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
+CREATE TABLE IF NOT EXISTS possible_same_as(access_group TEXT NOT NULL, a_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
+  b_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE, score REAL NOT NULL, reason TEXT NOT NULL,
+  PRIMARY KEY(access_group, a_id, b_id));
+CREATE TABLE IF NOT EXISTS merge_log(access_group TEXT NOT NULL, entity_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
   surface TEXT NOT NULL, method TEXT NOT NULL, score REAL NOT NULL, reason TEXT NOT NULL);
 
 -- Communities are computed per permission scope from the graph that scope can see.
@@ -66,3 +67,18 @@ CREATE TABLE IF NOT EXISTS audit_log(id INTEGER PRIMARY KEY, ts TEXT NOT NULL, p
   object_id TEXT, outcome TEXT NOT NULL, count INTEGER); -- never text, quotes, questions or filenames
 CREATE TABLE IF NOT EXISTS principals(name TEXT PRIMARY KEY, token_sha256 TEXT NOT NULL UNIQUE, groups_json TEXT NOT NULL,
   is_admin INTEGER NOT NULL DEFAULT 0);
+
+-- Conversations belong to one principal. Stored answers are withheld when a document they rest on is deleted or out of reach.
+CREATE TABLE IF NOT EXISTS conversations(id TEXT PRIMARY KEY, principal TEXT NOT NULL, title TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS conversations_owner ON conversations(principal, updated_at);
+CREATE TABLE IF NOT EXISTS turns(id TEXT PRIMARY KEY, conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+  ordinal INTEGER NOT NULL, question TEXT NOT NULL, standalone TEXT NOT NULL, intent_json TEXT NOT NULL, rewrite_json TEXT,
+  focus_json TEXT NOT NULL DEFAULT '[]', answer_json TEXT, withheld TEXT, created_at TEXT NOT NULL,
+  UNIQUE(conversation_id, ordinal));
+-- No foreign key to documents on purpose: the row must outlive the document long enough to withhold the answer.
+CREATE TABLE IF NOT EXISTS turn_documents(turn_id TEXT NOT NULL REFERENCES turns(id) ON DELETE CASCADE, document_id TEXT NOT NULL,
+  PRIMARY KEY(turn_id, document_id));
+CREATE INDEX IF NOT EXISTS turn_documents_doc ON turn_documents(document_id);
+CREATE TABLE IF NOT EXISTS user_facts(id TEXT PRIMARY KEY, principal TEXT NOT NULL, text TEXT NOT NULL, created_at TEXT NOT NULL, expires_at TEXT);
+CREATE INDEX IF NOT EXISTS user_facts_owner ON user_facts(principal);

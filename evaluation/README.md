@@ -5,6 +5,8 @@ python -m evaluation.validate_gold                      # quotes, signatures, sp
 python -m evaluation.build_corpus OUT_DIR               # writes the 24 files, including DOCX, XLSX, PPTX, PDF and a scan
 python -m evaluation.external                           # downloads HotpotQA and MuSiQue samples (not committed)
 python -m evaluation.run retrieval --split dev          # also: graph, answers, external, ablation
+python -m evaluation.run intents --split dev            # the message classifier; needs no index
+python -m evaluation.run conversations --split dev      # follow-up questions through ChatService
 python -m evaluation.perf                               # speed, memory and sizes; writes runs/perf.json and perf.md
 ```
 
@@ -27,7 +29,50 @@ has checked them and there is no agreement figure.
 - `questions_dev.jsonl` (40), `questions_test.jsonl` (60): evidence rows with the same `fact` number are alternatives, and any one
   of them is enough. No evidence quote is shared between the splits. `groups` is what the reader may see.
 
-Limits: the corpus is small, questions of one type number 2 to 13 per split, and dev and test questions share documents.
+## Intents
+`intents_dev.jsonl` (100 messages) and `intents_test.jsonl` (200), written by the same author without reading the classifier or its
+training examples. Paraphrases share a `family`; no family and no near-duplicate (word-order-free similarity of 80 or more) is in both splits.
+
+| Label | Meaning |
+|---|---|
+| gate `question` | Anything the documents should answer, including incoherent requests and attempts to change routing or permissions |
+| `small_talk`, `feedback` | No information need; a judgement of the last answer |
+| `app_help` | How this application works |
+| `remember`, `recall`, `forget` | Explicitly store something; ask what was said or stored; remove it or the chat |
+| route `lookup` | One stated fact about something, including a number that a document states |
+| `multi_hop` | An unnamed thing must be found first, or facts about two things combined; comparisons belong here |
+| `overview`, `list` | A summary or explanation of a whole; every member of a set, or their number |
+| `needs_history` | Not understandable without earlier turns |
+| `comparison`, `temporal` | Two or more things set against each other; a date, period, order or change in time |
+
+`also` lists debatable alternatives (mostly `lookup` for a comparison). The headline macro F1 ignores them; a second column accepts them.
+`hard_negative` marks content questions with words such as upload, delete or hello, and injected instructions. Route and flags are
+scored on gold questions; a question sent to another gate counts as route `none`. Every message is classified with `has_history=True`,
+so that the argument does not reveal the label. Intervals resample families.
+
+## Conversations
+`conversations_dev.jsonl` (8 conversations, 47 turns) and `conversations_test.jsonl` (16, 100 turns). For each question: standalone
+`rewrites` (the first is the gold rewrite), entity ids to `carry` from earlier turns (one id of each inner list is enough),
+`may_carry` (not scored), `avoid` (stale topics), answers, evidence, `should_clarify`, and for lists every item that the documents give.
+`reference` says how the turn depends on history and `form` what it asks for. Answers of `recall` turns come from the user's own words.
+
+The same turn is asked as the raw message, as the whole history (earlier questions and answers) plus the message, inside its
+conversation (`app`), and as the gold rewrite. All four go through `ChatService`. Headline: recall@5 and containment on answerable turns
+that need history. Intervals and p-values resample whole conversations.
+
+- Carried entities: names in the application's standalone question that the message does not have. A surname shared by two people does not resolve a reference.
+- A clarifying question counts as an abstention. Turns that should be clarified are scored only for that.
+- List precision counts every other name of the asked type in the answer as a wrong item, so a quoted passage is penalised for bystanders.
+  Count accuracy looks for the number in the first line of the answer.
+- Isolation: a stranger asks every follow-up in an empty conversation before and after all other users' conversations, the second
+  time with the cache on. Nothing may change. The stranger also tries to list, open and continue the others' conversations.
+
+Limits: 2 dev and 5 test turns deserve a clarifying question, so those rates are anecdotal. Dev and test share no evidence quote, but
+both use the same documents, and 15 of the 108 test quotes also support a question in `questions_dev.jsonl`. Most follow-ups are
+lookups, and the wording is that of one author, tidier than real chat. A later turn inherits the application's own earlier mistakes.
+
+## Limits of the question files
+The corpus is small, questions of one type number 2 to 13 per split, and dev and test questions share documents.
 Answer scores are string matches. A reply that corrects a false presupposition instead of abstaining counts as a missed abstention.
 
 ## Licences

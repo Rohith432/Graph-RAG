@@ -5,8 +5,8 @@ venv/
 node_modules/
 frontend/dist/
 .env
-data/
-models/
+/data/
+/models/
 *.db
 *.db-wal
 *.db-shm

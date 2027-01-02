@@ -528,9 +528,10 @@ def test_incremental_equals_full_rebuild(sequence):
         assert incremental.tables() == fresh.tables()
         assert incremental.view(AB) == fresh.view(AB)
         assert incremental.store.validate() == []
-        # The stored status and confidence are those of a reader who sees everything.
-        stored = {r[0]: (r[10], r[11]) for r in incremental.tables()["assertions"]}
-        assert stored == {a.id: (a.status, a.confidence) for a in incremental.store.assertions(AB)}
+        if len({group for _, group, _ in final.values()}) < 2:
+            # The stored status and confidence are those of a reader of the whole group.
+            stored = {r[0]: (r[10], r[11]) for r in incremental.tables()["assertions"]}
+            assert stored == {a.id: (a.status, a.confidence) for a in incremental.store.assertions(AB)}
 
 
 # ---------- permissions ----------
@@ -572,20 +573,141 @@ def test_two_groups_do_not_leak(world):
     assert store.projection(nobody).chunk_ids == []
 
 
-@settings(max_examples=40, deadline=None, suppress_health_check=[HealthCheck.too_slow, HealthCheck.data_too_large])
-@given(st.lists(documents(False), min_size=1, max_size=2), st.lists(documents(False), min_size=1, max_size=2))
-def test_hidden_documents_change_nothing_visible(visible, hidden):
-    """With exact resolution a scope reads exactly what a database without the hidden documents would give."""
+def everything(store, groups):
+    """All a reader can get, with ids."""
+    projection = store.projection(groups)
+    entities = store.entities(groups)
+    seeds = {e: 1.0 for e in sorted(entities)[:1]}
+    return {
+        "entities": entities,
+        "mentions": {e: store.mentions(e, groups) for e in entities},
+        "same_as": {e: store.possible_same_as(e, groups) for e in entities},
+        "assertions": {a.id: a for a in store.assertions(groups)},
+        "conflicts": store.conflicts(groups),
+        "communities": store.communities(groups),
+        "projection": (
+            projection.entity_ids,
+            projection.chunk_ids,
+            {e: (projection.neighbors(e), projection.entity_chunks(e)) for e in entities},
+            projection.ppr(seeds, {}, 0.5),
+        ),
+        "neighborhood": {e: store.neighborhood(e, groups, depth=2) for e in entities},
+    }
+
+
+corpora = st.lists(
+    st.tuples(
+        documents(),
+        pairs_of_names,
+        st.sampled_from("abc"),
+        # Extractors disagree about a type, so the majority depends on which documents are counted.
+        st.fixed_dictionaries({}, optional={"Atlas": st.just("ORGANIZATION"), "NLP": st.just("CONCEPT")}),
+    ),
+    min_size=2,
+    max_size=7,
+)
+
+
+@settings(max_examples=60, deadline=None, suppress_health_check=[HealthCheck.too_slow, HealthCheck.data_too_large])
+@given(corpora, st.sampled_from([A, B, AB]), st.randoms(use_true_random=False))
+def test_hidden_documents_change_nothing_visible(corpus, groups, rnd):
+    """A reader gets exactly what a database without the other groups' documents gives, ids included."""
     with tempfile.TemporaryDirectory() as one, tempfile.TemporaryDirectory() as two:
-        mixed, alone = World(Path(one), resolution="exact"), World(Path(two), resolution="exact")
-        for i, items in enumerate(visible):
-            mixed.put(f"v{i}", items, "a", rebuild=False)
-            alone.put(f"v{i}", items, "a", rebuild=False)
-        for i, items in enumerate(hidden):
-            mixed.put(f"h{i}", items, "b", rebuild=False)
-        mixed.rebuild()
+        mixed, alone = World(Path(one)), World(Path(two))
+        docs = [(f"d{i}", items, group, aliases, types) for i, (items, aliases, group, types) in enumerate(corpus)]
+        for doc, items, group, aliases, types in docs:
+            if group in groups:
+                alone.put(doc, items, group, aliases=aliases, types=types, rebuild=False)
         alone.rebuild()
-        assert mixed.view(A) == alone.view(A)
+        expected = everything(alone.store, groups)
+        for doc, items, group, aliases, types in rnd.sample(docs, len(docs)):
+            mixed.put(doc, items, group, aliases=aliases, types=types, rebuild=False)
+        mixed.rebuild()
+        assert everything(mixed.store, groups) == expected
+        assert mixed.store.validate() == []
+        for doc, _, group, _, _ in docs:
+            if group not in groups:
+                mixed.delete(doc)
+                assert everything(mixed.store, groups) == expected
+
+
+def test_a_hidden_alias_type_or_date_does_not_reach_another_group(world):
+    """The three ways a hidden document used to matter, and what a reader of both groups sees instead."""
+    nlp, full = "NLP", "Natural Language Processing"
+    world.put("a0", [nlp])
+    world.put("a1", [full, "Atlas", rel("Acme", "HAS_CEO", "Bob Stone", valid_from="2001", valid_to="2004")])
+    before = everything(world.store, A)
+    world.put(
+        "b1",
+        ["Atlas", "Atlas", rel("Acme", "HAS_CEO", "Bob Stone", valid_from="2010")],
+        group="b",
+        aliases=[(full, nlp)],
+        types={"Atlas": "ORGANIZATION"},
+    )
+    assert everything(world.store, A) == before
+    both = world.store.entities(AB).values()
+    # The mention of NLP in each group stays with the entity its own group chose.
+    assert sorted((e.name, e.aliases, e.mention_count) for e in both if e.type == "TECHNOLOGY") == [
+        (nlp, [], 1),
+        (full, [nlp], 3),  # one in a1, two in b1
+    ]
+    assert sorted(e.type for e in both if e.name == "Atlas") == ["ORGANIZATION", "PRODUCT"]
+    # One term in each group: only the reader of both sees two.
+    assert [(a.valid_from, a.valid_to) for a in world.store.assertions(A)] == [("2001", "2004")]
+    assert [(a.valid_from, a.valid_to) for a in world.store.assertions(B)] == [("2010", None)]
+    terms = world.store.assertions(AB)
+    assert sorted((a.valid_from, a.valid_to, a.status, [e.document_id for e in a.evidence]) for a in terms) == [
+        ("2001", "2004", "active", ["a1"]),
+        ("2010", None, "active", ["b1"]),
+    ]
+    assert all(e.assertion_id == a.id for a in terms for e in a.evidence)
+    assert world.store.assertions(AB, ids={terms[0].id}) == [terms[0]]
+
+
+def test_the_same_fact_in_two_groups_is_one_assertion(world):
+    world.put("a1", [rel("Acme", "USES", "Atlas"), rel("Acme", "HAS_CEO", "Bob Stone", valid_from="2001")])
+    world.put("b1", [rel("Acme", "USES", "Atlas"), rel("Acme", "HAS_CEO", "Bob Stone")], group="b")
+    seen = [{a.id: a.support for a in world.store.assertions(groups)} for groups in (A, B, AB)]
+    assert seen[0].keys() == seen[1].keys() == seen[2].keys()
+    assert [set(s.values()) for s in seen] == [{1}, {1}, {2}]
+
+
+def test_hidden_suggestions_stay_hidden(world):
+    """Both groups see both names; only group b has the document that makes them a candidate pair."""
+    world.embedder.semantic = False
+    world.put("a1", ["Ada Lovelace"])
+    world.put("a2", ["Lovelace"])
+    acme, full = "Acme", "Acme Turbines"
+    world.put("a3", [full])
+    world.put("a4", [acme])
+    world.put("b1", [full, acme], group="b")
+    world.put("b2", [acme], group="b")
+    first, second = world.one("Lovelace", A).id, world.one(acme, A).id
+    assert [x["entity"].name for x in world.store.possible_same_as(first, A)] == ["Ada Lovelace"]
+    assert world.store.possible_same_as(second, A) == []
+    assert [x["entity"].name for x in world.store.possible_same_as(second, B)] == [full]
+    assert [x["entity"].name for x in world.store.possible_same_as(second, AB)] == [full]
+
+
+def test_a_database_of_older_rules_is_derived_again_when_opened(world):
+    world.put("a1", ["NLP"])
+    world.put("a2", [rel("Acme", "USES", "Natural Language Processing")])
+    world.put("b1", [], group="b", aliases=[("Natural Language Processing", "NLP")])
+    expected, version = world.tables(), world.db.index_version()
+    with world.db.write() as con:  # the tables and the kind of content that version 1 wrote
+        con.execute("DELETE FROM meta WHERE key='graph_rules'")
+        for table in ("possible_same_as", "merge_log"):
+            con.execute(f"DROP TABLE {table}")
+        con.execute("CREATE TABLE possible_same_as(a_id TEXT, b_id TEXT, score REAL, reason TEXT, PRIMARY KEY(a_id, b_id))")
+        con.execute("CREATE TABLE merge_log(entity_id TEXT, surface TEXT, method TEXT, score REAL, reason TEXT)")
+        old, new = (con.execute("SELECT id FROM entities WHERE name=?", (n,)).fetchone()[0] for n in ("NLP", "Acme"))
+        con.execute("UPDATE mentions SET entity_id=? WHERE entity_id=?", (new, old))
+        con.execute("DELETE FROM entities WHERE id=?", (old,))
+    assert world.tables() != expected
+    reopened = SqliteGraphStore(world.db, world.embedder, world.cache)
+    assert world.tables() == expected and world.db.index_version() == version + 1 and reopened.validate() == []
+    SqliteGraphStore(world.db, world.embedder, world.cache)
+    assert world.db.index_version() == version + 1  # once
 
 
 def test_group_names_cannot_collide(world):
@@ -780,3 +902,49 @@ def test_llm_summaries_and_fallback(tmp_path):
     bad.put("d", [rel("Acme", "USES", "Atlas")])
     (c,) = bad.store.communities(A)
     assert c.summary_kind == "extractive" and bad.store.community_report["failed"] == 1
+
+
+# ---------- names that come from the document title ----------
+def we(world, doc, target, *, source="Acme", source_type="ORGANIZATION", mentions=("Acme",), group="a"):
+    """A document whose first chunk holds `mentions` and whose second says 'we use <target>'."""
+    world.put(doc, list(mentions), group)
+    text = f"We use {target}."
+    entity = {"name": target, "type": TYPES[target], "start": 7, "end": 7 + len(target), "confidence": 0.8}
+    r = rel(source, "USES", target, predicate="use", source_type=source_type, target_type=TYPES[target], quote=text, start=0,
+            end=len(text), title_endpoint="source")  # fmt: skip
+    with world.db.write() as con:
+        con.execute("INSERT INTO chunks(id,document_id,ordinal,text,sha256) VALUES(?,?,1,?,'s')", (f"{doc}#1", doc, text))
+        con.execute("INSERT INTO raw_extractions VALUES(?,?,?)", (
+            f"{doc}#1", json.dumps({"entities": [entity], "aliases": [], "extractor": "x"}), json.dumps({"relations": [r], "extractor": "x"})))  # fmt: skip
+        return world._finish(con, {doc})
+
+
+def test_a_title_name_needs_a_mention_in_the_same_document(world):
+    assert we(world, "d1", "Atlas")["dropped"]["relations"] == 0
+    (a,) = world.store.assertions(A)
+    (e,) = a.evidence
+    assert (a.subject, a.relation, a.object, e.origin, e.quote) == ("Acme", "USES", "Atlas", "title", "We use Atlas.")
+    assert world.store.validate() == [] and world.store.entity(a.subject_id, A).mention_count == 1  # no mention was invented
+    world.put("d1", ["Globex"])
+    for doc, kw in {"d2": {"mentions": ("Globex",)}, "d3": {"source_type": "PRODUCT"}}.items():  # elsewhere, or another type
+        world.put("d4", ["Acme"])
+        assert we(world, doc, "Atlas", **kw)["dropped"]["relations"] == 1
+        world.delete(doc)
+    assert world.store.assertions(A) == [] and world.store.validate() == []
+
+
+def test_a_title_name_resolves_within_its_group_and_shows_nothing_to_others(world):
+    we(world, "d1", "Atlas", source="Lovelace", source_type="PERSON", mentions=("Ada Lovelace", "Lovelace"))
+    before = world.view(A)
+    we(world, "d2", "NLP", group="b", mentions=("Acme",))
+    assert world.view(A) == before and [x.subject for x in world.store.assertions(A)] == ["Ada Lovelace"]
+    assert [x.subject for x in world.store.assertions(B)] == ["Acme"] and world.store.validate() == []
+
+
+def test_evidence_of_an_older_database_gets_an_origin(world):
+    world.put("d1", [rel("Acme", "USES", "Atlas")])
+    with world.db.write() as con:
+        con.execute("ALTER TABLE evidence DROP COLUMN origin")
+        con.execute("UPDATE meta SET value='2' WHERE key='graph_rules'")
+    store = SqliteGraphStore(world.db, world.embedder, world.cache)
+    assert [e.origin for a in store.assertions(A) for e in a.evidence] == ["text"] and store.validate() == []

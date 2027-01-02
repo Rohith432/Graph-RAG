@@ -42,7 +42,7 @@ export function Dialog({ title, onClose, children, variant = "side" }: { title: 
       aria-labelledby={heading}
       onCancel={(e) => {
         e.preventDefault();
-        onClose();
+        if (e.target === ref.current) onClose(); // React also passes on the event of a dialog opened from this one
       }}
       onClick={(e) => e.target === ref.current && onClose()}
     >
@@ -96,6 +96,7 @@ export function EvidenceItem({ e }: { e: Evidence }) {
           {e.document_title}
         </button>
         {where && `, ${where}`}
+        {e.origin === "title" && ". The name comes from the document title."}
       </figcaption>
     </figure>
   );

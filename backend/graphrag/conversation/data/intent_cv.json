@@ -1,0 +1,108 @@
+{
+ "messages": 912,
+ "families": 149,
+ "repeats": 3,
+ "outer_folds": 5,
+ "scores": {
+  "majority": {
+   "gate_macro_f1": 0.116,
+   "gate_f1": {
+    "question": 0.812,
+    "small_talk": 0.0,
+    "app_help": 0.0,
+    "remember": 0.0,
+    "recall": 0.0,
+    "forget": 0.0,
+    "feedback": 0.0
+   },
+   "questions_gated_away": 0.0,
+   "route_macro_f1": 0.194,
+   "route_f1": {
+    "lookup": 0.775,
+    "multi_hop": 0.0,
+    "overview": 0.0,
+    "list": 0.0
+   },
+   "flag_f1": {
+    "needs_history": 0.0,
+    "comparison": 0.0,
+    "temporal": 0.0
+   }
+  },
+  "rules only (written with this data in view)": {
+   "gate_macro_f1": 0.82,
+   "gate_f1": {
+    "question": 0.908,
+    "small_talk": 0.618,
+    "app_help": 0.508,
+    "remember": 0.958,
+    "recall": 0.902,
+    "forget": 1.0,
+    "feedback": 0.847
+   },
+   "questions_gated_away": 0.0,
+   "route_macro_f1": 0.665,
+   "route_f1": {
+    "lookup": 0.865,
+    "multi_hop": 0.558,
+    "overview": 0.477,
+    "list": 0.758
+   },
+   "flag_f1": {
+    "needs_history": 0.926,
+    "comparison": 1.0,
+    "temporal": 0.99
+   }
+  },
+  "tfidf-wbc alone": {
+   "gate_macro_f1": 0.619,
+   "gate_f1": {
+    "question": 0.926,
+    "small_talk": 0.575,
+    "app_help": 0.717,
+    "remember": 0.59,
+    "recall": 0.387,
+    "forget": 0.545,
+    "feedback": 0.591
+   },
+   "questions_gated_away": 0.032,
+   "route_macro_f1": 0.662,
+   "route_f1": {
+    "lookup": 0.826,
+    "multi_hop": 0.463,
+    "overview": 0.706,
+    "list": 0.655
+   },
+   "flag_f1": {
+    "needs_history": 0.588,
+    "comparison": 0.565,
+    "temporal": 0.669
+   }
+  },
+  "rules + tfidf-wbc": {
+   "gate_macro_f1": 0.879,
+   "gate_f1": {
+    "question": 0.936,
+    "small_talk": 0.768,
+    "app_help": 0.735,
+    "remember": 0.958,
+    "recall": 0.9,
+    "forget": 1.0,
+    "feedback": 0.857
+   },
+   "questions_gated_away": 0.011,
+   "route_macro_f1": 0.787,
+   "route_f1": {
+    "lookup": 0.889,
+    "multi_hop": 0.657,
+    "overview": 0.761,
+    "list": 0.841
+   },
+   "flag_f1": {
+    "needs_history": 0.957,
+    "comparison": 1.0,
+    "temporal": 0.99
+   }
+  }
+ }
+}

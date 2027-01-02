@@ -1,5 +1,7 @@
 """Entity resolution: a pure function of the multiset of raw mentions and stated aliases.
 
+It is run for one access group at a time, so "corpus" below means the documents of that group.
+
 Precision first. A false merge corrupts many answers, a false split is visible and fixable, so anything uncertain stays
 separate and is reported as a `Link` (stored as possible_same_as).
 

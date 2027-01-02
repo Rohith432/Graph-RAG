@@ -15,7 +15,7 @@ from fastapi.testclient import TestClient
 from graphrag import cli
 from graphrag.api import create_app
 from graphrag.llm import LLMError
-from graphrag.models import Principal
+from graphrag.models import Intent, Principal
 from graphrag.pipeline import clean_filename
 from graphrag.security.backup import backup, restore
 from graphrag.security.principals import LOCAL_ADMIN, Principals
@@ -155,9 +155,9 @@ def test_document_deleted_during_processing_stays_deleted(services, tmp_path):
     first = put(services, tmp_path, "a.txt", A_TEXT)
     original = services.extractors.relations.extract
 
-    def extract(text, entities):
+    def extract(text, entities, **title):
         delete(services, first.document_id)
-        return original(text, entities)
+        return original(text, entities, **title)
 
     services.extractors.relations.extract = extract
     job = put(services, tmp_path, "a.txt", B_TEXT)
@@ -182,6 +182,22 @@ def test_query_cache(services, tmp_path):
     for _ in range(2):
         with pytest.raises(LLMError):
             services.pipeline.query("gamma", who)
+
+
+def test_an_intent_from_a_model_is_paid_once(services):
+    calls = []
+
+    class Classifier:
+        fingerprint = "x"
+
+        def classify(self, message, *, has_history=False):
+            calls.append(message)
+            return Intent(source="llm" if message == "unsure" else "default", reason="llm")
+
+    services.pipeline.llm, services.pipeline.intents = object(), Classifier()
+    for message in ("unsure", "unsure", "failed", "failed"):
+        services.pipeline.classify(message)
+    assert services.pipeline.classify("unsure", has_history=True) and calls == ["unsure", "failed", "failed", "unsure"]
 
 
 def test_clean_filename():
@@ -225,10 +241,10 @@ def test_shutdown_returns_job_to_queue(services):
     entered, release = threading.Event(), threading.Event()
     original = services.extractors.entities.extract
 
-    def slow(text):
+    def slow(text, **title):
         entered.set()
         release.wait(5)
-        return original(text)
+        return original(text, **title)
 
     services.extractors.entities.extract = slow
     job = queue(services, A_TEXT)
@@ -282,6 +298,9 @@ ROUTES = [
     ("GET", "/api/entities/x"), ("GET", "/api/assertions/x"), ("GET", "/api/conflicts"), ("GET", "/api/communities"),
     ("GET", "/api/chunks/x"), ("POST", "/api/query"), ("GET", "/api/cache/stats"), ("GET", "/api/cache/entries"),
     ("DELETE", "/api/cache"), ("GET", "/api/usage"), ("GET", "/api/openapi.json"), ("GET", "/api/nothing"),
+    ("GET", "/api/conversations"), ("POST", "/api/conversations"), ("DELETE", "/api/conversations"),
+    ("GET", "/api/conversations/export"), ("GET", "/api/conversations/x"), ("PATCH", "/api/conversations/x"),
+    ("DELETE", "/api/conversations/x"), ("GET", "/api/memory"), ("POST", "/api/memory"), ("DELETE", "/api/memory/x"),
 ]  # fmt: skip
 
 
@@ -329,7 +348,7 @@ def test_headers_and_page(site):
     assert site(None, "GET", "/app.js").text == "1" and site(None, "GET", "/missing.js").status_code == 404
     assert "outside" not in site(None, "GET", "/%2e%2e/secret.txt").text
     missing = site("admin", "GET", "/api/nothing")
-    assert missing.status_code == 404 and missing.json() == {"detail": "Not found"}
+    assert missing.status_code == 404 and missing.json()["detail"] == "Not found"
 
 
 def test_upload_and_jobs(site):
@@ -361,7 +380,7 @@ def test_size_limits(site):
 
     endless.sent = 0
     too_big = site("a", "POST", "/api/query", content=b"x" * 70000)
-    assert too_big.status_code == 413 and too_big.json() == {"detail": "The request is too large"}
+    assert too_big.status_code == 413 and too_big.json()["detail"] == "The request is too large"
     assert site("a", "POST", "/api/query", headers={"Content-Length": "-5"}, content=b"").status_code in (400, 413)
 
 
@@ -486,7 +505,7 @@ def test_query_validation_and_errors(site, caplog):
     assert (response.status_code, response.json()["detail"]) == (502, "openai request failed: HTTP 401.")
     site.services.generator.fail = RuntimeError("SECRETTEXT")
     response = site("a", "POST", "/api/query", json={"question": "SECRETQ"})
-    assert (response.status_code, response.json()) == (500, {"detail": "Internal error"})
+    assert (response.status_code, response.json()["detail"]) == (500, "Internal error")
     assert "x-frame-options" in response.headers
     assert "RuntimeError at" in caplog.text and "SECRET" not in caplog.text
 

@@ -15,13 +15,18 @@ from .models import (
     Chunk,
     Community,
     Conflict,
+    Conversation,
     Entity,
     EntityExtraction,
+    Intent,
     LLMResult,
     ParsedDocument,
     Principal,
     RelationExtraction,
     RetrievalResult,
+    Rewrite,
+    Turn,
+    UserFact,
 )  # fmt: skip
 
 Tier = Literal["small", "medium", "large"]
@@ -80,13 +85,17 @@ class Parser(Protocol):  # graphrag.ingestion.make_parser(settings, cache)
 class EntityExtractor(Protocol):  # graphrag.extraction.entities.make_entity_extractor(settings, cache, llm)
     fingerprint: str  # extractor + model + prompt hash + ontology version
 
-    def extract(self, chunk_text: str) -> tuple[EntityExtraction, bool]: ...
+    def extract(self, chunk_text: str, *, title: str | None = None) -> tuple[EntityExtraction, bool]:
+        """`title` is context for resolving "we" and bare headings; names and quotes still come from the chunk only."""
+        ...
 
 
 class RelationExtractor(Protocol):  # graphrag.extraction.relations.make_relation_extractor(settings, cache, llm)
     fingerprint: str
 
-    def extract(self, chunk_text: str, entities: EntityExtraction) -> tuple[RelationExtraction, bool]: ...
+    def extract(
+        self, chunk_text: str, entities: EntityExtraction, *, title: str | None = None
+    ) -> tuple[RelationExtraction, bool]: ...
 
 
 class GraphStore(Protocol):  # graphrag.graph.store.SqliteGraphStore(db, embedder, cache, llm=None)
@@ -110,6 +119,7 @@ class GraphStore(Protocol):  # graphrag.graph.store.SqliteGraphStore(db, embedde
         relations: set[str] | None = None,
         with_evidence: bool = True,
     ) -> list[Assertion]: ...
+    def possible_same_as(self, entity_id: str, groups: frozenset[str]) -> list[dict[str, Any]]: ...  # shape of GET /entities/{id}
     def conflicts(self, groups: frozenset[str], entity_ids: set[str] | None = None) -> list[Conflict]: ...
     def projection(self, groups: frozenset[str]) -> Projection: ...  # cached per (index_version, groups)
     def communities(
@@ -145,6 +155,49 @@ class Generator(Protocol):  # graphrag.generation.make_generator(settings, llm, 
     name: str
 
     def answer(self, result: RetrievalResult, principal: Principal) -> Answer: ...
+
+
+class IntentClassifier(Protocol):  # graphrag.conversation.intent.make_intent_classifier(settings, llm)
+    fingerprint: str
+
+    def classify(self, message: str, *, has_history: bool = False) -> Intent: ...  # never raises; falls back to lookup
+
+
+class Rewriter(Protocol):  # graphrag.conversation.rewrite.make_rewriter(settings, llm, graph, retriever)
+    def rewrite(
+        self, message: str, intent: Intent, turns: list[Turn], facts: list[UserFact], principal: Principal
+    ) -> Rewrite: ...
+    def focus(self, result: RetrievalResult, answer: Answer, previous: list[str]) -> list[str]: ...  # entity ids, newest first
+
+
+class ConversationStore(Protocol):  # graphrag.conversation.store.SqliteConversationStore(db, settings)
+    """Every call is limited to principal.name. Answers are re-checked against the reader's groups on every read."""
+
+    def create(self, principal: Principal, title: str = "") -> Conversation: ...
+    def list(self, principal: Principal) -> list[Conversation]: ...
+    def get(self, principal: Principal, conversation_id: str) -> Conversation | None: ...
+    def rename(self, principal: Principal, conversation_id: str, title: str) -> Conversation | None: ...
+    def turns(self, principal: Principal, conversation_id: str, limit: int | None = None) -> list[Turn]: ...  # oldest first
+    def add_turn(
+        self,
+        principal: Principal,
+        conversation_id: str,
+        *,
+        question: str,
+        rewrite: Rewrite,
+        intent: Intent,
+        answer: Answer,
+        document_ids: list[str],
+        focus: list[str],
+    ) -> Turn: ...
+    def delete(self, principal: Principal, conversation_id: str) -> bool: ...
+    def delete_all(self, principal: Principal) -> int: ...  # conversations and facts
+    def facts(self, principal: Principal) -> list[UserFact]: ...
+    def add_fact(self, principal: Principal, text: str) -> UserFact: ...
+    def delete_fact(self, principal: Principal, fact_id: str) -> bool: ...
+    def export(self, principal: Principal) -> dict[str, Any]: ...
+    def forget_document(self, con: sqlite3.Connection, document_id: str) -> None: ...  # inside the delete transaction
+    def expire(self) -> int: ...  # retention
 
 
 class IngestError(ValueError):

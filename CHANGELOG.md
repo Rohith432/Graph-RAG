@@ -1,11 +1,30 @@
 # Changelog
 
-## 0.1.0 (unreleased), 2027-01-01
+Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+- Conversations: follow-up questions, questions back, remembered facts, export, retention and deletion.
+- Intent classification, and direct answers to list, count and comparison questions.
+- Versioned system prompts with a check that a changed prompt gets a new version.
+- STANDARDS.md, PRIVACY.md, an OpenAPI description and a software bill of materials.
+- "We" and "the company" can refer to the name in the document title.
+
+### Changed
+- Errors use RFC 9457 `application/problem+json`; the message is still in `detail`.
+- Names are merged within an access group only, so hidden documents no longer influence what others see. Existing data is upgraded at start.
+
+### Fixed
+- Office, HTML, XML and other files are read in a limited child process, as PDFs already were.
+- Text of deleted documents could remain in unused parts of the database file.
+
+## [0.1.0] - 2027-01-02
 First version: document reading for 14 kinds of file, entity and relationship extraction with quotes, knowledge graph with conflicts and
 communities, keyword, vector, local, multi-hop and global search, cited answers, a multi-layer cache, web interface, command line,
 benchmarks, security tests.
 
-Fixed before release:
+### Fixed
 - Adding many files re-derived the whole graph after each one. 1000 short documents now take 55 s instead of 236 s.
 - Results could differ slightly between two indexes of the same files, because ties were broken by random ids.
 - A planted instruction could be quoted as an answer.

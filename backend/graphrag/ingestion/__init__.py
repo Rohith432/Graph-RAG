@@ -13,6 +13,6 @@ __all__ = ["IngestError", "make_parser"]
 
 
 def make_parser(settings: Settings, cache: Cache) -> Parser:
-    from .parser import DocumentParser  # not at the top: the parsing child imports this package and needs only pdf.py
+    from .parser import DocumentParser  # not at the top: the parsing child imports this package and needs only its parsers
 
     return DocumentParser(settings, cache)

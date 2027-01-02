@@ -44,6 +44,7 @@ _VERBS: list[tuple[str, dict[str, str]]] = [
     (r"belongs? to|belonged to|belong", {"SUBSIDIARY_OF": "S", "PART_OF": "S", "MEMBER_OF": "S"}),
     (r"develops?|developed|makes?|made|builds?|built|maintains?|maintained|produces?|produced|designed|designs|manufactures?|manufactured|invented",
      {"DEVELOPS": "S"}),
+    (r"sells?|sold|selling|offers?|offered|offering", {"DEVELOPS": "S"}),
     (r"wrote|writes?|written|authored|published", {"AUTHORED": "S", "DEVELOPS": "S"}),
     (r"works? on|worked on|working on", {"DEVELOPS": "S", "LEADS": "S", "PARTICIPATED_IN": "S"}),
     (r"works?(?: (?:for|at))?|worked(?: (?:for|at))?|working (?:for|at)", {"WORKS_FOR": "S", "LEADS": "S", "HAS_CEO": "O"}),

@@ -116,12 +116,16 @@ def _before(a: str, b: str) -> bool:
     return a[:n] < b[:n]
 
 
+def has_periods(relation: str) -> bool:
+    return RELATIONS[relation].functional and relation not in TIMELESS
+
+
 def split_by_validity(relation: str, statements: Sequence[Statement]) -> list[tuple[str, list[Statement]]]:
     """Groups of statements that can describe one period, each with a label that is empty when there is only one group.
 
     Undated statements join the only dated period, or stay apart when there are several.
     """
-    if not RELATIONS[relation].functional or relation in TIMELESS:
+    if not has_periods(relation):
         return [("", list(statements))]
     dated = [s for s in statements if s.valid_from or s.valid_to]
     dated.sort(key=lambda s: (s.valid_from or "", s.valid_to or "~", *(str(x) for x in s)))

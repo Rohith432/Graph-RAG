@@ -42,6 +42,18 @@ flowchart LR
 | `global` | Communities and their summaries, with cited evidence |
 | `auto` | A small rule-based router; the trace says what it chose and why |
 
+## Conversations
+
+```mermaid
+flowchart LR
+  M[Message] --> I{Intent} -->|greeting, help, remember, recall, forget| R[Fixed reply]
+  I -->|question| H{Depends on earlier turns?}
+  H -->|yes| W[Rewrite as a full question, or ask back] --> S[Search again with current permissions]
+  H -->|no| S --> A[Answer from this search only] --> T[(Store turn and the documents it rests on)]
+```
+
+Earlier answers help to understand a question and are never evidence. Facts are stored only when the user says "remember that...".
+
 ## Modules
 
 | Package | Responsibility |
@@ -51,6 +63,8 @@ flowchart LR
 | `graph` | Entity resolution, assertions, conflicts, projection, communities |
 | `retrieval` | Entity linking, search legs, paths, fusion, abstention signals |
 | `generation` | Evidence packing, answers, citation checks |
+| `conversation` | Intent, follow-up rewriting, stored turns and facts, chat service |
+| `prompts` | Versioned system prompts and their output schemas |
 | `llm` | Provider adapters, token ledger, prices |
 | `cache`, `embeddings` | Content-addressed cache, embedding models |
 | `security` | Tokens, access groups, Host/Origin checks, audit log |

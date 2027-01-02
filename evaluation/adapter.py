@@ -12,7 +12,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "backend"))
 from graphrag.config import Settings  # noqa: E402
-from graphrag.models import Answer, Assertion, Principal, RetrievalResult  # noqa: E402
+from graphrag.models import Answer, Assertion, Intent, Principal, RetrievalResult, Rewrite  # noqa: E402
 
 TOP_K = 10
 
@@ -29,6 +29,8 @@ class Reply:
     answer: Answer | None
     ms: float
     answer_cache_hit: bool = False
+    intent: Intent | None = None
+    rewrite: Rewrite | None = None  # only for a message that belongs to a conversation
 
 
 @dataclass
@@ -61,8 +63,8 @@ class System:
 
     # ---------- queries ----------
     @staticmethod
-    def principal(groups: list[str]) -> Principal:
-        return Principal(name="evaluation", groups=frozenset(groups))
+    def principal(groups: list[str], user: str = "evaluation") -> Principal:
+        return Principal(name=user, groups=frozenset(groups))
 
     def retrieve(self, question: str, groups: list[str], mode: str, use_cache: bool = False) -> Reply:
         start = time.perf_counter()
@@ -84,6 +86,40 @@ class System:
 
     def generate(self, result: RetrievalResult, groups: list[str]) -> Answer:
         return self.app.generator.answer(result, self.principal(groups))
+
+    # ---------- conversations ----------
+    def classify(self, message: str, has_history: bool) -> tuple[Intent, float]:
+        start = time.perf_counter()
+        intent = self.app.intents.classify(message, has_history=has_history)
+        return intent, (time.perf_counter() - start) * 1000
+
+    def start_conversation(self, user: str, groups: list[str]) -> str:
+        return self.app.conversations.create(self.principal(groups, user)).id
+
+    def chat(self, message: str, groups: list[str], user: str, conversation_id: str | None, use_cache: bool = False) -> Reply:
+        """One message through ChatService. A clarifying question is not an answer, so it is marked as an abstention."""
+        start = time.perf_counter()
+        response = self.app.chat.ask(
+            message, self.principal(groups, user), conversation_id, mode="auto", top_k=TOP_K, use_cache=use_cache
+        )
+        ms, rewrite = (time.perf_counter() - start) * 1000, response.turn.rewrite if response.turn else None
+        answer = response.answer.model_copy(update={"abstained": True}) if rewrite and rewrite.clarify else response.answer
+        return Reply(response.retrieval, answer, ms, response.answer_cache_hit, response.intent, rewrite)
+
+    def visible_to(self, user: str, groups: list[str], conversation_id: str) -> dict[str, int]:
+        """How much of one conversation, and of all stored facts, another user can read."""
+        store, reader = self.app.conversations, self.principal(groups, user)
+        try:
+            turns = len(store.turns(reader, conversation_id))
+        except (LookupError, PermissionError, ValueError):
+            turns = 0
+        return {
+            "listed": sum(c.id == conversation_id for c in store.list(reader)),
+            "opened": int(store.get(reader, conversation_id) is not None), "turns": turns, "facts": len(store.facts(reader)),
+        }  # fmt: skip
+
+    def turn_count(self, user: str, groups: list[str], conversation_id: str) -> int:
+        return len(self.app.conversations.turns(self.principal(groups, user), conversation_id))
 
     # ---------- what was indexed ----------
     def _rows(self, sql: str) -> list[dict[str, Any]]:

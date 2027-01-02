@@ -123,6 +123,11 @@ export function when(iso: string): string {
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }
 
+export function day(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(undefined, { dateStyle: "medium" });
+}
+
 // ---------- graph ----------
 /** Entities at the end of a visible relationship, and the chosen one. */
 export function linkedOnly<N extends { id: string }>(nodes: N[], edges: { source: string; target: string }[], chosen: string | null): N[] {

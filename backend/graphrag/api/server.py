@@ -9,22 +9,23 @@ from pathlib import Path
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
-from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.staticfiles import StaticFiles
 
 from .. import ontology
 from ..app import Services
+from ..conversation.service import UnknownConversation
 from ..jobs import Job
 from ..llm import LLMError, usage_report
 from ..llm.client import TIERS
-from ..models import Assertion, Mode, Principal, QueryResponse
+from ..models import Assertion, Conversation, Mode, Principal, QueryResponse, UserFact
 from ..security.audit import audit
 from ..security.middleware import MAX_FILES, Guard
 from ..security.principals import Principals
-from . import queries
+from . import problems, queries
 
 VERSION = version("graphrag-local")
 DIST = Path(__file__).resolve().parents[3] / "frontend" / "dist"
@@ -36,6 +37,26 @@ class QueryRequest(BaseModel):
     mode: Mode = "auto"
     top_k: int | None = Field(None, ge=1, le=50)
     use_cache: bool = True
+    conversation_id: str | None = Field(None, max_length=64)
+
+
+def _text(longest: int, shortest: int = 1) -> Any:
+    return Annotated[str, StringConstraints(strip_whitespace=True, min_length=shortest, max_length=longest)]
+
+
+class NewConversation(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    title: _text(200, 0) = ""
+
+
+class ConversationTitle(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    title: _text(200, 0)  # an empty one goes back to the first question
+
+
+class NewFact(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    text: _text(500)
 
 
 def _principal(request: Request) -> Principal:
@@ -89,6 +110,7 @@ def _routes(services: Services) -> APIRouter:
             "index_version": index_version,
             "principal": {"name": who.name, "groups": sorted(who.groups), "is_admin": who.is_admin},
             "counts": cached[1],
+            "conversation_days": settings.conversation_days,
             "sends_text_to_cloud": services.llm is not None or settings.embedder == "openai",
         }
 
@@ -183,7 +205,7 @@ def _routes(services: Services) -> APIRouter:
             "entity": _found(graph.entity(entity_id, who.groups), "Entity"),
             "mentions": graph.mentions(entity_id, who.groups),
             "assertions": graph.assertions(who.groups, entity_ids={entity_id}),
-            "possible_same_as": queries.possible_same_as(db, graph, who.groups, entity_id),
+            "possible_same_as": graph.possible_same_as(entity_id, who.groups),
         }
 
     @router.get("/assertions/{assertion_id}")
@@ -202,13 +224,78 @@ def _routes(services: Services) -> APIRouter:
     @router.post("/query")
     def query(body: QueryRequest, who: Reader) -> QueryResponse:
         try:
-            response = services.pipeline.query(body.question, who, body.mode, body.top_k, body.use_cache)
+            response = services.chat.ask(body.question, who, body.conversation_id, body.mode, body.top_k, body.use_cache)
+        except UnknownConversation:
+            raise HTTPException(404, "Conversation not found") from None
         except LLMError as exc:  # its messages are written to be shown
             audit(db, who.name, "query", outcome="failed")
             raise HTTPException(502, str(exc)) from None
         outcome = "abstained" if response.answer.abstained else "ok"
         audit(db, who.name, "query", outcome=outcome, count=len(response.answer.citations))
         return response
+
+    # ---------- conversations and facts: the store returns only the caller's own ----------
+    conversations = services.conversations
+
+    @router.get("/conversations")
+    def list_conversations(who: Reader):
+        return {"conversations": conversations.list(who)}
+
+    @router.post("/conversations", status_code=201)
+    def create_conversation(body: NewConversation, who: Reader) -> Conversation:
+        created = conversations.create(who, body.title)
+        audit(db, who.name, "conversation.create", created.id)
+        return created
+
+    @router.delete("/conversations")
+    def delete_all_conversations(who: Reader):
+        removed = services.chat.delete_all(who)
+        audit(db, who.name, "conversation.delete_all", count=removed)
+        return {"removed": removed}
+
+    @router.get("/conversations/export")
+    def export_conversations(who: Reader):
+        audit(db, who.name, "conversation.export")
+        return JSONResponse(
+            jsonable_encoder(conversations.export(who)),
+            headers={"Content-Disposition": 'attachment; filename="graphrag-conversations.json"'},
+        )
+
+    @router.get("/conversations/{conversation_id}")
+    def conversation(conversation_id: str, who: Reader):
+        found = _found(conversations.get(who, conversation_id), "Conversation")
+        return {"conversation": found, "turns": conversations.turns(who, conversation_id)}
+
+    @router.patch("/conversations/{conversation_id}")
+    def rename_conversation(conversation_id: str, body: ConversationTitle, who: Reader) -> Conversation:
+        renamed = _found(conversations.rename(who, conversation_id, body.title), "Conversation")
+        audit(db, who.name, "conversation.rename", renamed.id)
+        return renamed
+
+    @router.delete("/conversations/{conversation_id}", status_code=204)
+    def delete_conversation(conversation_id: str, who: Reader):
+        _found(services.chat.delete(who, conversation_id) or None, "Conversation")
+        audit(db, who.name, "conversation.delete", conversation_id)
+        return Response(status_code=204)
+
+    @router.get("/memory")
+    def memory(who: Reader):
+        return {"facts": conversations.facts(who)}
+
+    @router.post("/memory", status_code=201)
+    def remember(body: NewFact, who: Reader) -> UserFact:
+        try:
+            fact = conversations.add_fact(who, body.text)
+        except ValueError as exc:  # the limit on facts; written to be shown
+            raise HTTPException(409, str(exc)) from None
+        audit(db, who.name, "memory.add", fact.id)
+        return fact
+
+    @router.delete("/memory/{fact_id}", status_code=204)
+    def forget(fact_id: str, who: Reader):
+        _found(services.chat.delete_fact(who, fact_id) or None, "Fact")
+        audit(db, who.name, "memory.delete", fact_id)
+        return Response(status_code=204)
 
     # ---------- cache and usage ----------
     @router.get("/cache/stats")
@@ -246,19 +333,13 @@ class _WebPage(StaticFiles):
             return await super().get_response("index.html", scope)
 
 
-async def _validation_error(request: Request, exc: Exception) -> JSONResponse:
-    """Field names and rules only; the default body would repeat the input."""
-    errors: Iterable[dict] = exc.errors() if isinstance(exc, RequestValidationError) else ()
-    message = "; ".join(f"{'.'.join(str(p) for p in e['loc'][1:] if p != 'body') or 'request'}: {e['msg']}" for e in errors)
-    return JSONResponse({"detail": message[:500]}, 422)
-
-
 def create_app(services: Services, dist: Path = DIST, extra_ports: Iterable[int] = ()) -> FastAPI:
     """extra_ports: loopback ports the page may also be served from (the Vite development server)."""
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         services.pipeline.sweep_files()
+        services.pipeline.expire()
         services.jobs.start()
         yield
         services.jobs.stop()
@@ -267,12 +348,16 @@ def create_app(services: Services, dist: Path = DIST, extra_ports: Iterable[int]
     app = FastAPI(
         title="GraphRAG", version=VERSION, lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url="/api/openapi.json"
     )
-    app.add_exception_handler(RequestValidationError, _validation_error)
+    problems.install(app)
     app.include_router(_routes(services))
     if dist.is_dir():
         app.mount("/", _WebPage(directory=dist, html=True))
     settings = services.settings
     app.add_middleware(
-        Guard, principals=Principals(services.db), ports=[settings.port, *extra_ports], max_upload_mb=settings.max_upload_mb
+        Guard,
+        principals=Principals(services.db),
+        ports=[settings.port, *extra_ports],
+        max_upload_mb=settings.max_upload_mb,
+        respond=problems.response,
     )
     return app

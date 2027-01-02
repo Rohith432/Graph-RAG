@@ -11,7 +11,7 @@ interface Stage {
 }
 
 export const STAGES: readonly Stage[] = [
-  { id: "question", title: "Your question", match: /rout/ },
+  { id: "question", title: "Your question", match: /rout|intent|classif|rewrit|standalone|clarif/ },
   { id: "entities", title: "Entity identification", match: /entit|link|seed/ },
   { id: "retrieval", title: "Graph and text retrieval", match: /retriev|ppr|rank|graph|bm25|keyword|lexical|fts|dense|vector|embed|local|search/ },
   { id: "structure", title: "Paths and communities", match: /path|hop|communit|global/ },

@@ -8,7 +8,7 @@ import { Dialog, Loading, Problem } from "../ui";
 const MAX_FILES = 20;
 const active = (j: Job) => j.status === "queued" || j.status === "running";
 
-export function Documents({ meta, onChange }: { meta: Meta; onChange: () => void }) {
+export function Documents({ meta, onChange, onDeleted }: { meta: Meta; onChange: () => void; onDeleted: (documentId: string) => void }) {
   const [q, setQ] = useState("");
   const term = useDebounced(q.trim());
   const docs = useLoad(`q:${term}`, (s) => api.documents(term, s));
@@ -123,6 +123,7 @@ export function Documents({ meta, onChange }: { meta: Meta; onChange: () => void
           onClose={() => setDeleting(null)}
           onDelete={async () => {
             await api.deleteDocument(deleting.id);
+            onDeleted(deleting.id);
             flushSync(() => setDeleting(null)); // nothing behind an open dialog can take the focus
             heading.current?.focus(); // the button that opened the dialog goes away with the document
             setNotice(`Deleted ${deleting.title || deleting.filename}.`);

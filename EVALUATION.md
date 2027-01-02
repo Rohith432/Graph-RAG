@@ -45,7 +45,35 @@ not provider API calls. Answers always come from the offline writer.
 Recall@5 gains here are consistent but not significant at this size (p = 0.29 to 0.49). The Sonnet answer gain is +0.144
 (0.026 to 0.268), p = 0.039 before and 0.116 after adjustment. Keyword search alone is strong on this corpus (0.866).
 
-## 3. Integrity checks (test split)
+## 3. Conversations and intent (held-out, run once on 2 January 2027)
+
+200 single messages, and 16 conversations with 100 turns. Development scores were much better than these: the features
+generalise only partly to new wording.
+
+**Follow-up questions** (80 answerable turns). "Raw" searches the message as typed; "ideal" searches a hand-written full question.
+
+| | Raw | App | Ideal |
+|---|---|---|---|
+| Recall@5, offline extraction | 0.637 | 0.706 | 0.856 |
+| Recall@5, Claude Sonnet extraction | 0.644 | **0.744** (p = 0.043) | 0.869 |
+| Answer contains the gold answer, offline | 0.327 | 0.265 (not significant) | 0.446 |
+
+- Without an LLM the rewrite helps search but **does not improve answers**; the app declines more often (0.55 vs 0.34).
+- It carried over 30% of the names it should have, and 76% of those it carried were right.
+- It asked back 6 times; 3 of the 5 needed cases were covered.
+- List questions: 10% of the expected items found. Counts: 3 of 10 right.
+
+**Intent** (macro F1, majority baseline in brackets): kind of message 0.66 (0.11), search route 0.65 (0.13), depends on history 0.92 (0.46).
+No real question was mistaken for a command (126 of 126). Commands in unusual words are often missed and treated as questions:
+found were 5 of 12 "remember", 3 of 11 "forget", 8 of 16 help requests. The page has buttons for deleting.
+
+**Isolation:** 0 changes, names, facts or turns crossed between users in 75 attempts.
+
+The LLM versions of intent and rewriting exist but have not been run with a real provider.
+Section 2 was rerun on the new code: retrieval, relationship and merging scores are the same within 0.006. With Sonnet extraction the
+answer gain over hybrid is now +0.163 (0.059 to 0.281), p = 0.035, because the hybrid baseline fell from 0.248 to 0.228.
+
+## 4. Integrity checks (test split)
 
 | Check | Result |
 |---|---|
@@ -56,7 +84,7 @@ Recall@5 gains here are consistent but not significant at this size (p = 0.29 to
 | Planted false claims stored as facts (dev) | 0 of 2 |
 | Unanswerable questions declined (9) | 8 offline and Sonnet, 9 Haiku |
 
-## 4. What is weak
+## 5. What is weak
 
 - **The offline writer declines too often**: 41 to 47% of answerable questions on our corpus, 65 to 85% on public ones. On public questions
   its answers contain the gold answer 13 to 18% (HotpotQA) and 3% (MuSiQue) of the time. Use an LLM provider for real answering.
@@ -64,7 +92,7 @@ Recall@5 gains here are consistent but not significant at this size (p = 0.29 to
 - **Denied facts** are mostly missed: recall 0.07 to 0.33.
 - Three-hop questions: 0.33 or below.
 
-## 5. Limits of this evaluation
+## 6. Limits of this evaluation
 
 - Gold labels were written and re-checked by a language model; **no human has verified them**.
 - Answer scores are text matches, not judged correctness. Faithfulness and relevancy need a judge model and were not measured.
@@ -72,7 +100,7 @@ Recall@5 gains here are consistent but not significant at this size (p = 0.29 to
 - Dev and test questions share documents. Extraction for the Claude columns was done in batches, not one call per passage.
 - The entity-merging work accidentally saw three gold cluster rows that span test documents (disclosed by the agent).
 
-## 6. Speed (2 CPUs, 8 GB, no GPU)
+## 7. Speed (2 CPUs, 8 GB, no GPU)
 
 | Documents | 24 | 250 | 1000 |
 |---|---|---|---|

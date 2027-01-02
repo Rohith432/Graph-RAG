@@ -259,3 +259,126 @@ def test_rules_are_fast():
     per_200_words = sorted(times)[3] * 200 / len(text.split())
     print(f"{per_200_words * 1000:.1f} ms per 200 words")
     assert per_200_words < 0.05  # target is 15 ms; slack for a shared machine
+
+
+# ---------- document title ----------
+def titled(title, marked):
+    text, found = entities(marked)
+    out = offline_relations(text, found, (), title)
+    assert all(text[r.start : r.end] == r.quote and r.source in r.quote and (r.target or "") in r.quote for r in out)
+    return {(r.source, r.relation, r.target or r.literal, r.polarity) for r in out}
+
+
+@pytest.mark.parametrize(
+    ("title", "marked", "want"),
+    [
+        ("Helios Handbook", "[Helios|O] builds drones. We use [Kafka|T].", ("Helios", "USES", "Kafka", "positive")),
+        ("Helios Handbook", "[Helios|O] grew. We do not use [Kafka|T].", ("Helios", "USES", "Kafka", "negative")),
+        ("The Helios Annual Report 2023", "[Helios|O] grew.\n\nOur company is based in [Lisbon|L].",
+         ("Helios", "HEADQUARTERED_IN", "Lisbon", "positive")),
+        ("Onboarding: Helios", "[Helios|O] grew. Our CEO is [Mira Okafor|P].", ("Helios", "HAS_CEO", "Mira Okafor", "positive")),
+        ("Project Falcon status", "[Project Falcon|J]\n\n- Depends on [Redis|T]", ("Project Falcon", "DEPENDS_ON", "Redis", "positive")),
+        ("Helios Overview", "# [Helios|O] Overview\n\n- Uses [Kafka|T] for ingestion", ("Helios", "USES", "Kafka", "positive")),
+    ],
+)  # fmt: skip
+def test_title_resolves_who_speaks(title, marked, want):
+    assert titled(title, marked) == {want}
+    assert facts(marked) == set()  # without the title nothing says who
+
+
+@pytest.mark.parametrize(
+    ("title", "marked"),
+    [
+        ("Helios Handbook", "We use [Kafka|T]."),  # the chunk does not hold the name
+        ("Helios and Vega", "[Helios|O] grew. We use [Kafka|T]."),  # two names
+        ("Helios Cloud", "[Helios|O] grew. We use [Kafka|T]."),  # another name that starts the same
+        ("Audit of Helios", "[Helios|O] grew. We use [Kafka|T]."),  # written by someone else
+        ("Helios Handbook", "[Helios|O] grew. We at [Vega|O] use [Kafka|T]."),
+        ("Helios Handbook", "[Helios|O] grew. [Vega|O] makes sensors. We use [Kafka|T]."),
+        ("Helios Handbook", '[Helios|O] grew. "We use [Kafka|T]," a customer said.'),
+        ("Helios Handbook", "[Vega|O] supplies [Helios|O].\n\nThe company is based in [Oslo|L]."),
+        ("Helios Handbook", "[Helios|O] grew. We may use [Kafka|T]. Do we use [Redis|T]?"),
+        ("Helios Overview", "[Helios|O]\n\n[Vega|O]\n\n- Uses [Kafka|T] for ingestion"),
+        ("Helios Overview", "[Helios|O]\n\nPlanned\n\n- Uses [Kafka|T] for ingestion"),
+        ("Helios Overview", "[Helios|O]\n\n- Use [Kafka|T] for ingestion"),  # an instruction
+    ],
+)
+def test_title_decides_nothing_in_doubt(title, marked):
+    assert {f for f in titled(title, marked) if f[0] == "Helios"} == set()
+
+
+def test_title_grounds_a_model_quote_only_when_the_sentence_has_no_other_subject():
+    text, found = entities("[Helios|O] grew. Sales rose. We use [Kafka|T]. [Vega|O] uses our [Redis|T].")
+    ours = item(quote="We use Kafka.", raw_predicate="use")
+    theirs = item(quote="Vega uses our Redis.", target="Redis")
+    assert validate_llm({"relations": [ours]}, text, found, "x").rejected == 1
+    out = validate_llm({"relations": [ours, theirs]}, text, found, "x", (), "Helios Handbook")
+    assert out.rejected == 1 and [(r.source, r.target) for r in out.relations] == [("Helios", "Kafka")]
+    assert out.relations[0].quote == "Helios grew. Sales rose. We use Kafka."
+    assert validate_llm({"relations": [ours]}, text, found, "x", (), "Helios and Vega").rejected == 1
+
+
+def test_title_is_part_of_the_relation_key_and_inside_the_data():
+    text, found = entities("[Helios|O] uses [Kafka|T].")
+    listed, llm = EntityExtraction(entities=found, extractor="e"), FakeLLM([item()])
+    extractor = make_relation_extractor(Settings(_env_file=None), MemoryCache(), llm)
+    assert [extractor.extract(text, listed, title=t)[1] for t in (None, "A", "B", "A")] == [False, False, False, True]
+    marker = llm.calls[1]["user"].splitlines()[-1]
+    assert llm.calls[1]["user"].endswith(f"{marker}\nDocument title: A\n\n{text}\n{marker}")
+
+
+HANDBOOK = "Helios Robotics Employee Handbook"
+
+
+@pytest.mark.parametrize(
+    ("marked", "want"),
+    [
+        ("We use [Kafka|T].", ("USES", "Kafka")),
+        ("Our CEO is [Mira Okafor|P].", ("HAS_CEO", "Mira Okafor")),
+        ("The company is based in [Lisbon|L].", ("HEADQUARTERED_IN", "Lisbon")),
+        ("We were founded in 2012.", ("FOUNDED_ON", "2012")),
+        ("Storage\n\n- Uses [Kafka|T] for orders", ("USES", "Kafka")),
+    ],
+)
+def test_title_name_that_the_chunk_does_not_hold(marked, want):
+    text, found = entities(marked)
+    (r,) = offline_relations(text, found, (), HANDBOOK)
+    assert (r.source, r.relation, r.target or r.literal, r.title_endpoint) == ("Helios Robotics", *want, "source")
+    assert text[r.start : r.end] == r.quote and "Helios" not in r.quote
+    assert offline_relations(text, found) == []
+
+
+@pytest.mark.parametrize(
+    "marked",
+    [
+        '"We are glad. We use [Kafka|T]," a customer said.',  # the second sentence holds no quotation mark before "we"
+        "are glad. We use [Kafka|T].” Then they left.",  # opened in another chunk
+        "[Jonas Vik|P]: We use [Kafka|T].",
+        "We use [Kafka|T], according to [Jonas Vik|P].",
+        "[Vega|O] makes sensors.\n\nWe use [Kafka|T].",
+        "The firm uses [Kafka|T].",
+        "The project uses [Kafka|T].",  # the title names an organization
+        "Our customers use [Kafka|T].",
+        "- Uses [Kafka|T] for orders",  # nothing says what the list is about
+    ],
+)
+def test_title_name_is_not_borrowed_in_doubt(marked):
+    text, found = entities(marked)
+    assert [r for r in offline_relations(text, found, (), HANDBOOK) if r.title_endpoint] == []
+
+
+def test_model_may_use_a_title_name_that_the_chunk_does_not_hold():
+    text, found = entities('We use [Kafka|T]. "We use [Redis|T]," a guest said. [Vega|O] uses our [Flink|T]. Sales rose.')
+    ours = item(source="Helios Robotics", quote="We use Kafka.")
+    bad = [
+        item(source="Helios Robotics", target="Redis", quote="We use Redis"),
+        item(source="Helios Robotics", target="Redis", quote='"We use Redis," a guest said.'),
+        item(source="Helios Robotics", target="Flink", quote="Vega uses our Flink."),
+        item(source="Helios Robotics", quote="Sales rose."),
+        item(source="Other Firm", quote="We use Kafka."),
+    ]
+    out = validate_llm({"relations": [ours, *bad]}, text, found, "x", (), HANDBOOK)
+    assert out.rejected == len(bad)
+    (r,) = out.relations
+    assert (r.source, r.source_type, r.quote, r.title_endpoint) == ("Helios Robotics", "ORGANIZATION", "We use Kafka.", "source")
+    assert validate_llm({"relations": [ours]}, text, found, "x").rejected == 1

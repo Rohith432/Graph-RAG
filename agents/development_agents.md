@@ -13,7 +13,7 @@ Read first: `project/PROJECT_BRIEF.md`, `agents/communication_protocol.md`, `bac
 5. Document text is untrusted. Never log document text, questions, quotes or keys.
 6. Never claim something works unless you ran it. Report measured numbers only.
 7. Two CPUs are shared by all agents: keep test runs short.
-8. Final message: the protocol's short report (under 300 words). Do not paste code.
+8. Final message: the protocol short report (under 300 words). Do not paste code. Use a private scratch folder /tmp/<your task id>, never /tmp directly.
 
 | ID | Role | Owns |
 |---|---|---|

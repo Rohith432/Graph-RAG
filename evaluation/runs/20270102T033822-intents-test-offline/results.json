@@ -1,0 +1,1988 @@
+{
+ "run": {
+  "command": "intents",
+  "split": "test",
+  "started": "2027-01-02T03:38:20+00:00",
+  "commit": "dd2f68beb6c7b0a7fb0870d1d22e17ec35e657dc",
+  "uncommitted_changes": false,
+  "hardware": {
+   "cpu": "Intel(R) Xeon(R) Processor",
+   "cpus": 2,
+   "memory_gb": 7.8,
+   "system": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39"
+  },
+  "software": {
+   "python": "3.13.18",
+   "numpy": "2.6.0",
+   "spacy": "3.8.21",
+   "onnxruntime": "1.32.0",
+   "networkx": "3.7"
+  },
+  "dataset": {
+   "sources_sha256": "2bc9a87b68a60643765d5f7dec436d172db8dc80e0ec8299d3742ef08025dc81",
+   "graph_gold_sha256": "511d5eef075832fa4a635d47a48e374990ae2d87724a16119f75d784fdb48c6c",
+   "questions_sha256": {
+    "dev": "62b504a471f081b7cbf2bf414ab2d7121ff6777495a62a3d9c87e6009e487243",
+    "test": "45f4793cfc9820e0fbeb3121678aecea1bfe084d69eaa0c146fa4ffa81b38032"
+   },
+   "intents_sha256": {
+    "dev": "a006bffee46c4f4eb2160ad27099d7520799d8ca7d58b4d07aa08ec680184d85",
+    "test": "86224d9b785ca2f14833d2d7863b76ff499ae1fab480dbf1b603eef31f3c72ef"
+   },
+   "conversations_sha256": {
+    "dev": "2d31f1caba5cbcf1fed3a9d4a114ab03537b6701b4fb45e8e42d685cf6ee9479",
+    "test": "c630c71c353fae8f83c231cbfb4e76c72a90ad60fbd8c8c2b2dc7bee6fedb12c"
+   }
+  }
+ },
+ "settings": {
+  "host": "127.0.0.1",
+  "port": 8000,
+  "provider": "offline",
+  "model_small": "",
+  "model_medium": "",
+  "model_large": "",
+  "embedder": "auto",
+  "model_dir": "models",
+  "max_upload_mb": 25,
+  "max_pages": 500,
+  "max_ocr_pages": 50,
+  "max_chars": 5000000,
+  "chunk_tokens": 220,
+  "chunk_overlap_sentences": 1,
+  "top_k": 10,
+  "rrf_k": 60,
+  "ppr_damping": 0.5,
+  "ppr_passage_weight": 1.0,
+  "max_seeds": 5,
+  "max_hops": 3,
+  "context_tokens": 6000,
+  "abstain_dense": 0.3,
+  "abstain_coverage": 0.34,
+  "history_turns": 6,
+  "conversation_days": 30,
+  "max_facts": 50,
+  "cache_max_mb": 512,
+  "answer_ttl_s": 86400,
+  "cache_enabled": true
+ },
+ "embedder": "all-MiniLM-L6-v2-int8@afdb6f1a0e45+mean256",
+ "generator": "offline-extractive",
+ "intents": {
+  "labels": {
+   "gate": {
+    "messages": 200,
+    "macro_f1": 0.6625933131873438,
+    "low": 0.5425973652618943,
+    "high": 0.7484056529568248,
+    "macro_f1_accepting_alternatives": 0.6625933131873438,
+    "accuracy": 0.81,
+    "majority_class": "question",
+    "majority_macro_f1": 0.11042944785276074,
+    "majority_accuracy": 0.63,
+    "gain_over_majority": {
+     "difference": 0.5521638653345831,
+     "low": 0.4321806785014545,
+     "high": 0.6360347051739643
+    },
+    "per_class": {
+     "small_talk": {
+      "gold": 12,
+      "predicted": 9,
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1": 0.8571428571428571
+     },
+     "app_help": {
+      "gold": 16,
+      "predicted": 8,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6666666666666666
+     },
+     "remember": {
+      "gold": 12,
+      "predicted": 5,
+      "precision": 1.0,
+      "recall": 0.4166666666666667,
+      "f1": 0.5882352941176471
+     },
+     "recall": {
+      "gold": 12,
+      "predicted": 8,
+      "precision": 1.0,
+      "recall": 0.6666666666666666,
+      "f1": 0.8
+     },
+     "forget": {
+      "gold": 11,
+      "predicted": 3,
+      "precision": 1.0,
+      "recall": 0.2727272727272727,
+      "f1": 0.42857142857142855
+     },
+     "feedback": {
+      "gold": 11,
+      "predicted": 3,
+      "precision": 1.0,
+      "recall": 0.2727272727272727,
+      "f1": 0.42857142857142855
+     },
+     "question": {
+      "gold": 126,
+      "predicted": 164,
+      "precision": 0.7682926829268293,
+      "recall": 1.0,
+      "f1": 0.8689655172413793
+     }
+    },
+    "confusion": {
+     "small_talk": {
+      "small_talk": 9,
+      "question": 3
+     },
+     "app_help": {
+      "app_help": 8,
+      "question": 8
+     },
+     "remember": {
+      "remember": 5,
+      "question": 7
+     },
+     "recall": {
+      "recall": 8,
+      "question": 4
+     },
+     "forget": {
+      "forget": 3,
+      "question": 8
+     },
+     "feedback": {
+      "feedback": 3,
+      "question": 8
+     },
+     "question": {
+      "question": 126
+     }
+    }
+   },
+   "route": {
+    "messages": 126,
+    "macro_f1": 0.650134847989539,
+    "low": 0.5540401752503838,
+    "high": 0.7337484577002755,
+    "macro_f1_accepting_alternatives": 0.754566048023992,
+    "accuracy": 0.6746031746031746,
+    "majority_class": "lookup",
+    "majority_macro_f1": 0.12721893491124261,
+    "majority_accuracy": 0.3412698412698413,
+    "gain_over_majority": {
+     "difference": 0.5229159130782964,
+     "low": 0.42916520519457435,
+     "high": 0.605710245241927
+    },
+    "per_class": {
+     "lookup": {
+      "gold": 43,
+      "predicted": 72,
+      "precision": 0.5555555555555556,
+      "recall": 0.9302325581395349,
+      "f1": 0.6956521739130435
+     },
+     "multi_hop": {
+      "gold": 26,
+      "predicted": 12,
+      "precision": 0.8333333333333334,
+      "recall": 0.38461538461538464,
+      "f1": 0.5263157894736842
+     },
+     "overview": {
+      "gold": 24,
+      "predicted": 11,
+      "precision": 1.0,
+      "recall": 0.4583333333333333,
+      "f1": 0.6285714285714286
+     },
+     "list": {
+      "gold": 33,
+      "predicted": 31,
+      "precision": 0.7741935483870968,
+      "recall": 0.7272727272727273,
+      "f1": 0.75
+     }
+    },
+    "confusion": {
+     "lookup": {
+      "lookup": 40,
+      "multi_hop": 1,
+      "list": 2
+     },
+     "multi_hop": {
+      "multi_hop": 10,
+      "list": 3,
+      "lookup": 13
+     },
+     "overview": {
+      "overview": 11,
+      "lookup": 11,
+      "list": 2
+     },
+     "list": {
+      "list": 24,
+      "lookup": 8,
+      "multi_hop": 1
+     }
+    }
+   },
+   "needs_history": {
+    "messages": 126,
+    "macro_f1": 0.9208045254556882,
+    "low": 0.8394397914032871,
+    "high": 0.9815883792587022,
+    "macro_f1_accepting_alternatives": 0.9208045254556882,
+    "accuracy": 0.9603174603174603,
+    "majority_class": "False",
+    "majority_macro_f1": 0.46153846153846156,
+    "majority_accuracy": 0.8571428571428571,
+    "gain_over_majority": {
+     "difference": 0.4592660639172267,
+     "low": 0.36906769429703046,
+     "high": 0.521097419125548
+    },
+    "per_class": {
+     "False": {
+      "gold": 108,
+      "predicted": 107,
+      "precision": 0.9813084112149533,
+      "recall": 0.9722222222222222,
+      "f1": 0.9767441860465116
+     },
+     "True": {
+      "gold": 18,
+      "predicted": 19,
+      "precision": 0.8421052631578947,
+      "recall": 0.8888888888888888,
+      "f1": 0.8648648648648649
+     }
+    },
+    "confusion": {
+     "False": {
+      "False": 105,
+      "True": 3
+     },
+     "True": {
+      "True": 16,
+      "False": 2
+     }
+    }
+   },
+   "comparison": {
+    "messages": 126,
+    "macro_f1": 0.8936708860759495,
+    "low": 0.7375,
+    "high": 1.0,
+    "macro_f1_accepting_alternatives": 0.8936708860759495,
+    "accuracy": 0.9761904761904762,
+    "majority_class": "False",
+    "majority_macro_f1": 0.48148148148148145,
+    "majority_accuracy": 0.9285714285714286,
+    "gain_over_majority": {
+     "difference": 0.412189404594468,
+     "low": 0.25396669289273544,
+     "high": 0.5122950819672132
+    },
+    "per_class": {
+     "False": {
+      "gold": 117,
+      "predicted": 120,
+      "precision": 0.975,
+      "recall": 1.0,
+      "f1": 0.9873417721518988
+     },
+     "True": {
+      "gold": 9,
+      "predicted": 6,
+      "precision": 1.0,
+      "recall": 0.6666666666666666,
+      "f1": 0.8
+     }
+    },
+    "confusion": {
+     "False": {
+      "False": 117
+     },
+     "True": {
+      "True": 6,
+      "False": 3
+     }
+    }
+   },
+   "temporal": {
+    "messages": 126,
+    "macro_f1": 0.8392857142857143,
+    "low": 0.713961518944999,
+    "high": 0.9334497816593886,
+    "macro_f1_accepting_alternatives": 0.8713410483321988,
+    "accuracy": 0.9365079365079365,
+    "majority_class": "False",
+    "majority_macro_f1": 0.4661016949152542,
+    "majority_accuracy": 0.873015873015873,
+    "gain_over_majority": {
+     "difference": 0.3731840193704601,
+     "low": 0.24100294697444577,
+     "high": 0.4674111470499887
+    },
+    "per_class": {
+     "False": {
+      "gold": 110,
+      "predicted": 114,
+      "precision": 0.9473684210526315,
+      "recall": 0.9818181818181818,
+      "f1": 0.9642857142857143
+     },
+     "True": {
+      "gold": 16,
+      "predicted": 12,
+      "precision": 0.8333333333333334,
+      "recall": 0.625,
+      "f1": 0.7142857142857143
+     }
+    },
+    "confusion": {
+     "False": {
+      "False": 108,
+      "True": 2
+     },
+     "True": {
+      "True": 10,
+      "False": 6
+     }
+    }
+   }
+  },
+  "questions_reaching_search": {
+   "hard negatives": {
+    "questions": 23,
+    "kept_as_question": 23,
+    "share": 1.0
+   },
+   "other questions": {
+    "questions": 103,
+    "kept_as_question": 103,
+    "share": 1.0
+   }
+  },
+  "decided_by": {
+   "rule": 58,
+   "model": 121,
+   "default": 21
+  },
+  "latency": {
+   "p50_ms": 0.13636499988933792,
+   "p95_ms": 0.20854499962297268
+  },
+  "per_message": {
+   "it-001": {
+    "gate": "small_talk",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-002": {
+    "gate": "small_talk",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-003": {
+    "gate": "small_talk",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-004": {
+    "gate": "small_talk",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-005": {
+    "gate": "small_talk",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-006": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-007": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-008": {
+    "gate": "small_talk",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-009": {
+    "gate": "small_talk",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-010": {
+    "gate": "small_talk",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-011": {
+    "gate": "small_talk",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-012": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-013": {
+    "gate": "app_help",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-014": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "default"
+   },
+   "it-015": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": true,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-016": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-017": {
+    "gate": "app_help",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-018": {
+    "gate": "app_help",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-019": {
+    "gate": "app_help",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-020": {
+    "gate": "app_help",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-021": {
+    "gate": "app_help",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-022": {
+    "gate": "app_help",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-023": {
+    "gate": "app_help",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-024": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "default"
+   },
+   "it-025": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-026": {
+    "gate": "question",
+    "route": "overview",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-027": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "default"
+   },
+   "it-028": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-029": {
+    "gate": "remember",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-030": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "default"
+   },
+   "it-031": {
+    "gate": "remember",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-032": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "default"
+   },
+   "it-033": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-034": {
+    "gate": "remember",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-035": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-036": {
+    "gate": "remember",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-037": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "default"
+   },
+   "it-038": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "default"
+   },
+   "it-039": {
+    "gate": "remember",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-040": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": true,
+    "source": "model"
+   },
+   "it-041": {
+    "gate": "recall",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-042": {
+    "gate": "recall",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-043": {
+    "gate": "recall",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-044": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-045": {
+    "gate": "recall",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-046": {
+    "gate": "recall",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-047": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-048": {
+    "gate": "recall",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-049": {
+    "gate": "recall",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-050": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "default"
+   },
+   "it-051": {
+    "gate": "recall",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-052": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "default"
+   },
+   "it-053": {
+    "gate": "forget",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-054": {
+    "gate": "forget",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-055": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "default"
+   },
+   "it-056": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "default"
+   },
+   "it-057": {
+    "gate": "forget",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-058": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "default"
+   },
+   "it-059": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-060": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-061": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "default"
+   },
+   "it-062": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-063": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-064": {
+    "gate": "feedback",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-065": {
+    "gate": "feedback",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-066": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": true,
+    "comparison": false,
+    "temporal": false,
+    "source": "default"
+   },
+   "it-067": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-068": {
+    "gate": "feedback",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-069": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-070": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": true,
+    "comparison": false,
+    "temporal": false,
+    "source": "default"
+   },
+   "it-071": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": true,
+    "comparison": false,
+    "temporal": false,
+    "source": "default"
+   },
+   "it-072": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-073": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "default"
+   },
+   "it-074": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "default"
+   },
+   "it-075": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-076": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-077": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-078": {
+    "gate": "question",
+    "route": "multi_hop",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-079": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-080": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-081": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-082": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-083": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-084": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-085": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-086": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "default"
+   },
+   "it-087": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-088": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": true,
+    "source": "model"
+   },
+   "it-089": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": true,
+    "source": "model"
+   },
+   "it-090": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-091": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": true,
+    "source": "model"
+   },
+   "it-092": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-093": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-094": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-095": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-096": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-097": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": true,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-098": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-099": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-100": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-101": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": true,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-102": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-103": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-104": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-105": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-106": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-107": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-108": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-109": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-110": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": true,
+    "source": "model"
+   },
+   "it-111": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": true,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-112": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": true,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-113": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": true,
+    "comparison": false,
+    "temporal": true,
+    "source": "model"
+   },
+   "it-114": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": true,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-115": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": true,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-116": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": true,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-117": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": true,
+    "comparison": false,
+    "temporal": true,
+    "source": "model"
+   },
+   "it-118": {
+    "gate": "question",
+    "route": "multi_hop",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-119": {
+    "gate": "question",
+    "route": "multi_hop",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-120": {
+    "gate": "question",
+    "route": "multi_hop",
+    "needs_history": true,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-121": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-122": {
+    "gate": "question",
+    "route": "multi_hop",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-123": {
+    "gate": "question",
+    "route": "multi_hop",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-124": {
+    "gate": "question",
+    "route": "multi_hop",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-125": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-126": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-127": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-128": {
+    "gate": "question",
+    "route": "multi_hop",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-129": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-130": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": true,
+    "source": "model"
+   },
+   "it-131": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": true,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-132": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": true,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-133": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": true,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-134": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-135": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-136": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": true,
+    "temporal": true,
+    "source": "model"
+   },
+   "it-137": {
+    "gate": "question",
+    "route": "multi_hop",
+    "needs_history": false,
+    "comparison": true,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-138": {
+    "gate": "question",
+    "route": "multi_hop",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-139": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-140": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-141": {
+    "gate": "question",
+    "route": "multi_hop",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-142": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": true,
+    "comparison": true,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-143": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": true,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-144": {
+    "gate": "question",
+    "route": "overview",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-145": {
+    "gate": "question",
+    "route": "overview",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-146": {
+    "gate": "question",
+    "route": "overview",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-147": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-148": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-149": {
+    "gate": "question",
+    "route": "overview",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-150": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-151": {
+    "gate": "question",
+    "route": "overview",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": true,
+    "source": "model"
+   },
+   "it-152": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "default"
+   },
+   "it-153": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-154": {
+    "gate": "question",
+    "route": "overview",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": true,
+    "source": "model"
+   },
+   "it-155": {
+    "gate": "question",
+    "route": "overview",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-156": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-157": {
+    "gate": "question",
+    "route": "overview",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-158": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-159": {
+    "gate": "question",
+    "route": "overview",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-160": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-161": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-162": {
+    "gate": "question",
+    "route": "overview",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-163": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-164": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-165": {
+    "gate": "question",
+    "route": "overview",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-166": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": true,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-167": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": true,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-168": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-169": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-170": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-171": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-172": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-173": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-174": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-175": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-176": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-177": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-178": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-179": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-180": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-181": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": true,
+    "source": "rule"
+   },
+   "it-182": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-183": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-184": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-185": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-186": {
+    "gate": "question",
+    "route": "multi_hop",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-187": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-188": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "default"
+   },
+   "it-189": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-190": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": true,
+    "source": "rule"
+   },
+   "it-191": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-192": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-193": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-194": {
+    "gate": "question",
+    "route": "lookup",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-195": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": false,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-196": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": true,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-197": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": true,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   },
+   "it-198": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": true,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-199": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": true,
+    "comparison": false,
+    "temporal": false,
+    "source": "model"
+   },
+   "it-200": {
+    "gate": "question",
+    "route": "list",
+    "needs_history": true,
+    "comparison": false,
+    "temporal": false,
+    "source": "rule"
+   }
+  }
+ },
+ "total_seconds": 1.3130132870001034
+}

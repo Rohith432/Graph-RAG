@@ -1,8 +1,12 @@
 """Property graph in SQLite, derived from raw_extractions. Implements interfaces.GraphStore.
 
-Reads work on a snapshot of what one set of access groups can see. Names, counts, qualifiers, confidence, status, conflicts
-and communities are computed from visible evidence only. Which surfaces were merged into one entity, and its type, are
-decided once for the whole corpus; that is the only thing a hidden document can influence.
+The graph is derived once per access group, from that group's documents only, and the groups are then laid on top of each
+other. An id is a hash of content, so the same entity or assertion found in two groups is one row with the mentions or evidence
+of both. A mention stays with the entity its own group gave it: when one name resolves differently in two groups, a reader of
+both sees both entities. Nothing merges across groups except by equal type and equal normalised canonical name.
+
+Reads work on a snapshot of what one set of access groups can see. Names, counts, periods, qualifiers, confidence, status,
+conflicts and communities are computed from visible evidence only, so a hidden document changes nothing a reader gets.
 """
 
 from __future__ import annotations
@@ -15,19 +19,31 @@ import time
 from collections import Counter, OrderedDict, defaultdict
 from collections.abc import Callable, Iterable, Sequence
 from contextlib import contextmanager
+from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
 
-from ..db import Database
+from ..db import Database, bump_index_version
 from ..interfaces import LLM, Cache, Embedder
 from ..models import Assertion, Community, Conflict, Entity, Evidence
 from ..ontology import ENTITY_TYPES, RELATIONS
 from . import communities as com
-from .facts import REASONS, Fact, FactConflict, Statement, clean_interval, combine_confidence, judge, split_by_validity
+from .facts import (
+    REASONS,
+    Fact,
+    FactConflict,
+    Statement,
+    clean_interval,
+    combine_confidence,
+    has_periods,
+    judge,
+    split_by_validity,
+)
 from .projection import Projection
-from .resolution import Strategy, canonical_surface, normalise, resolve, stable_id, type_group
+from .resolution import ResolvedEntity, Strategy, canonical_surface, normalise, resolve, stable_id, type_group
 
+RULES_VERSION = "3"  # raise it when the same raw extractions give a different graph: existing databases are then derived again
 MAX_SCOPES = 8
 SAME_AS_COSINE = 0.80  # starting value from research R3, not tuned
 MAX_SIMILAR = 5
@@ -41,10 +57,20 @@ _TABLES: dict[str, tuple[tuple[str, ...], int]] = {
         ("id", "subject_id", "relation", "raw_predicate", "object_id", "object_literal", "polarity", "role", "valid_from",
          "valid_to", "status", "confidence"), 1,
     ),
-    "evidence": (("id", "assertion_id", "chunk_id", "document_id", "quote", "start", "end", "confidence", "extractor"), 1),
-    "possible_same_as": (("a_id", "b_id", "score", "reason"), 2),
-    "merge_log": (("entity_id", "surface", "method", "score", "reason"), 5),
+    "evidence": (
+        ("id", "assertion_id", "chunk_id", "document_id", "quote", "start", "end", "confidence", "extractor", "origin"), 1,
+    ),
+    "possible_same_as": (("access_group", "a_id", "b_id", "score", "reason"), 3),
+    "merge_log": (("access_group", "entity_id", "surface", "method", "score", "reason"), 6),
 }  # fmt: skip
+# Unlike the other rows, these belong to one group each. Databases from before that are upgraded.
+_GROUP_TABLES = {
+    "possible_same_as": "access_group TEXT NOT NULL, a_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE, "
+    "b_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE, score REAL NOT NULL, reason TEXT NOT NULL, "
+    "PRIMARY KEY(access_group, a_id, b_id)",
+    "merge_log": "access_group TEXT NOT NULL, entity_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE, "
+    "surface TEXT NOT NULL, method TEXT NOT NULL, score REAL NOT NULL, reason TEXT NOT NULL",
+}
 _Rows = dict[str, dict[tuple, tuple]]
 
 
@@ -59,54 +85,80 @@ def _evidence_id(assertion_id: str, chunk_id: str, r: dict[str, Any], s: Stateme
     return stable_id("evi", assertion_id, chunk_id, r["start"], r["end"], s.raw_predicate, s.role, s.valid_from, s.valid_to)
 
 
+@dataclass
+class _Raw:
+    """What the documents of one access group say."""
+
+    occurrences: list[tuple[str, str, str]] = field(default_factory=list)
+    aliases: list[tuple[str, str, str]] = field(default_factory=list)
+    first_seen: dict[tuple[str, str, str], tuple[int, int]] = field(default_factory=dict)
+    mentions: dict[tuple, dict[str, Any]] = field(default_factory=dict)  # (chunk, start, end, type group) -> best raw mention
+    relations: list[tuple] = field(default_factory=list)
+
+
 def _derive(con: sqlite3.Connection, strategy: Strategy) -> tuple[_Rows, dict[str, int]]:
     """Every derived row, computed from raw_extractions alone."""
     dropped = Counter(mentions=0, relations=0)
-    mentions: dict[tuple, dict[str, Any]] = {}  # (chunk, start, end, type group) -> best raw mention
-    occurrences: list[tuple[str, str, str]] = []
-    aliases: list[tuple[str, str, str]] = []
-    first_seen: dict[tuple[str, str, str], tuple[int, int]] = {}
-    relations = []
-    for chunk, ordinal, doc, sha, text, entities_json, relations_json in con.execute(
-        "SELECT c.id, c.ordinal, c.document_id, d.sha256, c.text, r.entities_json, r.relations_json FROM raw_extractions r "
-        "JOIN chunks c ON c.id=r.chunk_id JOIN documents d ON d.id=c.document_id ORDER BY c.id"
+    groups: dict[str, _Raw] = defaultdict(_Raw)
+    for group, chunk, ordinal, doc, sha, text, entities_json, relations_json in con.execute(
+        "SELECT d.access_group, c.id, c.ordinal, c.document_id, d.sha256, c.text, r.entities_json, r.relations_json "
+        "FROM raw_extractions r JOIN chunks c ON c.id=r.chunk_id JOIN documents d ON d.id=c.document_id ORDER BY c.id"
     ):
+        raw = groups[group]
         extraction = json.loads(entities_json)
         for e in extraction.get("entities", ()):
             if e["type"] not in ENTITY_TYPES or not e["name"].strip() or text[e["start"] : e["end"]] != e["name"]:
                 dropped["mentions"] += 1
                 continue
             occurrence, at = (doc, e["name"], e["type"]), (ordinal, e["start"])
-            occurrences.append(occurrence)
-            first_seen[occurrence] = min(first_seen.get(occurrence, at), at)
+            raw.occurrences.append(occurrence)
+            raw.first_seen[occurrence] = min(raw.first_seen.get(occurrence, at), at)
             m = {**e, "doc": doc, "extractor": extraction["extractor"]}
             key = (chunk, e["start"], e["end"], type_group(e["type"]))
-            if key not in mentions or _preference(m) < _preference(mentions[key]):
-                mentions[key] = m
-        aliases += [(doc, a["name"], a["alias"]) for a in extraction.get("aliases", ()) if a["quote"] in text]
+            if key not in raw.mentions or _preference(m) < _preference(raw.mentions[key]):
+                raw.mentions[key] = m
+        raw.aliases += [(doc, a["name"], a["alias"]) for a in extraction.get("aliases", ()) if a["quote"] in text]
         extraction = json.loads(relations_json)
         for r in extraction.get("relations", ()):
             if r["relation"] in RELATIONS and r["quote"] and text[r["start"] : r["end"]] == r["quote"]:
-                relations.append((chunk, doc, sha, extraction["extractor"], r))
+                raw.relations.append((chunk, doc, sha, extraction["extractor"], r))
             else:
                 dropped["relations"] += 1
 
-    resolution = resolve(occurrences, aliases, strategy, first_seen)
     rows: _Rows = {t: {} for t in _TABLES}
-    for e in resolution.entities.values():
-        rows["entities"][(e.id,)] = (e.id, e.type, e.name, e.norm_name, json.dumps(e.aliases, ensure_ascii=False))
-    in_chunk: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))  # chunk -> surface -> entities
-    for (chunk, start, end, group), m in mentions.items():
-        eid = resolution.entity_id(m["doc"], m["name"], m["type"])
-        mid = stable_id("men", chunk, start, end, group)
-        in_chunk[chunk][m["name"]].add(eid)
-        rows["mentions"][(mid,)] = (mid, eid, chunk, m["doc"], m["name"], start, end, float(m["confidence"]), m["extractor"])
-    for x in resolution.links:
-        rows["possible_same_as"][x.a_id, x.b_id] = (x.a_id, x.b_id, x.score, x.reason)
-    for x in resolution.merges:
-        row = (x.entity_id, x.surface, x.method, x.score, x.reason)
-        rows["merge_log"][row] = row
-    dropped["relations"] += _derive_facts(rows, relations, in_chunk, resolution.entity_id)
+    entities: dict[str, list[ResolvedEntity]] = defaultdict(list)
+    facts: dict[str, tuple[Fact, list[Statement]]] = {}
+    for group, raw in sorted(groups.items()):
+        resolution = resolve(raw.occurrences, raw.aliases, strategy, raw.first_seen)
+        for e in resolution.entities.values():
+            entities[e.id].append(e)
+        in_chunk: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))  # chunk -> surface -> entities
+        in_document: dict[str, set[tuple[str, str]]] = defaultdict(set)  # (entity, type as read there)
+        for (chunk, start, end, kind), m in raw.mentions.items():
+            eid = resolution.entity_id(m["doc"], m["name"], m["type"])
+            mid = stable_id("men", chunk, start, end, kind)
+            in_chunk[chunk][m["name"]].add(eid)
+            in_document[m["doc"]].add((eid, m["type"]))
+            rows["mentions"][(mid,)] = (mid, eid, chunk, m["doc"], m["name"], start, end, float(m["confidence"]), m["extractor"])
+        for x in resolution.links:
+            rows["possible_same_as"][group, x.a_id, x.b_id] = (group, x.a_id, x.b_id, x.score, x.reason)
+        for x in resolution.merges:
+            row = (group, x.entity_id, x.surface, x.method, x.score, x.reason)
+            rows["merge_log"][row] = row
+        dropped["relations"] += _derive_facts(rows["evidence"], facts, raw.relations, in_chunk, in_document, resolution.entity_id)
+
+    for eid, found in entities.items():
+        name = canonical_surface(Counter(e.name for e in found), found[0].type)
+        aliases = sorted({s for e in found for s in (e.name, *e.aliases)} - {name})
+        rows["entities"][(eid,)] = (eid, found[0].type, name, found[0].norm_name, json.dumps(aliases, ensure_ascii=False))
+    for fact, statements in facts.values():
+        fact.describe(statements)
+    judge([facts[i][0] for i in sorted(facts)], lambda e: rows["entities"][(e,)][1] == "LOCATION")
+    for f, _ in facts.values():
+        rows["assertions"][(f.id,)] = (
+            f.id, f.subject_id, f.relation, f.raw_predicate, f.object_id, f.literal, f.polarity, f.role, f.valid_from,
+            f.valid_to, f.status, f.confidence,
+        )  # fmt: skip
     return rows, dict(dropped)
 
 
@@ -114,11 +166,33 @@ def _preference(m: dict[str, Any]) -> tuple:
     return (-m["confidence"], m["extractor"], m["type"])
 
 
-def _derive_facts(rows: _Rows, relations: list, in_chunk: dict, entity_id: Callable[[str, str, str], str | None]) -> int:
+def _origin(r: dict[str, Any]) -> str:
+    return "title" if r.get("title_endpoint") else "text"
+
+
+def _rank(item: tuple) -> tuple:
+    """Of equal statements the most confident is kept, and one that names both ends itself before one that needs the title."""
+    s, _, _, extractor, r = item
+    return (-s.confidence, extractor, _origin(r))
+
+
+def _derive_facts(
+    evidence: dict[tuple, tuple],
+    facts: dict[str, tuple[Fact, list[Statement]]],
+    relations: list,
+    in_chunk: dict,
+    in_document: dict[str, set[tuple[str, str]]],
+    entity_id: Callable[[str, str, str], str | None],
+) -> int:
+    """Add what one access group states to `evidence` and `facts`. Returns how many relations could not be used."""
     dropped = 0
 
-    def endpoint(chunk: str, doc: str, name: str, type_: str | None) -> str | None:
-        """An entity actually mentioned in this chunk under this name."""
+    def endpoint(chunk: str, doc: str, name: str, type_: str | None, from_title: bool) -> str | None:
+        """An entity actually mentioned in this chunk under this name. A name from the title counts only if the document
+        itself mentions that entity somewhere, with that type: a title alone never brings an entity into the graph."""
+        if from_title:
+            eid = entity_id(doc, name, type_) if type_ else None
+            return eid if (eid, type_) in in_document[doc] else None
         here = in_chunk[chunk].get(name, set())
         eid = entity_id(doc, name, type_) if type_ else None
         return eid if eid in here else next(iter(here)) if len(here) == 1 else None
@@ -126,9 +200,12 @@ def _derive_facts(rows: _Rows, relations: list, in_chunk: dict, entity_id: Calla
     grouped: dict[tuple, list] = defaultdict(list)
     for chunk, doc, sha, extractor, r in relations:
         relation = RELATIONS[r["relation"]]
-        subject = endpoint(chunk, doc, r["source"], r["source_type"])
+        titled = r.get("title_endpoint")
+        subject = endpoint(chunk, doc, r["source"], r["source_type"], titled == "source")
         literal = r.get("literal") if relation.literal else None
-        target = None if relation.literal or not r.get("target") else endpoint(chunk, doc, r["target"], r.get("target_type"))
+        target = None
+        if not relation.literal and r.get("target"):
+            target = endpoint(chunk, doc, r["target"], r.get("target_type"), titled == "target")
         if not subject or not (target or literal) or subject == target:
             dropped += 1
             continue
@@ -139,34 +216,26 @@ def _derive_facts(rows: _Rows, relations: list, in_chunk: dict, entity_id: Calla
         verb = " ".join(s.raw_predicate.casefold().split()) if relation.name == "OTHER" else ""
         grouped[subject, relation.name, target, literal, r["polarity"], verb].append((s, chunk, doc, extractor, r))
 
-    facts = []
     for (subject, relation, target, literal, polarity, verb), items in grouped.items():
         # One statement per evidence row, so that a read which sees only some rows counts them the same way.
         rows_of: dict[Statement, list] = defaultdict(list)
         distinct: dict[tuple, tuple] = {}
         for item in items:
-            s, chunk, _, extractor, r = item
+            s, chunk, _, _, r = item
             key = (chunk, r["start"], r["end"], s._replace(confidence=0.0))
-            if key not in distinct or (-s.confidence, extractor) < (-distinct[key][0].confidence, distinct[key][3]):
+            if key not in distinct or _rank(item) < _rank(distinct[key]):
                 distinct[key] = item
         for item in distinct.values():
             rows_of[item[0]].append(item)
         for label, statements in split_by_validity(relation, [item[0] for item in distinct.values()]):
             key = (subject, relation, target, literal, polarity)
-            fact = Fact(stable_id("ast", *key, verb, label), *key)
-            fact.describe(statements)
-            facts.append(fact)
+            fact, known = facts.setdefault(aid := stable_id("ast", *key, verb, label), (Fact(aid, *key), []))
+            known += statements
             for statement in set(statements):
                 for s, chunk, doc, extractor, r in rows_of[statement]:
                     eid = _evidence_id(fact.id, chunk, r, s)
-                    row = (eid, fact.id, chunk, doc, r["quote"], r["start"], r["end"], float(s.confidence), extractor)
-                    rows["evidence"][(eid,)] = row
-    judge(sorted(facts, key=lambda f: f.id), lambda e: rows["entities"][(e,)][1] == "LOCATION")
-    for f in facts:
-        rows["assertions"][(f.id,)] = (
-            f.id, f.subject_id, f.relation, f.raw_predicate, f.object_id, f.literal, f.polarity, f.role, f.valid_from,
-            f.valid_to, f.status, f.confidence,
-        )  # fmt: skip
+                    row = (eid, fact.id, chunk, doc, r["quote"], r["start"], r["end"], float(s.confidence), extractor, _origin(r))
+                    evidence[(eid,)] = row
     return dropped
 
 
@@ -217,6 +286,9 @@ class _Scope:
         self.norms: dict[str, set[str]] = {}
         self.assertions: dict[str, Assertion] = {}
         self.by_entity: dict[str, list[str]] = defaultdict(list)
+        # Where this scope divides the evidence over periods differently from the stored rows:
+        self.stored_ids: dict[str, set[str]] = {}  # assertion -> stored assertions its evidence rows belong to
+        self.moved: dict[str, str] = {}  # evidence -> assertion
         self.conflicts: list[FactConflict] = []
         self.projection: Projection
         self.clusters: list[com.Cluster] = []
@@ -248,9 +320,33 @@ class SqliteGraphStore:
         self._scopes: OrderedDict[str, _Scope] = OrderedDict()
         self._lock = threading.RLock()
         self._community_lock = threading.RLock()  # summaries may wait for a model; other reads must not
+        self._upgrade()
+
+    def _upgrade(self) -> None:
+        """Derive the graph of a database written by other rules again before anything can read it."""
+
+        def current(con: sqlite3.Connection) -> bool:
+            row = con.execute("SELECT value FROM meta WHERE key='graph_rules'").fetchone()
+            return row is not None and row[0] == RULES_VERSION
+
+        with self.db.connect() as con:
+            if current(con):
+                return
+        with self.db.write() as con:
+            if current(con):  # another process was faster
+                return
+            for table, columns in _GROUP_TABLES.items():
+                con.execute(f"DROP TABLE IF EXISTS {table}")
+                con.execute(f"CREATE TABLE {table}({columns})")
+            if "origin" not in {row["name"] for row in con.execute("PRAGMA table_info(evidence)")}:  # nor does schema.sql
+                con.execute("ALTER TABLE evidence ADD COLUMN origin TEXT NOT NULL DEFAULT 'text'")
+            con.execute("INSERT OR REPLACE INTO meta VALUES('graph_rules', ?)", (RULES_VERSION,))
+            if con.execute("SELECT 1 FROM raw_extractions LIMIT 1").fetchone():
+                self.rebuild(con)
+                bump_index_version(con)
 
     def rebuild(self, con: sqlite3.Connection, touched_documents: set[str] | None = None) -> dict[str, Any]:
-        """One document can change how names resolve anywhere, so the whole graph is derived again and only the
+        """One document can change how names resolve anywhere in its group, so the whole graph is derived again and only the
         difference is written. `touched_documents` is accepted for the interface and never changes the result."""
         started = time.perf_counter()
         with _no_collection():
@@ -300,7 +396,7 @@ class SqliteGraphStore:
         types = dict(con.execute("SELECT id, type FROM entities").fetchall())
         names = {eid: canonical_surface(s, types[eid]) for eid, s in surfaces.items()}
 
-        facts = self._load_facts(con, scope.groups, visible)
+        facts = self._load_facts(con, scope, visible)
         scope.conflicts = judge(facts, lambda e: types[e] == "LOCATION")
         for f in facts:
             scope.assertions[f.id] = Assertion(
@@ -333,69 +429,96 @@ class SqliteGraphStore:
             scope.norms[eid] = {normalise(s, types[eid]) for s in surfaces[eid]}
         return scope
 
-    def _load_facts(self, con: sqlite3.Connection, groups: list[str], visible: str) -> list[Fact]:
-        seen: dict[str, list[tuple[str, str, str, float]]] = defaultdict(
-            list
-        )  # assertion -> (evidence, chunk, sha256, confidence)
-        for aid, *rest in con.execute(
-            f"SELECT x.assertion_id, x.id, x.chunk_id, d.sha256, x.confidence FROM evidence x {visible}", groups
+    def _load_facts(self, con: sqlite3.Connection, scope: _Scope, visible: str) -> list[Fact]:
+        seen: dict[str, list[tuple[str, str, str, float]]] = defaultdict(list)  # assertion -> (evidence, chunk, sha, confidence)
+        sources: dict[str, set[str]] = defaultdict(set)  # assertion -> access groups
+        for aid, group, *rest in con.execute(
+            f"SELECT x.assertion_id, d.access_group, x.id, x.chunk_id, d.sha256, x.confidence FROM evidence x {visible}",
+            scope.groups,
         ):
             seen[aid].append(tuple(rest))
+            sources[aid].add(group)
         totals = dict(con.execute("SELECT assertion_id, COUNT(*) FROM evidence GROUP BY 1").fetchall())
-        facts, partial = [], {}
+        facts: dict[str, Fact] = {}
+        periods: dict[tuple, list[str]] = defaultdict(list)  # one relationship -> its assertions
         for row in con.execute(
             "SELECT id, subject_id, relation, object_id, object_literal, polarity, raw_predicate, role, valid_from, valid_to "
             "FROM assertions ORDER BY id"
         ):
-            if row["id"] not in seen:
-                continue
-            fact = Fact(*row)
-            facts.append(fact)
-            if len(seen[fact.id]) < totals[fact.id]:
-                partial[fact.id] = fact
-            else:
+            if row["id"] in seen:
+                fact = facts[row["id"]] = Fact(*row)
                 fact.confidence, fact.support = combine_confidence((sha, c) for _, _, sha, c in seen[fact.id])
-        if partial:  # some evidence is hidden: wording, role and dates must come from the visible statements
-            wanted: dict[str, dict[str, dict[str, float]]] = defaultdict(
-                lambda: defaultdict(dict)
-            )  # chunk -> assertion -> evidence -> confidence
-            shas = {}
-            for aid in partial:
-                for evidence, chunk, sha, confidence in seen[aid]:
-                    wanted[chunk][aid][evidence] = confidence
-                    shas[chunk] = sha
-            statements: dict[str, list[Statement]] = defaultdict(list)
-            for chunk, raw in con.execute(
-                "SELECT chunk_id, relations_json FROM raw_extractions WHERE chunk_id IN (SELECT value FROM json_each(?))",
-                (json.dumps(list(wanted)),),
-            ):
-                for r in json.loads(raw)["relations"]:
-                    s = _statement(shas[chunk], r)
-                    for aid, evidence in wanted[chunk].items():
-                        confidence = evidence.pop(_evidence_id(aid, chunk, r, s), None)
-                        if confidence is not None:
-                            statements[aid].append(s._replace(confidence=confidence))
-            for aid, fact in partial.items():
-                fact.describe(statements[aid])
-        return facts
+                if has_periods(fact.relation):
+                    periods[tuple(row)[1:6]].append(fact.id)
+        # Each group was divided into periods on its own, so a reader of several needs them divided over all they can see.
+        joint = {key: ids for key, ids in periods.items() if len(set().union(*(sources[i] for i in ids))) > 1}
+        # Where some evidence is hidden, wording, role and dates must come from the visible statements.
+        partial = {aid for aid in facts if len(seen[aid]) < totals[aid]}
+        said = self._statements(con, {aid: seen[aid] for aid in partial.union(*joint.values())})
+        for aid in partial:
+            facts[aid].describe([s for s, _ in said[aid]])
+        for key, ids in joint.items():
+            evidence: dict[Statement, list[tuple[str, str]]] = defaultdict(list)  # -> (evidence, stored assertion)
+            for aid in ids:
+                del facts[aid]
+                for s, eid in said[aid]:
+                    evidence[s].append((eid, aid))
+            for label, statements in split_by_validity(key[1], [s for s, rows in evidence.items() for _ in rows]):
+                fact = Fact(stable_id("ast", *key, "", label), *key)
+                fact.describe(statements)
+                facts[fact.id] = fact
+                rows = [row for s in set(statements) for row in evidence[s]]
+                scope.stored_ids[fact.id] = {aid for _, aid in rows}
+                scope.moved.update((eid, fact.id) for eid, aid in rows if aid != fact.id)
+        return [facts[aid] for aid in sorted(facts)]
 
-    def _evidence(self, groups: list[str], assertion_ids: Iterable[str]) -> dict[str, list[Evidence]]:
+    @staticmethod
+    def _statements(
+        con: sqlite3.Connection, rows: dict[str, list[tuple[str, str, str, float]]]
+    ) -> dict[str, list[tuple[Statement, str]]]:
+        """assertion -> (raw statement, evidence id) for evidence rows given as (evidence, chunk, sha256, confidence)."""
+        wanted: dict[str, dict[str, dict[str, float]]] = defaultdict(lambda: defaultdict(dict))  # chunk -> assertion -> evidence
+        shas = {}
+        for aid, evidence in rows.items():
+            for eid, chunk, sha, confidence in evidence:
+                wanted[chunk][aid][eid] = confidence
+                shas[chunk] = sha
+        out: dict[str, list[tuple[Statement, str]]] = defaultdict(list)
+        if not wanted:
+            return out
+        for chunk, raw in con.execute(
+            "SELECT chunk_id, relations_json FROM raw_extractions WHERE chunk_id IN (SELECT value FROM json_each(?))",
+            (json.dumps(list(wanted)),),
+        ):
+            for r in json.loads(raw)["relations"]:
+                s = _statement(shas[chunk], r)
+                for aid, left in wanted[chunk].items():
+                    eid = _evidence_id(aid, chunk, r, s)
+                    if eid in left:
+                        out[aid].append((s._replace(confidence=left.pop(eid)), eid))
+        return out
+
+    def _evidence(self, scope: _Scope, assertion_ids: Iterable[str]) -> dict[str, list[Evidence]]:
+        wanted = set(assertion_ids)
+        stored = {s for i in wanted for s in scope.stored_ids.get(i, (i,))}
         out: dict[str, list[Evidence]] = defaultdict(list)
         with self.db.connect() as con:
             for row in con.execute(
                 "SELECT e.id, e.assertion_id, e.document_id, d.title AS document_title, e.chunk_id, c.page, c.section, e.quote, "
-                "e.confidence, e.extractor FROM evidence e JOIN documents d ON d.id=e.document_id JOIN chunks c ON c.id=e.chunk_id "
-                f"WHERE e.assertion_id IN (SELECT value FROM json_each(?)) AND d.access_group IN ({_marks(groups)}) "
+                "e.confidence, e.extractor, e.origin FROM evidence e JOIN documents d ON d.id=e.document_id JOIN chunks c ON c.id=e.chunk_id "
+                f"WHERE e.assertion_id IN (SELECT value FROM json_each(?)) AND d.access_group IN ({_marks(scope.groups)}) "
                 "ORDER BY e.confidence DESC, e.id",
-                (json.dumps(list(assertion_ids)), *groups),
+                (json.dumps(list(stored)), *scope.groups),
             ):
-                out[row["assertion_id"]].append(Evidence(**dict(row)))
+                aid = scope.moved.get(row["id"], row["assertion_id"])
+                if aid in wanted:
+                    out[aid].append(Evidence(**{**dict(row), "assertion_id": aid}))
         return out
 
     def _with_evidence(self, scope: _Scope, ids: Iterable[str]) -> dict[str, Assertion]:
         """An assertion whose evidence was deleted since the snapshot is left out."""
         ids = list(ids)
-        evidence = self._evidence(scope.groups, ids)
+        evidence = self._evidence(scope, ids)
         return {i: scope.assertions[i].model_copy(update={"evidence": evidence[i]}) for i in ids if i in evidence}
 
     # ----- entities -----
@@ -445,8 +568,10 @@ class SqliteGraphStore:
                 if similar[j] >= SAME_AS_COSINE:
                     found[ids[j]] = (round(min(1.0, float(similar[j])), 4), "similar meaning of the names")
         with self.db.connect() as con:
-            for a, b, score, reason in con.execute(
-                "SELECT a_id, b_id, score, reason FROM possible_same_as WHERE ? IN (a_id, b_id)", (entity_id,)
+            for a, b, score, reason in con.execute(  # the best link of the visible groups comes last and wins
+                f"SELECT a_id, b_id, score, reason FROM possible_same_as WHERE ? IN (a_id, b_id) AND access_group IN "
+                f"({_marks(scope.groups)}) ORDER BY score, reason",
+                (entity_id, *scope.groups),
             ):
                 found[b if a == entity_id else a] = (score, reason)
         ranked = sorted((-s, i, r) for i, (s, r) in found.items() if i in scope.entities)
@@ -700,9 +825,15 @@ _CHECKS = {
     "assertion without evidence": "SELECT id FROM assertions WHERE id NOT IN (SELECT assertion_id FROM evidence)",
     "assertion needs exactly one of object and literal": "SELECT id FROM assertions WHERE (object_id IS NULL) = (object_literal IS NULL)",
     "evidence chunk does not mention both ends": (
-        "SELECT e.id FROM evidence e JOIN assertions a ON a.id=e.assertion_id WHERE "
+        "SELECT e.id FROM evidence e JOIN assertions a ON a.id=e.assertion_id WHERE e.origin='text' AND ("
         "NOT EXISTS (SELECT 1 FROM mentions m WHERE m.chunk_id=e.chunk_id AND m.entity_id=a.subject_id) OR (a.object_id IS NOT NULL "
-        "AND NOT EXISTS (SELECT 1 FROM mentions m WHERE m.chunk_id=e.chunk_id AND m.entity_id=a.object_id))"
+        "AND NOT EXISTS (SELECT 1 FROM mentions m WHERE m.chunk_id=e.chunk_id AND m.entity_id=a.object_id)))"
+    ),
+    "document of a title reference does not mention both ends": (
+        "SELECT e.id FROM evidence e JOIN assertions a ON a.id=e.assertion_id WHERE e.origin!='text' AND ("
+        "NOT EXISTS (SELECT 1 FROM mentions m WHERE m.document_id=e.document_id AND m.entity_id=a.subject_id) "
+        "OR (a.object_id IS NOT NULL "
+        "AND NOT EXISTS (SELECT 1 FROM mentions m WHERE m.document_id=e.document_id AND m.entity_id=a.object_id)))"
     ),
 }
 

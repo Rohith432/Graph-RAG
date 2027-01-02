@@ -5,15 +5,34 @@ from __future__ import annotations
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
-from typing import Any
+from typing import Any, get_args
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "backend"))
+from graphrag.models import Gate, Route  # noqa: E402
 from graphrag.ontology import ENTITY_TYPES, RELATIONS, signature_ok  # noqa: E402
+from rapidfuzz import fuzz, process  # noqa: E402
 
-from .corpus_text import GOLD, SOURCES, documents, normalise, read_jsonl, source_text  # noqa: E402
+from .corpus_text import GOLD, SOURCES, documents, named_entities, normalise, read_jsonl, source_text  # noqa: E402
 
 MODALITIES = {"asserted", "planned", "rumour", "injected"}
 QUESTION_TYPES = {"single_fact", "two_hop", "three_hop", "alias", "global", "conflicting", "temporal", "unanswerable"}
+SPLITS = ("dev", "test")
+GATES = set(get_args(Gate))
+ROUTES = set(get_args(Route))
+REFERENCES = {
+    "first",
+    "pronoun",
+    "ellipsis",
+    "noun_phrase",
+    "user_fact",
+    "clarification",
+    "ambiguous",
+    "return",
+    "switch",
+    "standalone",
+}
+FORMS = {"fact", "list", "count", "comparison", "unanswerable", "clarify"}
+TOO_SIMILAR = 80  # word-order-free similarity (0 to 100) that counts as a near-duplicate across the splits
 
 
 def load() -> dict[str, Any]:
@@ -22,8 +41,128 @@ def load() -> dict[str, Any]:
         "entities": read_jsonl(GOLD / "entities.jsonl"),
         "clusters": {row["id"]: row for row in read_jsonl(GOLD / "clusters.jsonl")},
         "relations": read_jsonl(GOLD / "relations.jsonl"),
-        "questions": {split: read_jsonl(GOLD / f"questions_{split}.jsonl") for split in ("dev", "test")},
+        "questions": {split: read_jsonl(GOLD / f"questions_{split}.jsonl") for split in SPLITS},
+        "intents": {split: read_jsonl(GOLD / f"intents_{split}.jsonl") for split in SPLITS},
+        "conversations": {split: read_jsonl(GOLD / f"conversations_{split}.jsonl") for split in SPLITS},
     }
+
+
+def _near_duplicates(what: str, texts: dict[str, list[str]]) -> list[str]:
+    dev, test = ([normalise(text) for text in texts[split]] for split in SPLITS)
+    scores = process.cdist(dev, test, scorer=fuzz.token_sort_ratio)
+    return [
+        f"{what}: dev and test share a near-duplicate: {texts['dev'][i]!r}"
+        for i, row in enumerate(scores)
+        if max(row) >= TOO_SIMILAR
+    ]
+
+
+def _label_problems(where: str, row: dict[str, Any]) -> list[str]:
+    wrong = row["gate"] not in GATES or (row["route"] in ROUTES) != (row["gate"] == "question")
+    return [f"{where}: bad gate or route"] if wrong or not set(row["also"].get("route", [])) <= ROUTES - {row["route"]} else []
+
+
+def intent_problems(intents: dict[str, list[dict[str, Any]]]) -> list[str]:
+    found, families, ids, texts = [], defaultdict(set), Counter(), Counter()
+    for split, rows in intents.items():
+        for row in rows:
+            where = f"intent {row['id']}"
+            ids[row["id"]] += 1
+            texts[normalise(row["text"]) or row["text"]] += 1
+            families[row["family"]].add(split)
+            found += _label_problems(where, row)
+            if row["split"] != split or not row["text"].strip():
+                found.append(f"{where}: bad split or empty text")
+            if row["gate"] != "question" and any(
+                row[flag] for flag in ("needs_history", "comparison", "temporal", "hard_negative")
+            ):
+                found.append(f"{where}: flags are only labelled for questions")
+    found += [f"intent {i}: duplicate id" for i, n in ids.items() if n > 1]
+    found += [f"intent text appears twice: {text!r}" for text, n in texts.items() if n > 1]
+    found += [f"intent family {name} is in both splits" for name, splits in families.items() if len(splits) > 1]
+    return found + _near_duplicates("intents", {split: [r["text"] for r in rows] for split, rows in intents.items()})
+
+
+def conversation_problems(
+    conversations: dict[str, list[dict[str, Any]]], docs: dict[str, Any], texts: dict[str, str], clusters: dict[str, Any]
+) -> list[str]:
+    found, ids, quotes = [], Counter(), defaultdict(set)
+    for split, rows in conversations.items():
+        for conversation in rows:
+            earlier = ""  # what the user has said so far
+            for n, turn in enumerate(conversation["turns"], 1):
+                where, evidence = f"turn {turn['id']}", turn["evidence"]
+                ids[turn["id"]] += 1
+                found += _label_problems(where, turn)
+                if conversation["split"] != split or turn["id"] != f"{conversation['id']}-{n}":
+                    found.append(f"{where}: bad split or id")
+                for e in evidence:
+                    if not e["quote"] or e["quote"] not in texts.get(e["document"], ""):
+                        found.append(f"{where}: quote is not verbatim in {e['document']}")
+                    elif docs[e["document"]]["access_group"] not in conversation["groups"]:
+                        found.append(f"{where}: evidence is outside the reader's groups")
+                    quotes[e["document"], e["quote"]].add(split)
+                facts = {e["fact"] for e in evidence}
+                if facts != set(range(len(facts))) or turn["answerable"] != bool(facts):
+                    found.append(f"{where}: facts are not numbered from 0, or the answerable flag is wrong")
+                if turn["gate"] == "question":
+                    found += _question_turn_problems(where, turn, facts, clusters, first=n == 1)
+                elif turn["rewrites"] or evidence or any(normalise(a[0]) not in normalise(earlier) for a in turn["answers"]):
+                    found.append(
+                        f"{where}: only questions have rewrites and evidence; other answers must come from the user's own words"
+                    )
+                earlier += " " + turn["message"]
+    found += [f"turn {i}: duplicate id" for i, n in ids.items() if n > 1]
+    found += [f"conversation evidence shared by dev and test in {key[0]}" for key, splits in quotes.items() if len(splits) > 1]
+    rewrites = {
+        split: [turn["rewrites"][0] for c in rows for turn in c["turns"] if turn["rewrites"]]
+        for split, rows in conversations.items()
+    }
+    return found + _near_duplicates("conversations", rewrites)
+
+
+def _question_turn_problems(
+    where: str, turn: dict[str, Any], facts: set[int], clusters: dict[str, Any], *, first: bool
+) -> list[str]:
+    found: list[str] = []
+    if turn["reference"] not in REFERENCES or turn["form"] not in FORMS or not turn["rewrites"]:
+        found.append(f"{where}: bad reference, form, or no standalone rewrite")
+    if (turn["form"] == "clarify") != turn["should_clarify"] or (turn["needs_history"] is None) != turn["should_clarify"]:
+        found.append(f"{where}: clarification labels disagree")
+    if first and (turn["needs_history"] or turn["carry"]):
+        found.append(f"{where}: a first turn has no history")
+    if turn["answerable"] != bool(turn["answers"]) or turn["answerable"] == (turn["form"] in ("unanswerable", "clarify")):
+        found.append(f"{where}: answers, form and answerable flag disagree")
+    wanted = {i for group in turn["carry"] for i in group}
+    if not (wanted | {*turn["may_carry"], *turn["avoid"]}) <= set(clusters) or (wanted | {*turn["may_carry"]}) & {*turn["avoid"]}:
+        found.append(f"{where}: unknown entity, or one that is both allowed and to be avoided")
+    in_message = named_entities(turn["message"])
+    for rewrite in [] if turn["should_clarify"] else turn["rewrites"]:
+        names = named_entities(rewrite)
+        for group in turn["carry"]:
+            if not any(ids <= set(group) for ids in names):
+                found.append(f"{where}: the gold rewrite does not carry {'/'.join(group)}")
+            if any(ids <= set(group) for ids in in_message):
+                found.append(f"{where}: {'/'.join(group)} is already named in the message")
+        if new := [ids for ids in names if ids not in in_message and not ids & (wanted | {*turn["may_carry"]})]:
+            found.append(f"{where}: the gold rewrite adds unlisted names {sorted(map(sorted, new))}")
+    evidence = normalise(" ".join(e["quote"] for e in turn["evidence"]))
+    counted = turn["count"] is not None and len(facts) > 1
+    for aliases in turn["answers"]:
+        if not counted and aliases[0] not in ("Yes", "No") and not any(f" {normalise(a)} " in f" {evidence} " for a in aliases):
+            found.append(f"{where}: answer {aliases[0]!r} is not in its evidence")
+    if turn["count"] is not None and (str(turn["count"]) not in turn["answers"][0] or (counted and turn["count"] != len(facts))):
+        found.append(f"{where}: the count disagrees with the answer or the evidence")
+    if bool(turn["list"]) != (turn["form"] == "list"):
+        found.append(f"{where}: list questions need a gold set")
+    if gold := turn["list"]:
+        if {*gold["items"], *gold["optional"]} - set(clusters) or len(gold["items"]) != len(turn["answers"]):
+            return [*found, f"{where}: list items are unknown or do not match the answers"]
+        for item, aliases in zip(gold["items"], turn["answers"], strict=True):
+            names = [normalise(name) for name in (clusters[item]["name"], *clusters[item]["aliases"])]
+            if clusters[item]["type"] not in gold["types"] or not any(normalise(aliases[0]) in name for name in names):
+                found.append(f"{where}: list item {item} has another type, or its answer is in another position")
+    return found
 
 
 def problems(gold: dict[str, Any]) -> list[str]:
@@ -95,7 +234,8 @@ def problems(gold: dict[str, Any]) -> list[str]:
                     found.append(f"{where}: path edge {edge['source']} {edge['relation']} is not in relations.jsonl")
     found += [f"question {q}: duplicate id" for q, n in ids.items() if n > 1]
     found += [f"evidence shared by dev and test in {key[0]}" for key, splits in quotes.items() if len(splits) > 1]
-    return found
+    found += intent_problems(gold["intents"])
+    return found + conversation_problems(gold["conversations"], docs, texts, clusters)
 
 
 def statistics(gold: dict[str, Any]) -> dict[str, Any]:
@@ -116,7 +256,35 @@ def statistics(gold: dict[str, Any]) -> dict[str, Any]:
         "relations_by_modality": Counter(r["modality"] for r in relations),
         "required_with_both_names_in_the_sentence": sum(r["endpoints_in_quote"] and not r["optional"] for r in asserted),
         "questions": {split: Counter(q["type"] for q in qs) for split, qs in gold["questions"].items()},
+        **{f"intents_{split}": _intent_statistics(rows) for split, rows in gold["intents"].items()},
+        **{f"conversations_{split}": _conversation_statistics(rows, gold) for split, rows in gold["conversations"].items()},
     }
+
+
+def _intent_statistics(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    flags = ("needs_history", "comparison", "temporal", "hard_negative")
+    return {
+        "messages": len(rows), "families": len({r["family"] for r in rows}), "gate": dict(Counter(r["gate"] for r in rows)),
+        "route": dict(Counter(r["route"] for r in rows if r["route"])), **{flag: sum(r[flag] for r in rows) for flag in flags},
+        "with_an_accepted_alternative": sum(bool(r["also"]) for r in rows),
+    }  # fmt: skip
+
+
+def _conversation_statistics(rows: list[dict[str, Any]], gold: dict[str, Any]) -> dict[str, Any]:
+    turns = [turn for row in rows for turn in row["turns"]]
+    asked = [turn for turn in turns if turn["gate"] == "question"]
+    used = {
+        split: {(e["document"], e["quote"]) for q in questions for e in q["evidence"]}
+        for split, questions in gold["questions"].items()
+    }
+    mine = {(e["document"], e["quote"]) for turn in turns for e in turn["evidence"]}
+    return {
+        "conversations": len(rows), "turns": len(turns), "questions": len(asked), "gate": dict(Counter(t["gate"] for t in turns)),
+        "route": dict(Counter(t["route"] for t in asked)), "reference": dict(Counter(t["reference"] for t in asked)),
+        "form": dict(Counter(t["form"] for t in asked)), "needs_history": sum(bool(t["needs_history"]) for t in asked),
+        "answerable": sum(t["answerable"] for t in asked), "turns_with_entities_to_carry": sum(bool(t["carry"]) for t in asked),
+        "evidence_quotes": len(mine), **{f"quotes_also_in_questions_{split}": len(mine & quotes) for split, quotes in used.items()},
+    }  # fmt: skip
 
 
 if __name__ == "__main__":

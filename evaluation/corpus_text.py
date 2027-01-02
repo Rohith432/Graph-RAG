@@ -54,3 +54,28 @@ def file_hash(*paths: Path) -> str:
     for path in sorted(paths):
         digest.update(path.name.encode() + b"\0" + path.read_bytes() + b"\0")
     return digest.hexdigest()
+
+
+@cache
+def _name_index() -> dict[tuple[str, ...], frozenset[str]]:
+    index: dict[tuple[str, ...], set[str]] = {}
+    for row in read_jsonl(GOLD / "clusters.jsonl"):
+        surname = [row["name"].split()[-1]] if row["type"] == "PERSON" else []
+        for name in [row["name"], *row["aliases"], *surname]:
+            index.setdefault(tuple(normalise(name).split()), set()).add(row["id"])
+    return {words: frozenset(ids) for words, ids in index.items()}
+
+
+def named_entities(text: str) -> list[frozenset[str]]:
+    """Gold clusters named in a text, longest name first. A name shared by several clusters ("Lindqvist") gives all of them."""
+    index, words = _name_index(), normalise(text).split()
+    longest, found, at = max(map(len, index)), [], 0
+    while at < len(words):
+        for size in range(min(longest, len(words) - at), 0, -1):
+            if ids := index.get(tuple(words[at : at + size])):
+                found.append(ids)
+                at += size
+                break
+        else:
+            at += 1
+    return list(dict.fromkeys(found))

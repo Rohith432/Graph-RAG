@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.exceptions import HTTPException
-from starlette.responses import JSONResponse
+from starlette.responses import Response
 
 from .audit import describe
 from .principals import Principals
@@ -27,9 +28,13 @@ SECURITY_HEADERS = {
 
 
 class Guard:
-    def __init__(self, app, principals: Principals, ports: list[int], max_upload_mb: int):
+    def __init__(
+        self, app, principals: Principals, ports: list[int], max_upload_mb: int, respond: Callable[[int, str], Response]
+    ):
+        """`respond(status, detail)` builds an error reply; passed in because the API package imports this module."""
         self.app = app
         self.principals = principals
+        self.respond = respond
         self.hosts = {f"{name}:{port}" for name in ("127.0.0.1", "localhost") for port in ports}
         self.origins = {f"http://{host}" for host in self.hosts}
         self.max_upload_bytes = (MAX_FILES * max_upload_mb + 1) * 1024 * 1024
@@ -55,7 +60,7 @@ class Guard:
         limit = self.max_upload_bytes if scope["path"] == "/api/documents" else MAX_JSON_BYTES
         refusal = self._refuse(scope, limit)
         if refusal:
-            return await JSONResponse({"detail": refusal[1]}, refusal[0])(scope, receive, send_with_headers)
+            return await self.respond(*refusal)(scope, receive, send_with_headers)
         received = 0
 
         async def limited_receive():
@@ -71,7 +76,7 @@ class Guard:
         except Exception as exc:
             log.error("request failed: %s", describe(exc))
             if not started:
-                await JSONResponse({"detail": "Internal error"}, 500)(scope, receive, send_with_headers)
+                await self.respond(500, "Internal error")(scope, receive, send_with_headers)
 
     def _refuse(self, scope, limit: int) -> tuple[int, str] | None:
         headers = Headers(scope=scope)

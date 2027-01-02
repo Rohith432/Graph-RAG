@@ -1,21 +1,22 @@
 import { type ReactNode, useState } from "react";
 import { api, type Meta, type QueryResponse, type UsageRow } from "../api";
+import { type TurnView, understanding, wasSearched } from "../conversation";
 import { messageOf, useLoad } from "../hooks";
 import { graphLink } from "../route";
 import { bytes, cost, count, duration, humanize, legLabel, num, percent, providerLabel, sentence } from "../text";
 import { allSteps, detailPairs, pipeline, type PipelineRow } from "../trace";
 import { Dialog, Loading, Problem } from "../ui";
-import { ConflictItem, EntityLink } from "./Ask";
+import { ConflictItem, EntityLink } from "./Turn";
 
 const TABS = [
-  { id: "pipeline", label: "Last question" },
+  { id: "pipeline", label: "Questions" },
   { id: "cache", label: "Saved results", admin: true },
   { id: "usage", label: "Token usage", admin: true }, // totals cover every user's documents
   { id: "conflicts", label: "Conflicts" },
   { id: "communities", label: "Communities" },
 ];
 
-export function Inspect({ meta, sub, last }: { meta: Meta; sub: string | null; last: QueryResponse | null }) {
+export function Inspect({ meta, sub, turns, turnId }: { meta: Meta; sub: string | null; turns: TurnView[]; turnId: string | null }) {
   const tabs = TABS.filter((t) => meta.principal.is_admin || !t.admin);
   const tab = tabs.find((t) => t.id === sub) ?? tabs[0]!;
   return (
@@ -29,7 +30,7 @@ export function Inspect({ meta, sub, last }: { meta: Meta; sub: string | null; l
       </nav>
       <section>
         <h1>{tab.label}</h1>
-        {tab.id === "pipeline" && <Pipeline last={last} />}
+        {tab.id === "pipeline" && <Pipeline turns={turns} turnId={turnId} />}
         {tab.id === "cache" && <Cache admin={meta.principal.is_admin} />}
         {tab.id === "usage" && <UsagePanel meta={meta} />}
         {tab.id === "conflicts" && <ConflictsPanel />}
@@ -41,19 +42,57 @@ export function Inspect({ meta, sub, last }: { meta: Meta; sub: string | null; l
 
 const CACHE_TEXT = { hit: "reused a saved result", partial: "partly reused", miss: "computed new" };
 
-function Pipeline({ last }: { last: QueryResponse | null }) {
-  if (!last)
+function Pipeline({ turns, turnId }: { turns: TurnView[]; turnId: string | null }) {
+  const turn = turns.find((t) => t.id === turnId) ?? turns.at(-1);
+  if (!turn)
     return (
       <p className="empty">
-        Nothing to show yet. <a href="#/ask">Ask a question</a>, then come back to see how it was answered. This is cleared when you reload the page.
+        Nothing to show yet. <a href="#/ask">Ask a question</a>, or open a conversation, then come back to see how it was answered.
       </p>
     );
-  const rows = pipeline(allSteps(last));
+  const rows = understanding(turn);
+  return (
+    <>
+      <div className="field turn-choice">
+        <label htmlFor="turn">Question</label>
+        <select id="turn" value={turn.id} onChange={(e) => location.replace(`#/inspect/pipeline?${new URLSearchParams({ turn: e.target.value })}`)}>
+          {turns.map((t, i) => (
+            <option key={t.id} value={t.id}>
+              {i + 1}. {t.question}
+            </option>
+          ))}
+        </select>
+      </div>
+      {rows.length > 0 && (
+        <section className="understood">
+          <h2>How it was understood</h2>
+          <dl>
+            {rows.map(([name, value]) => (
+              <div key={name}>
+                <dt>{name}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+      {turn.response ? (
+        <Steps last={turn.response} question={turn.question} searched={wasSearched(turn)} />
+      ) : (
+        wasSearched(turn) && <p className="empty">The search steps and times are only kept until the page is reloaded. Ask the question again to see them.</p>
+      )}
+    </>
+  );
+}
+
+function Steps({ last, question, searched }: { last: QueryResponse; question: string; searched: boolean }) {
+  // Without a search only the steps that ran are worth a line.
+  const rows = pipeline(allSteps(last)).filter((r) => searched || r.steps.length || r.id === "question");
   const longest = Math.max(...rows.map((r) => r.ms ?? 0), 0.001);
   return (
     <>
       <p>
-        Total time {duration(last.total_ms)}. {last.answer_cache_hit ? "The whole answer came from saved results, so most steps did not run again." : "The answer was worked out for this question."}
+        Total time {duration(last.total_ms)}. {!searched ? "The documents were not searched for this message." : last.answer_cache_hit ? "The whole answer came from saved results, so most steps did not run again." : "The answer was worked out for this question."}
       </p>
       <ol className="pipeline">
         {rows.map((row) => (
@@ -68,7 +107,7 @@ function Pipeline({ last }: { last: QueryResponse | null }) {
                 <span style={{ width: `${Math.max(0.5, (row.ms / longest) * 100)}%` }} />
               </div>
             )}
-            <div className="stage-body">{outcome(row, last)}</div>
+            <div className="stage-body">{row.id === "question" ? <p>{question}</p> : outcome(row, last)}</div>
             {row.steps.length > 0 && (
               <details>
                 <summary>{count(row.steps.length, "recorded step")}</summary>
@@ -97,8 +136,6 @@ function Pipeline({ last }: { last: QueryResponse | null }) {
 
 function outcome(row: PipelineRow, { answer, retrieval: r, usage }: QueryResponse): ReactNode {
   switch (row.id) {
-    case "question":
-      return <p>{answer.question}</p>;
     case "entities":
       return r.entities.length ? (
         <ul>

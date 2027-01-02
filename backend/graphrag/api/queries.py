@@ -90,17 +90,6 @@ def counts(db: Database, graph: GraphStore, groups: frozenset[str]) -> dict[str,
     }
 
 
-def possible_same_as(db: Database, graph: GraphStore, groups: frozenset[str], entity_id: str) -> list[dict[str, Any]]:
-    with db.connect() as con:
-        rows = con.execute(
-            "SELECT CASE WHEN a_id=:id THEN b_id ELSE a_id END AS other, score, reason FROM possible_same_as"
-            " WHERE :id IN (a_id, b_id) ORDER BY score DESC",
-            {"id": entity_id},
-        ).fetchall()
-    visible = [(graph.entity(row["other"], groups), row) for row in rows]
-    return [{"entity": entity, "score": row["score"], "reason": row["reason"]} for entity, row in visible if entity]
-
-
 def graph_view(
     graph: GraphStore, groups: frozenset[str], types: set[str], relations: set[str], community: str | None, limit: int
 ) -> dict[str, Any]:

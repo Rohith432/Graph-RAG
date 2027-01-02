@@ -34,6 +34,7 @@ from graphrag.generation import make_generator  # noqa: E402
 from graphrag.graph.store import SqliteGraphStore  # noqa: E402
 from graphrag.ingestion import make_parser  # noqa: E402
 from graphrag.models import LLMResult, Usage  # noqa: E402
+from graphrag.prompts import load  # noqa: E402
 from graphrag.retrieval.engine import RetrievalEngine  # noqa: E402
 
 ROOT = Path(__file__).parent / "recordings"
@@ -69,6 +70,16 @@ class RecordedLLM:
         return LLMResult(data=data, usage=Usage(provider=self.provider, model=self.name))
 
 
+class Untitled:
+    """Drops the document title: the recorded prompts did not hold one, and a prompt is found by its exact text."""
+
+    def __init__(self, extractor: Any):
+        self._extractor, self.fingerprint = extractor, extractor.fingerprint
+
+    def extract(self, *args: Any, title: str | None = None) -> Any:
+        return self._extractor.extract(*args)
+
+
 def build_with(name: str):
     """A composition root with recorded extraction; everything else, including answers, stays offline."""
 
@@ -80,7 +91,9 @@ def build_with(name: str):
         graph = SqliteGraphStore(db, embedder, cache)
         return assemble(
             settings, db=db, cache=cache, embedder=embedder, llm=None, parser=make_parser(settings, cache), graph=graph,
-            extractors=Extractors(ent.make_entity_extractor(settings, cache, llm), rel.make_relation_extractor(settings, cache, llm)),
+            extractors=Extractors(
+                Untitled(ent.make_entity_extractor(settings, cache, llm)), Untitled(rel.make_relation_extractor(settings, cache, llm))
+            ),
             retriever=RetrievalEngine(settings, db, graph, embedder, cache), generator=make_generator(settings, None, graph),
         )  # fmt: skip
 
@@ -125,9 +138,9 @@ def export(stage: str, name: str, out: Path) -> int:
             if stage == "relations" and llm.wanted[-1]["prompt"].startswith("=== "):
                 raise
     out.mkdir(parents=True, exist_ok=True)
-    module = ent if stage == "entities" else rel
+    prompt = load(stage)
     (out / "INSTRUCTIONS.txt").write_text(
-        f"{module._SYSTEM}\n\nJSON schema of the answer:\n{json.dumps(module._SCHEMA, indent=1)}\n"
+        f"{prompt.system}\n\nJSON schema of the answer:\n{json.dumps(prompt.schema, indent=1)}\n"
     )
     for i in range(0, len(llm.wanted), BATCH):
         text = "\n\n".join(f"##### ITEM {n}\n{w['prompt']}" for n, w in enumerate(llm.wanted[i : i + BATCH], i))
@@ -138,7 +151,7 @@ def export(stage: str, name: str, out: Path) -> int:
 
 def import_(stage: str, name: str, out: Path) -> int:
     keys = json.loads((out / "keys.json").read_text())
-    schema = (ent if stage == "entities" else rel)._SCHEMA
+    schema = load(stage).schema
     rows = {}
     for path in sorted(out.glob("*.out.jsonl")):
         for line in filter(None, path.read_text().splitlines()):

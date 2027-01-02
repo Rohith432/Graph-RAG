@@ -8,12 +8,15 @@ from pathlib import Path, PurePosixPath
 from ..config import Settings
 from ..interfaces import Cache, IngestError
 from ..models import Chunk, ParsedDocument
-from . import office, pdf, safety, textual
+from . import child, office, pdf, safety, textual
 from .chunking import chunk_document
 from .text import Out, clean
 
 # Part of every parse cache key: bump when parser output changes.
 PARSER_VERSION = "2"
+# Plain text and Markdown up to this size are parsed in the server: a child process takes many times longer. Their memory
+# is then bounded by the size (a few tens of MB at most); the regular expressions are quadratic, so it is kept small.
+IN_PROCESS_BYTES = 8192
 
 
 class DocumentParser:
@@ -63,16 +66,12 @@ class DocumentParser:
                 pdf.parse_pdf(data, out, s.max_pages, s.max_ocr_pages)
             elif kind == "image":
                 pdf.parse_image(data, media, out, s.max_pages, s.max_ocr_pages)
-            elif kind == "docx":
-                office.parse_docx(data, out)
             elif kind == "doc":
-                office.parse_doc(data, out)
-            elif kind == "pptx":
-                office.parse_pptx(data, out, s.max_pages)
-            elif kind == "xlsx":
-                office.parse_xlsx(data, out, s.max_pages, s.max_chars)
-            else:
+                child.parse("docx", media, office.convert_doc(data, out), out, s.max_pages)
+            elif kind in ("txt", "markdown") and len(data) <= IN_PROCESS_BYTES:
                 getattr(textual, f"parse_{kind}")(data, out)
+            else:
+                child.parse(kind, media, data, out, s.max_pages)
         except IngestError:
             raise
         except Exception:

@@ -6,6 +6,7 @@ places below them: graph evidence is there to add what the question's own words 
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 import threading
 from collections import OrderedDict
@@ -28,6 +29,7 @@ from ..models import (
     Chunk,
     Community,
     GraphPath,
+    Intent,
     LinkedEntity,
     Mode,
     Principal,
@@ -47,6 +49,7 @@ TOP_ASSERTIONS = 10
 TOP_COMMUNITIES = 8
 DUPLICATE_COSINE = 0.95
 MAX_SCOPES = 4  # matrices kept in memory
+MAX_SIDES = 4  # things compared in one question
 
 LEGS = {
     "keyword": ("keyword",),
@@ -119,15 +122,22 @@ class RetrievalEngine:
         self._lock = threading.Lock()
 
     def retrieve(
-        self, question: str, principal: Principal, mode: str = "auto", top_k: int | None = None, use_cache: bool = True
-    ) -> RetrievalResult:
+        self, question: str, principal: Principal, mode: str = "auto", top_k: int | None = None, use_cache: bool = True,
+        intent: Intent | None = None, owner: str = "",
+    ) -> RetrievalResult:  # fmt: skip
+        """`intent` is used in 'auto' mode only. With an `owner` the saved copy is theirs alone and goes with their conversations."""
         if mode not in get_args(Mode):
             raise ValueError(f"unknown retrieval mode: {mode}")
         top_k = max(1, min(top_k or self.settings.top_k, LEG_LIMIT))
         text = normalise(question)
         start = perf_counter()
         version = self.db.index_version()
+        intent = intent if mode == "auto" else None
         key = self._cache_key(text, principal, mode, top_k, version)
+        if intent:
+            key |= {"route": intent.route, "routed_by": intent.source, "comparison": intent.comparison}
+        if owner:
+            key["owner"] = owner
         if use_cache:
             hit = self.cache.get("retrieval", key, scope=principal.scope_key)
             if hit is not None:
@@ -141,11 +151,19 @@ class RetrievalEngine:
                 ms = (perf_counter() - start) * 1000
                 result.trace = [TraceStep(stage="retrieval", ms=ms, cache_hit=True, detail=detail)]
                 return result
-        result = self._run(text, principal.groups, mode, top_k, version)
+        result = self._run(text, principal.groups, mode, top_k, version, intent)
+        if intent and intent.comparison:
+            result = self._both_sides(result, principal.groups, top_k, version)
         # A commit during the run may have mixed two index versions; such a result is not stored.
         if use_cache and self.db.index_version() == version:
             value = result.model_dump(mode="json")
-            self.cache.put("retrieval", key, value, scope=principal.scope_key, deps=self._dependencies(result))
+            self.cache.put(
+                "retrieval",
+                key,
+                value,
+                scope=principal.scope_key,
+                deps=self._dependencies(result) | ({f"user:{owner}"} if owner else set()),
+            )
         return result
 
     def _cache_key(self, text: str, principal: Principal, mode: str, top_k: int, version: int) -> dict[str, Any]:
@@ -169,7 +187,38 @@ class RetrievalEngine:
         return {f"doc:{d}" for d in docs}
 
     # ---------- one retrieval ----------
-    def _run(self, text: str, groups: frozenset[str], mode: str, top_k: int, version: int) -> RetrievalResult:
+    def _both_sides(self, whole: RetrievalResult, groups: frozenset[str], top_k: int, version: int) -> RetrievalResult:
+        """A comparison is searched once more for each thing it names, so that the better documented one does not fill every place."""
+        names = list(dict.fromkeys(x.matched_text for x in whole.entities if x.method != "embedding"))[:MAX_SIDES]
+        if len({n.casefold() for n in names}) < 2:
+            return whole
+        start = perf_counter()
+        runs = []
+        for name in names:
+            others = "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True) if n != name)
+            runs.append(self._run(re.sub(rf"(?<!\w)(?:{others})(?!\w)", " ", whole.question), groups, "local", top_k, version))
+        runs.append(whole)
+        by_id = {c.chunk.id: c for run in reversed(runs) for c in run.chunks}
+        scores = dict.fromkeys(by_id, 0.0)
+        for run in runs:
+            for rank, c in enumerate(run.chunks, 1):
+                scores[c.chunk.id] += 1 / (self.settings.rrf_k + rank)
+        best = sorted(by_id, key=lambda i: (-scores[i], i))[:top_k]
+        chunks = [by_id[i].model_copy(update={"score": scores[i]}) for i in best]
+        facts = chain.from_iterable(zip_longest(*(run.assertions for run in runs)))
+        detail = {"sides": len(names), "chunks": best}
+        return whole.model_copy(
+            update={
+                "chunks": chunks,
+                "assertions": list({a.id: a for a in facts if a}.values()),
+                "term_coverage": term_coverage(content_terms(whole.question), [c.chunk.text for c in chunks]),
+                "trace": [*whole.trace, TraceStep(stage="comparison", ms=(perf_counter() - start) * 1000, detail=detail)],
+            }
+        )
+
+    def _run(
+        self, text: str, groups: frozenset[str], mode: str, top_k: int, version: int, intent: Intent | None = None
+    ) -> RetrievalResult:
         trace = _Trace()
         scope = self._scope(version, groups)
         q = _Query(text, self.embedder, scope, groups)
@@ -180,7 +229,7 @@ class RetrievalEngine:
                 d["entities"] = [{"id": x.entity.id, "method": x.method, "score": round(x.score, 4)} for x in links]
         with trace.step("router") as d:
             d["requested"] = mode
-            mode, d["reason"] = route(text, links) if mode == "auto" else (mode, "requested")
+            mode, d["reason"] = route(text, links, intent) if mode == "auto" else (mode, "requested")
             d["mode"] = mode
 
         result = RetrievalResult(question=text, mode=mode, entities=links)
