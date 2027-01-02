@@ -37,7 +37,7 @@ Open the printed link, add documents, ask. To use a provider, copy `.env.example
 ```bash
 .venv/bin/python -m graphrag.cli ingest path/to/folder
 .venv/bin/python -m graphrag.cli ask "Who leads the project?"
-make test                      # 439 backend and 36 web tests; no network or key needed
+make test                      # 443 backend and 36 web tests; no network or key needed
 make backup                    # data/backups/<time>.tar
 rm -rf data                    # remove everything you added
 ```

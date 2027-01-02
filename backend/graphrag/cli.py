@@ -78,13 +78,14 @@ def ingest(args, settings: Settings) -> int:
         services = _services(settings)
         for path in files:
             try:
-                job = services.pipeline.ingest_path(path, access_group=args.group)
+                job = services.pipeline.ingest_path(path, access_group=args.group, more_to_come=True)
             except OSError:
                 print(f"{path}: cannot be read")
                 failed += 1
                 continue
             failed += job.status == "failed"
             print(f"{path}: {job.error or job.status}", flush=True)
+        services.pipeline.settle_graph()
         audit(services.db, LOCAL_ADMIN, "document.upload", count=len(files) - failed)
     return 1 if failed else 0
 

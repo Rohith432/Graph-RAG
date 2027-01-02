@@ -42,6 +42,8 @@ edges exist for ranking only and are never shown as relationships.
 ## D4. The graph is a pure function of stored raw extractions
 Raw per-chunk extractions are kept; entities, assertions and conflicts are re-derived after each change and only changed
 rows are written. Deletes and edits are therefore correct by construction and testable as `incremental == full rebuild`.
+In a batch of new files the refresh is spaced out to about a tenth of the indexing time, and always done at the end. Until then new
+files are searchable but may be missing from the graph. Edits and deletes always refresh at once.
 
 ## D5. Precision-first entity resolution
 Exact normalised names, aliases stated in the text, and very close spellings merge. Uncertain pairs stay separate and are

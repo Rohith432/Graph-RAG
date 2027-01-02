@@ -24,6 +24,7 @@ from graphrag.app import build
 from graphrag.config import Settings
 from graphrag.llm import client as llm_client
 from graphrag.llm.ledger import CATALOG
+from graphrag.models import Principal
 from graphrag.retrieval import engine
 from graphrag.security.principals import Principals
 from reportlab.pdfgen import canvas
@@ -577,3 +578,75 @@ def test_model_drives_extraction_and_answers_and_is_not_paid_twice(tmp_path, mod
         assert state(app.services) == before
         model.down = False
         assert app.upload({"kelp.md": OTHERS["kelp.md"]})[0]["status"] == "done"
+
+
+def _services(path: Path):
+    return build(Settings(_env_file=None, data_dir=path, model_dir=ROOT / "models", embedder="hashing"))
+
+
+def _batch(folder: Path, count: int = 6) -> list[Path]:
+    folder.mkdir()
+    for i in range(count):
+        text = f"Firm{i} Labs acquired Firm{i + 1} Labs in 2020. Firm{i} Labs is headquartered in Bergen."
+        (folder / f"{i}.txt").write_text(text)
+    return sorted(folder.iterdir())
+
+
+def test_a_batch_ends_with_the_same_graph_as_single_files(tmp_path, monkeypatch):
+    monkeypatch.setattr("graphrag.pipeline._GRAPH_SPACING", 1e9)  # never due: only the end of the batch refreshes
+    files = _batch(tmp_path / "in")
+    single, batch = _services(tmp_path / "a"), _services(tmp_path / "b")
+    for path in files:
+        assert single.pipeline.ingest_path(path).status == "done"
+    for path in files:
+        assert batch.pipeline.ingest_path(path, more_to_come=True).status == "done"
+    assert batch.pipeline.graph_is_stale() and batch.pipeline.validate()
+    batch.pipeline.settle_graph()
+    assert not batch.pipeline.graph_is_stale() and not batch.pipeline.validate() and not batch.graph.validate()
+
+    def graph(services):
+        groups = frozenset({"default"})
+        return (
+            {(e.name, e.type, e.mention_count) for e in services.graph.entities(groups).values()},
+            {(a.subject, a.relation, a.object, a.status, a.support) for a in services.graph.assertions(groups)},
+        )
+
+    assert graph(single) == graph(batch) and graph(batch)[1]
+
+
+def test_edits_and_deletes_refresh_the_graph_even_inside_a_batch(tmp_path, monkeypatch):
+    monkeypatch.setattr("graphrag.pipeline._GRAPH_SPACING", 1e9)
+    files = _batch(tmp_path / "in")
+    services = _services(tmp_path / "data")
+    for path in files:
+        services.pipeline.ingest_path(path, more_to_come=True)
+    files[0].write_text("Zephyr Labs is headquartered in Oslo.")
+    services.pipeline.ingest_path(files[0], more_to_come=True)
+    names = {e.name for e in services.graph.entities(frozenset({"default"})).values()}
+    assert "Zephyr Labs" in names and "Firm0 Labs" not in names and not services.pipeline.graph_is_stale()
+
+
+def test_a_batch_cut_off_by_a_crash_is_caught_up_at_the_next_start(tmp_path, monkeypatch):
+    monkeypatch.setattr("graphrag.pipeline._GRAPH_SPACING", 1e9)
+    services = _services(tmp_path / "data")
+    for path in _batch(tmp_path / "in"):
+        services.pipeline.ingest_path(path, more_to_come=True)
+    assert services.pipeline.graph_is_stale()
+    again = _services(tmp_path / "data")
+    again.jobs.start()
+    wait(lambda: not again.pipeline.graph_is_stale())
+    again.jobs.stop()
+    assert not again.pipeline.validate() and not again.graph.validate()
+
+
+def test_two_indexes_of_the_same_files_give_identical_results(tmp_path):
+    files = _batch(tmp_path / "in")
+    runs = []
+    for name in ("a", "b"):
+        services = _services(tmp_path / name)
+        for path in files:
+            services.pipeline.ingest_path(path)
+        who = Principal(name="reader", groups=frozenset({"default"}))
+        replies = [services.pipeline.query("What do the documents say about Bergen?", who, mode) for mode in MODES]
+        runs.append([(r.answer.model_dump(), [c.chunk.id for c in r.retrieval.chunks]) for r in replies])
+    assert runs[0] == runs[1]

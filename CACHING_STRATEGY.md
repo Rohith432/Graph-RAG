@@ -23,7 +23,7 @@ The cache provides the mechanism; each caller builds its key and passes `scope`,
 | 2 Entities (`entities`) | chunk SHA-256, extractor fingerprint (model, prompt hash, schema, ontology version, sampling) | any key change | shared; use a corpus namespace if corpora must not share | none |
 | 3 Relations (`relations`) | as entities, plus a hash of the input entities | any key change | as entities | none |
 | 4 Embedding (`embedding`) | model name, version and dimension; text SHA-256 | model or version change; LRU | shared | none |
-| 5 Graph construction | not cached | - | Re-derived after each change, and only changed rows are written, so unchanged parts are not rewritten. Recomputing costs 12 ms at 24 documents and 366 ms at 1000 | - |
+| 5 Graph construction | not cached | - | Re-derived after each change, and only changed rows are written, so unchanged parts are not rewritten. Recomputing costs 12 ms at 24 documents and 313 ms at 1000 | - |
 | 6 Community summary (`community_summary`) | sorted content hashes of member entities and edges, model, prompt hash | any member change; `doc:<id>` | **scope = sorted access groups** | none |
 | 7 Retrieval (`retrieval`) | normalised question, mode, filters, top-k, `index_version`, embedder name | `index_version` bump; `doc:<id>` | **scope = sorted access groups** | session |
 | 8a Answer (`answer`) | question, history hash, context hash, provider, exact model, prompt hash, params | any key change; `doc:<id>` | **scope = sorted access groups** | `answer_ttl_s` (24 h) |

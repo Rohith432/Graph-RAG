@@ -52,10 +52,11 @@ class System:
         """Ingest files one after another; return seconds. A document that fails stops the run."""
         start = time.perf_counter()
         for gold_id, path in paths.items():
-            job = self.app.pipeline.ingest_path(path, access_group=groups.get(gold_id, "default"))
+            job = self.app.pipeline.ingest_path(path, access_group=groups.get(gold_id, "default"), more_to_come=True)
             if job.status not in ("done", "skipped") or not job.document_id:
                 raise RuntimeError(f"ingestion of {gold_id} ended as {job.status}: {job.error}")
             self.documents[job.document_id] = gold_id
+        self.app.pipeline.settle_graph()
         return time.perf_counter() - start
 
     # ---------- queries ----------

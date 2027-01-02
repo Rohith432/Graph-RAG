@@ -61,4 +61,6 @@ def build(settings: Settings) -> Services:
 def assemble(settings: Settings, **parts) -> Services:
     """Wire the modules together; tests pass stubs here."""
     pipeline = Pipeline(settings, **parts)
-    return Services(settings=settings, pipeline=pipeline, jobs=JobRunner(pipeline.jobs, pipeline.run), **parts)
+    return Services(
+        settings=settings, pipeline=pipeline, jobs=JobRunner(pipeline.jobs, pipeline.run, pipeline.settle_graph), **parts
+    )

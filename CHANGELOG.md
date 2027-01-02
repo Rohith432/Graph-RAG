@@ -6,6 +6,8 @@ communities, keyword, vector, local, multi-hop and global search, cited answers,
 benchmarks, security tests.
 
 Fixed before release:
+- Adding many files re-derived the whole graph after each one. 1000 short documents now take 55 s instead of 236 s.
+- Results could differ slightly between two indexes of the same files, because ties were broken by random ids.
 - A planted instruction could be quoted as an answer.
 - A 3 MB PDF could use 4.1 GB of memory; PDFs and images are now read in a limited child process.
 - Text of deleted documents stayed in the cache.

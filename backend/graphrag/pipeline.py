@@ -15,7 +15,6 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing, contextmanager
 from pathlib import Path
 from typing import Any, BinaryIO, NamedTuple, TypeVar
-from uuid import uuid4
 
 from . import ontology
 from .config import Settings
@@ -87,12 +86,21 @@ def sha256_file(path: Path) -> str:
         return hashlib.file_digest(file, "sha256").hexdigest()
 
 
+def document_id_for(filename: str, access_group: str) -> str:
+    """Stable, because ties in ranking are broken by id: the same files must give the same answers in every index."""
+    return hashlib.sha256(json.dumps([access_group, filename]).encode()).hexdigest()[:32]
+
+
 def clean_filename(filename: str) -> str:
     """Display name only; it is never used as a path."""
     name = unicodedata.normalize("NFC", re.split(r"[/\\]", filename)[-1])
     name = "".join(c for c in name if unicodedata.category(c)[0] != "C").strip()
     stem, suffix = os.path.splitext(name)
     return (stem[: 200 - len(suffix[:20])] + suffix[:20]) or "unnamed"
+
+
+# In a batch of new files the graph is refreshed once this many times its own cost has passed: about a tenth of the time.
+_GRAPH_SPACING = 10
 
 
 class Pipeline:
@@ -111,6 +119,8 @@ class Pipeline:
         self.retriever = retriever
         self.generator = generator
         self.jobs = JobStore(db)
+        self._graph_ms = 0.0  # cost and end of the last rebuild
+        self._graph_at = float("-inf")
         self.files = Path(settings.data_dir) / "files"  # named by job id; the original name is metadata only
         self.files.mkdir(mode=0o700, parents=True, exist_ok=True)
 
@@ -141,25 +151,32 @@ class Pipeline:
         self.jobs.update(job.id, status="failed", error=error, stage=None)
         return job.model_copy(update={"status": "failed", "error": error, "stage": None})
 
-    def ingest_path(self, path: Path, access_group: str = "default", principal: str = LOCAL_ADMIN) -> Job:
-        """Copy and ingest a local file in the calling thread. Look at the returned job's status."""
+    def ingest_path(
+        self, path: Path, access_group: str = "default", principal: str = LOCAL_ADMIN, more_to_come: bool = False
+    ) -> Job:
+        """Copy and ingest a local file in the calling thread. Look at the returned job's status.
+        With `more_to_come` the graph may lag behind: call settle_graph() after the last file."""
         with open(path, "rb") as source:
             job = self.receive(source, Path(path).name, principal, access_group)
-        return job if job.status == "failed" else JobRunner(self.jobs, self.run).run(job)
+        if job.status == "failed":
+            return job
+        return JobRunner(self.jobs, lambda job, progress: self.run(job, progress, more_to_come)).run(job)
 
     # ---------- jobs ----------
-    def run(self, job: Job, progress: Progress) -> tuple[Status, str | None, dict[str, Any]]:
+    def run(self, job: Job, progress: Progress, more_to_come: bool = False) -> tuple[Status, str | None, dict[str, Any]]:
         if job.kind == "delete":
             return self.delete(job)
         try:
-            return self.ingest(job, progress)
+            return self.ingest(job, progress, more_to_come)
         except Interrupted:
             raise
         except BaseException:
             self._discard_upload(job)
             raise
 
-    def ingest(self, job: Job, progress: Progress = lambda stage, fraction: None) -> tuple[Status, str | None, dict[str, Any]]:
+    def ingest(
+        self, job: Job, progress: Progress = lambda stage, fraction: None, more_to_come: bool = False
+    ) -> tuple[Status, str | None, dict[str, Any]]:
         """Add, replace or re-run one document. All slow work happens before the single write transaction."""
         run = _Run(progress)
         reindex = job.kind == "reindex"
@@ -186,7 +203,7 @@ class Pipeline:
                 if same:
                     self._discard_upload(job)
                     return "skipped", same["id"], run.detail()
-        document_id = previous["id"] if previous else uuid4().hex
+        document_id = previous["id"] if previous else document_id_for(job.filename, job.access_group)
 
         with run.stage("parse"):
             parsed, hit = self.parser.parse(path, filename)
@@ -229,7 +246,11 @@ class Pipeline:
                 with run.stage("index", report=False):
                     self._index(con, [chunk for chunk in chunks if chunk.id in fresh], chunks, vectors)
                 with run.stage("graph", report=False):
-                    run.graph = self.graph.rebuild(con, {document_id})
+                    if previous is None and (more_to_come or self._files_waiting(con)) and not self._graph_due():
+                        con.execute("INSERT OR REPLACE INTO meta VALUES('graph_stale','1')")
+                        run.graph = {"deferred": True}
+                    else:
+                        run.graph = self._rebuild_graph(con, {document_id})
                 self._write_meta(con)
         if deleted:  # by a request that ran during the slow stages: what they cached must go too
             self._purge(document_id, {digest}, {chunk.sha256 for chunk in chunks})
@@ -260,7 +281,7 @@ class Pipeline:
             )
             con.execute("UPDATE jobs SET filename=NULL WHERE id=?", (job.id,))
             run.counts["chunks_removed"] = len(chunks)
-            run.graph = self.graph.rebuild(con, {job.document_id})
+            run.graph = self._rebuild_graph(con, {job.document_id})
             self._write_meta(con)
         (self.files / document["stored_path"]).unlink(missing_ok=True)
         self._purge(job.document_id, {document["sha256"]}, set(chunks.values()))
@@ -269,10 +290,34 @@ class Pipeline:
     def rebuild(self) -> dict[str, Any]:
         """Derive the whole graph again from the stored raw extractions."""
         with self.db.write() as con:
-            counts = self.graph.rebuild(con, None)
+            counts = self._rebuild_graph(con, None)
             self._write_meta(con)
         self._purge(None, set(), set())
         return counts
+
+    def _rebuild_graph(self, con: sqlite3.Connection, touched: set[str] | None) -> dict[str, Any]:
+        started = time.perf_counter()
+        counts = self.graph.rebuild(con, touched)
+        con.execute("DELETE FROM meta WHERE key='graph_stale'")
+        self._graph_at = time.perf_counter()
+        self._graph_ms = (self._graph_at - started) * 1000
+        return counts
+
+    def _graph_due(self) -> bool:
+        return (time.perf_counter() - self._graph_at) * 1000 >= _GRAPH_SPACING * self._graph_ms
+
+    @staticmethod
+    def _files_waiting(con: sqlite3.Connection) -> bool:
+        return con.execute("SELECT 1 FROM jobs WHERE status='queued' AND kind='ingest' LIMIT 1").fetchone() is not None
+
+    def graph_is_stale(self) -> bool:
+        with self.db.connect() as con:
+            return con.execute("SELECT 1 FROM meta WHERE key='graph_stale'").fetchone() is not None
+
+    def settle_graph(self) -> None:
+        """Bring the graph up to date after a batch. The mark is stored, so a crash in between is caught up later."""
+        if self.graph_is_stale():
+            self.rebuild()
 
     def validate(self) -> list[str]:
         """Problems between the tables and files this module writes; [] when sound."""
@@ -283,7 +328,7 @@ class Pipeline:
                 "SELECT COUNT(*) FROM chunks WHERE id NOT IN (SELECT chunk_id FROM chunk_vectors WHERE model=?)",
             "chunks without a stored extraction": "SELECT COUNT(*) FROM chunks WHERE id NOT IN (SELECT chunk_id FROM raw_extractions)",
         }  # fmt: skip
-        problems = []
+        problems = ["the graph lags behind the documents (run rebuild)"] if self.graph_is_stale() else []
         with self.db.connect() as con:
             for label, sql in checks.items():
                 count = con.execute(sql, (self.embedder.name,) if "?" in sql else ()).fetchone()[0]

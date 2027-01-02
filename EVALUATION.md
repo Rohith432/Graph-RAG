@@ -1,7 +1,11 @@
 # Evaluation
 
 Every number comes from a recorded run in [evaluation/runs/](evaluation/runs). Method and datasets: [evaluation/README.md](evaluation/README.md).
-Code was frozen before the held-out runs; each was done once. Intervals are 95% paired bootstrap; p is a sign-flip test, Holm-adjusted.
+Code was frozen before the held-out runs. Intervals are 95% paired bootstrap; p is a sign-flip test, Holm-adjusted.
+
+**Rerun on 2 January 2027.** Ranking ties used to be broken by random document ids, so results varied slightly between runs. Ids are now
+stable and the test split of our corpus was run again, with no tuning in between. Of the figures below only Haiku recall@5 changed
+(0.895 before). Both sets are kept: `evaluation/runs/` and `evaluation/runs/recheck/`. The public benchmarks were not rerun.
 
 ## Short version
 
@@ -33,12 +37,12 @@ not provider API calls. Answers always come from the offline writer.
 | Entity F1 (name and type) | 0.729 | 0.920 | 0.900 |
 | Relationship precision / recall | 1.000 / 0.190 | 0.965 / 0.363 | 0.951 / 0.602 |
 | Entity merging, B-cubed F1 | 0.899 | 0.965 | 0.949 |
-| Recall@5, hybrid → auto | 0.835 → 0.905 | 0.835 → 0.895 | 0.835 → 0.905 |
+| Recall@5, hybrid → auto | 0.835 → 0.905 | 0.835 → 0.886 | 0.835 → 0.905 |
 | Answer contains the gold answer, hybrid → auto | 0.248 → 0.293 | 0.248 → 0.306 | 0.248 → **0.391** |
 | Evidence covered by the answer, hybrid → auto | 0.265 → 0.333 | 0.265 → 0.356 | 0.265 → **0.449** (p = 0.011) |
 | Two-hop questions answered (12) | 0.250 → 0.417 | 0.250 → 0.333 | 0.250 → 0.500 |
 
-Recall@5 gains here are consistent but not significant at this size (p = 0.29 to 0.30). The Sonnet answer gain is +0.144
+Recall@5 gains here are consistent but not significant at this size (p = 0.29 to 0.49). The Sonnet answer gain is +0.144
 (0.026 to 0.268), p = 0.039 before and 0.116 after adjustment. Keyword search alone is strong on this corpus (0.866).
 
 ## 3. Integrity checks (test split)
@@ -72,10 +76,11 @@ Recall@5 gains here are consistent but not significant at this size (p = 0.29 to
 
 | Documents | 24 | 250 | 1000 |
 |---|---|---|---|
-| Full index, s | 6.1 | 23.3 | 236 |
-| Update one document, ms | 60 | 160 | 400 |
-| Question (`auto`), p50 / p95 ms, first time | 21 / 43 | 20 / 43 | 32 / 74 |
-| Same question again, p50 ms | 0.6 | 0.6 | 0.7 |
-| Peak memory, MB | 600 | 590 | 661 |
+| Full index, s | 6.0 | 13.8 | 55 |
+| Update one document, ms | 60 | 110 | 320 |
+| Question (`auto`), p50 / p95 ms, first time | 21 / 42 | 21 / 43 | 29 / 69 |
+| Same question again, p50 ms | 0.6 | 0.6 | 0.6 |
+| Peak memory, MB | 601 | 591 | 657 |
 
-The larger sets are short public passages. Indexing slows with size because the graph is re-derived after every document.
+The larger sets are short public passages. In a batch of new files the graph is refreshed at intervals and at the end, which took the
+1000-document index from 236 s (measured on a busier machine) to 55 s. The final graph is the same as adding files one by one.

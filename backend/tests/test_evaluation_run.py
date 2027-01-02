@@ -29,7 +29,10 @@ class StubApp:
         self.leak = False
 
     # pipeline
-    def ingest_path(self, path, access_group="default"):
+    def settle_graph(self):
+        pass
+
+    def ingest_path(self, path, access_group="default", more_to_come=False):
         doc_id = next((d for d, doc in DOCS.items() if doc["file"] == path.name), None)
         text, key = (source_text(DOCS[doc_id]["source"]) if doc_id else path.read_text()), f"app-{path.stem}"
         with self.db.write() as con:

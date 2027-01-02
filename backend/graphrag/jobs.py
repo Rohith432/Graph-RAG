@@ -108,11 +108,17 @@ class JobStore:
 
 
 class JobRunner:
-    """`handler(job, progress)` does the work and returns (status, document_id, detail)."""
+    """`handler(job, progress)` does the work and returns (status, document_id, detail). `idle` runs when the queue is empty."""
 
-    def __init__(self, store: JobStore, handler: Callable[[Job, Progress], tuple[Status, str | None, dict[str, Any]]]):
+    def __init__(
+        self,
+        store: JobStore,
+        handler: Callable[[Job, Progress], tuple[Status, str | None, dict[str, Any]]],
+        idle: Callable[[], None] = lambda: None,
+    ):
         self.store = store
         self.handler = handler
+        self.idle = idle
         self._wake = threading.Event()
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
@@ -168,11 +174,13 @@ class JobRunner:
     def _loop(self) -> None:
         while not self._stop.is_set():
             self._wake.clear()
+            job = None
             try:
                 job = self.store.claim()
-            except sqlite3.Error as exc:
-                log.error("job queue unavailable: %s", describe(exc))
-                job = None
+                if job is None:
+                    self.idle()
+            except Exception as exc:
+                log.error("job queue or idle work failed: %s", describe(exc))
             if job:
                 self.run(job)
             else:

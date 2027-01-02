@@ -67,7 +67,7 @@ def ingest(system: System, paths: list[Path], groups: dict[str, str]) -> dict[st
     each, graph, hits, chunks = [], [], Counter(), 0
     for path in paths:
         start = time.perf_counter()
-        job = system.app.pipeline.ingest_path(path, access_group=groups.get(path.name, "default"))
+        job = system.app.pipeline.ingest_path(path, access_group=groups.get(path.name, "default"), more_to_come=len(paths) > 1)
         each.append((time.perf_counter() - start) * 1000)
         if job.status not in ("done", "skipped"):
             raise RuntimeError(f"ingestion ended as {job.status}: {job.error}")
@@ -75,7 +75,11 @@ def ingest(system: System, paths: list[Path], groups: dict[str, str]) -> dict[st
         hits.update(job.detail["cache_hits"])
         graph.append(job.detail["timings_ms"].get("graph", 0.0))
         chunks += job.detail["counts"].get("chunks", 0)
-    seconds = sum(each) / 1000
+    start = time.perf_counter()
+    system.app.pipeline.settle_graph()
+    settle = (time.perf_counter() - start) * 1000
+    stages["graph"] += settle
+    seconds = (sum(each) + settle) / 1000
     stages["other"] = seconds * 1000 - sum(stages.values())  # job records, cache cleanup, log checkpoints
     return {
         "seconds": round(seconds, 2),
