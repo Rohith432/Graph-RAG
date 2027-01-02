@@ -75,6 +75,16 @@ class Principals:
             con.execute("INSERT INTO principals VALUES(?,?,?,?)", (name, _sha256(token), groups_json, is_admin))
         return token
 
+    def rotate(self, name: str, data_dir: Path) -> str | None:
+        """Replace a user's token: the old one stops working at once. None when there is no such user."""
+        if name == LOCAL_ADMIN:  # its file is the source of truth
+            (data_dir / "admin.token").unlink(missing_ok=True)
+            return self.ensure_local_admin(data_dir)
+        token = secrets.token_urlsafe(32)
+        with self.db.write() as con:
+            changed = con.execute("UPDATE principals SET token_sha256=? WHERE name=?", (_sha256(token), name)).rowcount
+        return token if changed else None
+
     def remove(self, name: str) -> bool:
         """Also deletes their conversations and facts: somebody else may get the name later."""
         if name == LOCAL_ADMIN:

@@ -4,15 +4,15 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field, replace
-from functools import cached_property, lru_cache
+from functools import cached_property
 
 from ..interfaces import GraphStore
 from ..models import Assertion, Entity, Principal, RetrievalResult
 from ..ontology import RELATIONS
-from .asks import Ask, Span, nesting, read_asks
+from .asks import Ask, Span, nesting, read_asks, same_matter
 from .evidence import Sources, known_assertions
 from .statements import statement
-from .text import GENERIC, Question, squash, terms
+from .text import GENERIC, Question, name_form, squash, terms
 
 MAX_STEPS = 4
 BEAM = 60
@@ -40,9 +40,6 @@ _NEXT = re.compile(r"\b(?:next|incoming|new|designate|appointed|named|successor|
 # Different relations that answer the same question about who is in charge, or whose it is, now.
 _SAME_QUESTION = (frozenset({"LEADS", "HAS_CEO"}), frozenset({"SUBSIDIARY_OF", "ACQUIRED"}))
 _TITLE_FREE = frozenset(terms("lead leads leader head boss maintainer developer"))
-
-
-_name_form = lru_cache(maxsize=65536)(squash)  # the names of a whole corpus are needed for every question
 
 
 def kinds_of(noun_phrase: str) -> frozenset[str] | None:
@@ -238,7 +235,10 @@ class Walker:
         return len(new & (self.rest | names) - self._words(state)[0])
 
     def titled(self, a: Assertion, ask: Ask) -> bool:
-        """A title in the question ("president", "chief executive") has to be the title in the source."""
+        """A title in the question ("president", "chief executive") has to be the title in the source, and a fact without a type has to
+        speak of the same thing."""
+        if a.relation == "OTHER":
+            return same_matter(ask.words, f"{a.raw_predicate} {a.role or ''}")
         title = terms(ask.words)
         if len(title) == 1:
             title -= _TITLE_FREE
@@ -355,7 +355,7 @@ class Walker:
         index: dict[str, list[tuple[int, str, str]]] = {}
         for eid, e in self.entities.items():
             for position, name in enumerate((e.name, *e.aliases)):
-                form = _name_form(name)
+                form = name_form(name)
                 if words := form.split(maxsplit=1):
                     index.setdefault(words[0], []).append((position, form, eid))
         return index

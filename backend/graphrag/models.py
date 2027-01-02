@@ -194,6 +194,7 @@ class TraceStep(Model):
 class RetrievalResult(Model):
     question: str
     mode: str  # the mode actually used (never "auto")
+    alternatives: list[str] = Field(default_factory=list)  # other wordings of the question that were searched too
     entities: list[LinkedEntity] = Field(default_factory=list)
     chunks: list[ScoredChunk] = Field(default_factory=list)
     assertions: list[Assertion] = Field(default_factory=list)
@@ -283,7 +284,7 @@ class Rewrite(Model):
     original: str
     standalone: str
     changed: bool = False
-    method: Literal["none", "focus", "llm"] = "none"
+    method: Literal["none", "rules", "focus", "llm"] = "none"  # "rules": spelling and wording only
     carried: list[str] = Field(default_factory=list)  # names added from earlier turns
     used_facts: list[str] = Field(default_factory=list)  # UserFact ids
     clarify: str | None = None  # a question to ask instead of searching, when a reference cannot be resolved
@@ -321,6 +322,16 @@ class TurnInfo(Model):
     rewrite: Rewrite
 
 
+class Understanding(Model):
+    """What was searched for instead of the typed words. The typed question is kept and shown."""
+
+    original: str
+    question: str  # spelling repaired, wrapping words off, short forms filled in
+    corrections: list[tuple[str, str]] = Field(default_factory=list)  # (typed, read as)
+    alternatives: list[str] = Field(default_factory=list)  # also searched, with less weight
+    method: Literal["none", "rules", "llm"] = "none"
+
+
 class QueryResponse(Model):
     answer: Answer
     retrieval: RetrievalResult
@@ -329,6 +340,7 @@ class QueryResponse(Model):
     answer_cache_hit: bool = False
     total_ms: float = 0.0
     intent: Intent | None = None
+    understanding: Understanding | None = None
     turn: TurnInfo | None = None  # set when the question belongs to a conversation
 
 

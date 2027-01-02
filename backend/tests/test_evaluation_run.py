@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 from types import SimpleNamespace
 
 import pytest
@@ -10,11 +11,12 @@ from graphrag.db import Database, now
 from graphrag.models import Answer, Assertion, Chunk, Citation, Evidence, RetrievalResult, ScoredChunk
 
 from evaluation import adapter, build_corpus, external, run, scoring, validate_gold
-from evaluation.corpus_text import GOLD, documents, file_hash, read_jsonl, source_text
+from evaluation.corpus_text import GOLD, ROOT, SOURCES, documents, file_hash, read_jsonl, source_text, use_suite, write_jsonl
 from evaluation.metrics import facts_in
 
 DOCS = documents()
 QUESTIONS = {q["question"]: q for split in ("dev", "test") for q in read_jsonl(GOLD / f"questions_{split}.jsonl")}
+LISTS = {q["question"]: q for q in read_jsonl(GOLD / "lists_dev.jsonl")}
 ORACLE_MODES = ("local", "multi_hop", "auto")
 
 
@@ -26,6 +28,7 @@ class StubApp:
         self.pipeline = self.retriever = self.graph = self
         self.generator = SimpleNamespace(name="stub", answer=self.answer)
         self.embedder = SimpleNamespace(name="stub")
+        self.chat = SimpleNamespace(ask=self.chat_answer)
         self.leak = False
 
     # pipeline
@@ -118,6 +121,25 @@ class StubApp:
             question=result.question, text=" and ".join(a[0] for a in q["answers"]) + " [1]", citations=[cite], generator="stub"
         )
 
+    def chat_answer(self, question, principal, conversation_id, mode, top_k, use_cache):
+        """Lists: every item, but without the last one for "ls-01" and with a bystander for "ls-02". Counts: one too many for "ct-01"."""
+        q = LISTS[question]
+        names = [aliases[0] for aliases in q["answers"]]
+        if q["form"] == "count":
+            text = f"There are {q['count'] + (q['id'] == 'ct-01')}."
+        else:
+            text = ", ".join(names[:-1] if q["id"] == "ls-01" else names + ["Deepwell Instruments"] * (q["id"] == "ls-02"))
+        return SimpleNamespace(
+            retrieval=RetrievalResult(question=question, mode="local"), answer=Answer(question=question, text=text, generator="stub"),
+            turn=None, answer_cache_hit=False, intent=None,
+        )  # fmt: skip
+
+
+@pytest.fixture(autouse=True)
+def default_suite():
+    yield
+    use_suite(ROOT)
+
 
 @pytest.fixture
 def stub(monkeypatch):
@@ -174,6 +196,60 @@ def test_retrieval_and_answers_compare_with_the_baseline(stub, tmp_path):
     report = (out / "report.md").read_text()
     assert "difference from hybrid" in report
     assert not any(q["question"] in report + (out / "results.json").read_text() for q in QUESTIONS.values())
+
+
+def test_lists_and_counts(stub, tmp_path):
+    out = run.main(["lists", "--split", "dev", "--out", str(tmp_path)])
+    data = results(out)["lists"]
+    lists, counts, items = data["lists"], data["counts"], sum(len(q["answers"]) for q in LISTS.values() if q["form"] == "list")
+    assert lists["items"] == items
+    assert lists["item_recall"] == pytest.approx((items - 1) / items)
+    assert lists["item_precision"] == pytest.approx((items - 1) / items)  # one item missing, one bystander added
+    assert (lists["complete"], lists["complete_without_wrong_items"]) == (lists["questions"] - 1, lists["questions"] - 2)
+    assert counts["count_accuracy"] == pytest.approx(1 - 1 / counts["questions"])
+    assert lists["item_f1_low"] < lists["item_f1"] < 1
+    written = (out / "report.md").read_text() + (out / "results.json").read_text()
+    assert "## Lists and counts" in written and not any(question in written for question in LISTS)
+
+
+def test_validator_reports_broken_lists():
+    gold = validate_gold.load()
+    first, *_, count = gold["lists"]["dev"]
+    first["list"]["items"][0] = "OGF"
+    count["count"] += 1
+    gold["lists"]["dev"][1]["evidence"][0]["quote"] += " altered"
+    found = "\n".join(validate_gold.problems(gold))
+    assert "ls-01: OGF has another type" in found and "the count disagrees" in found and "ls-02: quote is not verbatim" in found
+
+
+def test_another_suite(stub, tmp_path):
+    """Two of the documents as a suite of their own, with a test split only."""
+    chosen, suite = {"d04", "d14"}, tmp_path / "other"
+    for folder in ("corpus/sources", "gold"):
+        (suite / folder).mkdir(parents=True)
+    docs = [{**DOCS[d], "split": "test"} for d in sorted(chosen)]
+    write_jsonl(suite / "corpus" / "documents.jsonl", docs)
+    for doc in docs:
+        shutil.copy(SOURCES / doc["source"], suite / "corpus" / "sources")
+    for name in ("entities", "relations"):
+        write_jsonl(suite / "gold" / f"{name}.jsonl", [r for r in read_jsonl(GOLD / f"{name}.jsonl") if r["document"] in chosen])
+    clusters = [{**c, "documents": [d for d in c["documents"] if d in chosen]} for c in read_jsonl(GOLD / "clusters.jsonl")]
+    write_jsonl(suite / "gold" / "clusters.jsonl", [c for c in clusters if c["documents"]])
+    questions = [
+        {**q, "split": "test", "path": []}
+        for q in QUESTIONS.values()
+        if q["evidence"] and {e["document"] for e in q["evidence"]} <= chosen
+    ]
+    write_jsonl(suite / "gold" / "questions_test.jsonl", questions)
+
+    command = ["retrieval", "--suite", str(suite), "--modes", "hybrid", "local"]
+    out = run.main([*command, "--split", "test"])
+    data = results(out)
+    assert out.parent == suite / "runs" and data["run"]["suite"] == "other"
+    assert data["retrieval"]["modes"]["local"]["questions"] == len(questions) > 0
+    assert set(documents()) == chosen and validate_gold.problems(validate_gold.load()) == []
+    with pytest.raises(SystemExit, match="no questions_dev"):
+        run.main([*command, "--split", "dev"])
 
 
 def test_leaks_are_counted(stub, tmp_path):

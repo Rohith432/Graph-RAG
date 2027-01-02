@@ -36,7 +36,7 @@ _WORDS = {name: re.compile(rf"\b(?:{t[2]})\b", re.I) for name, t in _T.items()}
 GENERIC = frozenset(
     "company compani organization organisation firm person people year date month day city country place number amount thing kind type "
     "main key overall theme topic summary summariz summaris overview corpu collection relat relationship relation connect connection link "
-    "between path information detail fact know role work giv gav given get got tak took taken happen happened involv various different".split()
+    "between path information detail fact know role work giv gav given get got tak took taken happen happened involv various different becom becam unit larg big high long".split()
 )
 
 

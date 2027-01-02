@@ -38,7 +38,7 @@ calls. Setting it up does download packages and models, which sends none of your
 **If you set a cloud provider** (`GRAPHRAG_PROVIDER`), it receives, over HTTPS:
 - the text of your documents, when they are indexed;
 - names, statements and quotes, to summarise groups in the graph;
-- your questions and the passages found for them;
+- your questions, once to rephrase them and once with the passages found for them;
 - in a conversation, possibly your message, earlier questions and earlier answers, to understand a follow-up; remembered
   facts only when your message speaks about you ("my", "we" and so on).
 

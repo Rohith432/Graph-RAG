@@ -230,7 +230,7 @@ class StubRetriever:
         self.db = db
         self.calls = 0
 
-    def retrieve(self, question, principal, mode="auto", top_k=None, use_cache=True, intent=None, owner=""):
+    def retrieve(self, question, principal, mode="auto", top_k=None, use_cache=True, intent=None, owner="", alternatives=()):
         self.calls += 1
         words = re.findall(r"\w+", question.lower())
         with self.db.connect() as con:

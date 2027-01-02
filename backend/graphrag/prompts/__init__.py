@@ -18,7 +18,7 @@ from typing import Any
 
 from .. import ontology
 
-NAMES = ("entities", "relations", "community_summary", "answer", "global_reduce", "intent", "rewrite")
+NAMES = ("entities", "relations", "community_summary", "answer", "global_reduce", "intent", "rewrite", "understand")
 
 _TYPE_HELP = {
     "PERSON": "a named individual",

@@ -201,5 +201,283 @@
     "'When do they inspect them?': 'every March' is not read as a date"
    ]
   }
+ },
+ "round_3_task_I1": {
+  "date": "2027-01-02",
+  "note": "dev and test are both practice data here; numbers are fitted to them. Other agents changed extraction, lists and the harness at the same time, so compare app with raw of the same run, not with older runs.",
+  "intent": {
+   "before_test": {
+    "gate": 0.663,
+    "route": 0.65,
+    "needs_history": 0.921
+   },
+   "after_dev": {
+    "gate": 0.969,
+    "route": 0.965,
+    "needs_history": 0.975,
+    "comparison": 0.94,
+    "temporal": 0.966,
+    "gate_recall": {
+     "small_talk": 0.667,
+     "app_help": 1.0,
+     "remember": 1.0,
+     "recall": 1.0,
+     "forget": 1.0,
+     "feedback": 1.0,
+     "question": 1.0
+    },
+    "route_recall": {
+     "lookup": 1.0,
+     "multi_hop": 0.923,
+     "overview": 0.917,
+     "list": 1.0
+    },
+    "p50_ms": 1.38
+   },
+   "after_test": {
+    "gate": 0.967,
+    "route": 0.913,
+    "needs_history": 0.938,
+    "comparison": 0.968,
+    "temporal": 0.966,
+    "gate_recall": {
+     "small_talk": 0.833,
+     "app_help": 0.938,
+     "remember": 0.917,
+     "recall": 1.0,
+     "forget": 0.909,
+     "feedback": 1.0,
+     "question": 1.0
+    },
+    "route_recall": {
+     "lookup": 0.93,
+     "multi_hop": 0.885,
+     "overview": 0.958,
+     "list": 0.848
+    },
+    "p50_ms": 1.5
+   },
+   "training_messages": [
+    912,
+    1764
+   ],
+   "cross_validation_by_family": {
+    "majority": {
+     "gate_macro_f1": 0.11,
+     "route_macro_f1": 0.176,
+     "questions_gated_away": 0.0
+    },
+    "tfidf+minilm alone": {
+     "gate_macro_f1": 0.8,
+     "route_macro_f1": 0.748,
+     "questions_gated_away": 0.034
+    },
+    "rules + tfidf+minilm": {
+     "gate_macro_f1": 0.781,
+     "route_macro_f1": 0.82,
+     "questions_gated_away": 0.011
+    },
+    "tfidf-wbc alone": {
+     "gate_macro_f1": 0.715,
+     "route_macro_f1": 0.701,
+     "questions_gated_away": 0.046
+    },
+    "rules + tfidf-wbc": {
+     "gate_macro_f1": 0.685,
+     "route_macro_f1": 0.783,
+     "questions_gated_away": 0.014
+    },
+    "rules only (written with this data in view)": {
+     "gate_macro_f1": 0.517,
+     "route_macro_f1": 0.65,
+     "questions_gated_away": 0.003
+    }
+   },
+   "label_changes": "praise is feedback and a comparison is multi_hop, as in evaluation/README.md",
+   "standalone_answers": "unchanged on 40 dev and 60 test questions with both extractions (old against new classifier)"
+  },
+  "conversations": {
+   "dev_offline": {
+    "raw": {
+     "recall@5": 0.653,
+     "containment": 0.459,
+     "citation_recall": 0.378,
+     "abstention_false_abstain_rate": 0.243,
+     "abstention_recall": 0.333
+    },
+    "app": {
+     "recall@5": 0.842,
+     "containment": 0.676,
+     "citation_recall": 0.595,
+     "abstention_false_abstain_rate": 0.243,
+     "abstention_recall": 0.667
+    },
+    "gold": {
+     "recall@5": 0.856,
+     "containment": 0.595,
+     "citation_recall": 0.459,
+     "abstention_false_abstain_rate": 0.189,
+     "abstention_recall": 0.667
+    },
+    "carried": {
+     "recall": 0.621,
+     "precision": 0.909
+    },
+    "changed_when_needed": 0.844,
+    "changed_when_not": 0.0,
+    "clarify": {
+     "asked": 5,
+     "should_have_asked": 2,
+     "right": 2
+    }
+   },
+   "test_offline": {
+    "raw": {
+     "recall@5": 0.669,
+     "containment": 0.469,
+     "citation_recall": 0.412,
+     "abstention_false_abstain_rate": 0.287,
+     "abstention_recall": 0.5
+    },
+    "app": {
+     "recall@5": 0.875,
+     "containment": 0.637,
+     "citation_recall": 0.588,
+     "abstention_false_abstain_rate": 0.225,
+     "abstention_recall": 0.75
+    },
+    "gold": {
+     "recall@5": 0.881,
+     "containment": 0.694,
+     "citation_recall": 0.656,
+     "abstention_false_abstain_rate": 0.15,
+     "abstention_recall": 1.0
+    },
+    "carried": {
+     "recall": 0.643,
+     "precision": 0.836
+    },
+    "changed_when_needed": 0.9,
+    "changed_when_not": 0.056,
+    "clarify": {
+     "asked": 4,
+     "should_have_asked": 5,
+     "right": 4
+    }
+   },
+   "dev_sonnet": {
+    "raw": {
+     "recall@5": 0.68,
+     "containment": 0.459,
+     "citation_recall": 0.405,
+     "abstention_false_abstain_rate": 0.243,
+     "abstention_recall": 0.333
+    },
+    "app": {
+     "recall@5": 0.815,
+     "containment": 0.649,
+     "citation_recall": 0.595,
+     "abstention_false_abstain_rate": 0.216,
+     "abstention_recall": 0.667
+    },
+    "gold": {
+     "recall@5": 0.802,
+     "containment": 0.568,
+     "citation_recall": 0.432,
+     "abstention_false_abstain_rate": 0.216,
+     "abstention_recall": 0.667
+    },
+    "carried": {
+     "recall": 0.759,
+     "precision": 0.857
+    },
+    "changed_when_needed": 0.906,
+    "changed_when_not": 0.0,
+    "clarify": {
+     "asked": 3,
+     "should_have_asked": 2,
+     "right": 2
+    }
+   },
+   "test_sonnet": {
+    "raw": {
+     "recall@5": 0.644,
+     "containment": 0.431,
+     "citation_recall": 0.369,
+     "abstention_false_abstain_rate": 0.275,
+     "abstention_recall": 0.5
+    },
+    "app": {
+     "recall@5": 0.838,
+     "containment": 0.613,
+     "citation_recall": 0.569,
+     "abstention_false_abstain_rate": 0.212,
+     "abstention_recall": 0.875
+    },
+    "gold": {
+     "recall@5": 0.869,
+     "containment": 0.706,
+     "citation_recall": 0.662,
+     "abstention_false_abstain_rate": 0.138,
+     "abstention_recall": 1.0
+    },
+    "carried": {
+     "recall": 0.643,
+     "precision": 0.87
+    },
+    "changed_when_needed": 0.9,
+    "changed_when_not": 0.056,
+    "clarify": {
+     "asked": 4,
+     "should_have_asked": 5,
+     "right": 4
+    }
+   },
+   "test_offline_before_same_app_otherwise": {
+    "note": "first new classifier, old rewriter",
+    "raw": {
+     "recall@5": 0.644,
+     "containment": 0.467
+    },
+    "app": {
+     "recall@5": 0.731,
+     "containment": 0.46
+    }
+   },
+   "steps_test_offline_containment": {
+    "old rewriter": 0.46,
+    "message alone read again on the passages found, passages with a carried name only": 0.485,
+    "uncertain referent as context, ties of firms, answers to our question": 0.51,
+    "also the five best passages": 0.56,
+    "more kinds of uncertain referent": 0.598,
+    "last topic as context for messages that may be new (recall@5 0.787 to 0.831)": 0.604
+   }
+  },
+  "fresh_check_after_freeze": {
+   "messages": {
+    "n": 61,
+    "gate_macro_f1": 0.714,
+    "route_macro_f1": 0.822,
+    "questions_kept": "24 of 24",
+    "without_minilm": {
+     "gate": 0.44,
+     "route": 0.736
+    },
+    "old_classifier": {
+     "gate": 0.234,
+     "route": 0.42,
+     "note": "partly other label definitions"
+    }
+   },
+   "dialogues": {
+    "dialogues": 12,
+    "judged_follow_ups": 44,
+    "app": 30,
+    "raw": 32,
+    "old_rewriter": 21,
+    "dialogues_all_right": 4,
+    "misses": "14: twelve also fail for the message alone; the other two are a needless question back (the loser of a final taken as a tie) and a rewrite that no longer matched the sentence. About 7 rewrites named the wrong thing (a birthplace, an island) although the answer was right"
+   }
+  }
  }
 }

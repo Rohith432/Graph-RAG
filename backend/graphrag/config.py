@@ -49,6 +49,8 @@ class Settings(BaseSettings):
     context_tokens: int = 6000
     abstain_dense: float = 0.30
     abstain_coverage: float = 0.34
+    understand: bool = True  # repair and rephrase a question before the search; off = search the words as typed
+    judge: bool = True  # let the local answer model (models/reranker) choose sentences when the rules find none
 
     # Conversations
     history_turns: int = 6  # earlier turns considered when a question depends on them

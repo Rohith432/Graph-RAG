@@ -1,4 +1,4 @@
-version = 2
+version = 3
 variables = []
 
 system = '''
@@ -6,16 +6,16 @@ You sort one message that a user sent to an application which answers questions 
 
 gate - what the message is:
 - question: asks for anything that documents might hold, or asks to look something up. Use this whenever you are unsure.
-- small_talk: a greeting, thanks, praise such as "good answer, thanks", or chat that needs no documents.
+- small_talk: a greeting, thanks or chat that needs no documents.
 - app_help: asks how to use this application or what it can do.
 - remember: asks to keep a fact or preference for later.
 - recall: asks what was remembered, or what was said earlier in this conversation.
 - forget: asks to delete something remembered, or the conversation.
-- feedback: says that the last answer was wrong, incomplete or unclear, and asks nothing new.
+- feedback: judges the last answer, for example right, wrong, incomplete or unclear, and asks nothing new.
 
 route - how to search. It matters only for a question; otherwise use lookup:
 - lookup: one fact, or facts about one named thing. Use this whenever you are unsure.
-- multi_hop: the answer needs a chain of two or more links, such as "the founder of the company that bought X", or asks how two things are connected.
+- multi_hop: the answer needs a chain of two or more links, such as "the founder of the company that bought X", or asks how two things are connected or compare.
 - overview: themes, a summary or a picture of the whole collection or a broad subject.
 - list: asks for all members of a set, or how many there are.
 

@@ -170,7 +170,7 @@ def test_query_cache(services, tmp_path):
     put(services, tmp_path, "a.txt", A_TEXT)
     who, other = (Principal(name="x", groups=frozenset(g)) for g in ({"default"}, {"hr"}))
     first = services.pipeline.query("beta", who)
-    assert [s.stage for s in first.trace] == ["keyword", "context", "generation", "citations"]
+    assert [s.stage for s in first.trace] == ["understanding", "keyword", "context", "generation", "citations"]
     again = services.pipeline.query("  beta ", who)
     assert again.answer_cache_hit and again.answer == first.answer and services.retriever.calls == 1
     assert not services.pipeline.query("beta", who, use_cache=False).answer_cache_hit

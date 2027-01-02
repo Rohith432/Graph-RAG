@@ -1,0 +1,29 @@
+# Signalbox 4: release briefing
+- Copperleaf Software, customer day, Pellbridge, 2 July 2026
+- Linus Fairweather, technical director
+NOTES: Fire exit is behind the cake. Nkechi opens, Linus does the rest.
+
+# What is new
+- Signalbox 4 replaces Signalbox 3, which came out in 2021
+- Plans a day for 400 vehicles in 90 seconds. Signalbox 3 needed eleven minutes
+- Drivers get their changes on the telephone, by way of a new app called Whistle
+- Sickness and holidays are read from the staff calendar
+NOTES: The eleven minutes were measured at Vesper Rail on a wet Monday. Do not promise 90 seconds to anyone with more than 400 vehicles.
+
+# What it needs
+- A server with 16 GB of memory
+- The Larder database, version 9 or later
+- Signalbox 2 can no longer be upgraded directly; go to 3 first
+NOTES: Larder is free and comes from the University of Aldersea. People always ask.
+
+# When and how much
+- Release: 12 October 2026. We had hoped for September, but the Whistle app needs four more weeks
+- Price: £55 per vehicle a year, up from £48
+- Support for Signalbox 3 ends on 31 December 2027
+NOTES: Say sorry for the date once and move on.
+
+# Who goes first
+- Trial since May at Marram County Council, with the school buses
+- Vesper Rail moves over in January 2027
+- Kestle Creamery has asked to join the trial; not decided
+NOTES: The trial is run by Yolanda Brisbane-Achebe. Send complaints to Yolanda, cake to me.

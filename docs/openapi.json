@@ -986,6 +986,16 @@
        }
       ]
      },
+     "understanding": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Understanding"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "usage": {
       "items": {
        "$ref": "#/components/schemas/Usage"
@@ -1005,6 +1015,13 @@
    "RetrievalResult": {
     "additionalProperties": false,
     "properties": {
+     "alternatives": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Alternatives",
+      "type": "array"
+     },
      "assertions": {
       "items": {
        "$ref": "#/components/schemas/Assertion"
@@ -1116,6 +1133,7 @@
       "default": "none",
       "enum": [
        "none",
+       "rules",
        "focus",
        "llm"
       ],
@@ -1247,6 +1265,60 @@
      "rewrite"
     ],
     "title": "TurnInfo",
+    "type": "object"
+   },
+   "Understanding": {
+    "additionalProperties": false,
+    "description": "What was searched for instead of the typed words. The typed question is kept and shown.",
+    "properties": {
+     "alternatives": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Alternatives",
+      "type": "array"
+     },
+     "corrections": {
+      "items": {
+       "maxItems": 2,
+       "minItems": 2,
+       "prefixItems": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "string"
+        }
+       ],
+       "type": "array"
+      },
+      "title": "Corrections",
+      "type": "array"
+     },
+     "method": {
+      "default": "none",
+      "enum": [
+       "none",
+       "rules",
+       "llm"
+      ],
+      "title": "Method",
+      "type": "string"
+     },
+     "original": {
+      "title": "Original",
+      "type": "string"
+     },
+     "question": {
+      "title": "Question",
+      "type": "string"
+     }
+    },
+    "required": [
+     "original",
+     "question"
+    ],
+    "title": "Understanding",
     "type": "object"
    },
    "Usage": {

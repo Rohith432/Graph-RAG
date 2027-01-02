@@ -6,6 +6,7 @@ STANDARDS.md and PRIVACY.md together.
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import io
 import json
@@ -157,7 +158,7 @@ def test_sbom_matches_the_cyclonedx_1_6_schema():
     assert [e.message[:200] for e in errors] == []
 
 
-def test_sbom_lists_every_locked_package_and_both_models():
+def test_sbom_lists_every_locked_package_and_every_model():
     components = {c["bom-ref"]: c for c in sbom()["components"]}
     locked = tomllib.loads((ROOT / "uv.lock").read_text())["package"]
     for package in locked:
@@ -167,9 +168,10 @@ def test_sbom_lists_every_locked_package_and_both_models():
     names = {(c["name"], c["version"]) for c in components.values() if c["bom-ref"].startswith("pkg:npm/")}
     assert names == {(p.get("name") or path.split("node_modules/")[-1], p["version"]) for path, p in web.items() if path}
     models = [c for c in components.values() if c["type"] == "machine-learning-model"]
-    assert {m["name"] for m in models} == {"all-MiniLM-L6-v2", make_sbom.SPACY_MODEL}
-    files = next(m for m in models if "components" in m)["components"]
-    assert {f["name"]: f["hashes"][0]["content"] for f in files} == {n: d for n, (_, d) in fetch_models.FILES.items()}
+    assert {m["name"] for m in models} == {*(m.name for m in fetch_models.MODELS.values()), make_sbom.SPACY_MODEL}
+    for model in fetch_models.MODELS.values():
+        files = next(m for m in models if m["name"] == model.name)["components"]
+        assert {f["name"]: f["hashes"][0]["content"] for f in files} == {n: d for n, (_, d) in model.files.items()}
     assert all(m.get("hashes") or m.get("components") for m in models)
 
 
@@ -178,6 +180,14 @@ def test_semver_versions_agree():
     assert SEMVER.fullmatch(version)
     assert json.loads((ROOT / "frontend" / "package.json").read_text())["version"] == version
     assert f"## [{version}]" in (ROOT / "CHANGELOG.md").read_text()
+
+
+def test_changelog_uses_the_standard_headings():
+    text = (ROOT / "CHANGELOG.md").read_text()
+    assert "## [Unreleased]" in text
+    assert set(re.findall(r"^### (.+)$", text, re.M)) <= {"Added", "Changed", "Deprecated", "Removed", "Fixed", "Security"}
+    for heading in re.findall(r"^## (.+)$", text, re.M):
+        assert heading == "[Unreleased]" or re.fullmatch(r"\[[\d.]+\] - \d{4}-\d{2}-\d{2}", heading), heading
 
 
 # ---------- supply chain (LLM04) ----------
@@ -190,30 +200,32 @@ def test_LLM04_every_downloaded_dependency_has_a_hash():
         assert not path or package["integrity"].startswith("sha512-"), path
 
 
-def test_LLM04_a_changed_model_download_installs_nothing(tmp_path, monkeypatch):
+@pytest.mark.parametrize("model", fetch_models.MODELS.values(), ids=list(fetch_models.MODELS))
+def test_LLM04_a_changed_model_download_installs_nothing(tmp_path, monkeypatch, model):
     archive = io.BytesIO()
     with tarfile.open(fileobj=archive, mode="w:gz") as tar:
-        for member, _ in fetch_models.FILES.values():
+        for member, _ in model.files.values():
             info = tarfile.TarInfo(member)
             info.size = 5
             tar.addfile(info, io.BytesIO(b"wrong"))
 
     class Download(io.BytesIO):
         def geturl(self):
-            return fetch_models.URL
+            return model.url
 
     monkeypatch.setattr(fetch_models.urllib.request, "urlopen", lambda *a, **k: Download(archive.getvalue()))
     with pytest.raises(RuntimeError, match="SHA-256 mismatch"):
-        fetch_models.fetch(tmp_path / "model")
+        fetch_models.fetch(model, tmp_path / "model")
     assert list((tmp_path / "model").iterdir()) == []
 
 
-def test_LLM04_local_model_files_match_the_pins():
-    folder = ROOT / "models" / "minilm"
+@pytest.mark.parametrize("name", fetch_models.MODELS)
+def test_LLM04_local_model_files_match_the_pins(name):
+    folder = ROOT / "models" / name
     if not folder.is_dir():
         pytest.skip("model not downloaded")
-    for name, (_, digest) in fetch_models.FILES.items():
-        assert hashlib.sha256((folder / name).read_bytes()).hexdigest() == digest
+    for file, (_, digest) in fetch_models.MODELS[name].files.items():
+        assert hashlib.sha256((folder / file).read_bytes()).hexdigest() == digest
 
 
 # ---------- consumption limits (LLM06) ----------
@@ -274,6 +286,62 @@ def test_ASVS_data_is_private_to_the_account(site):
         assert path.stat().st_mode & 0o077 == 0, path.name
 
 
+def test_ASVS_a_token_can_be_replaced_and_the_old_one_dies(site):
+    users, data = Principals(site.services.db), site.services.settings.data_dir
+    first = users.add("c", ["default"])
+
+    def status(token):
+        return site.client.get("/api/meta", headers={"X-GraphRAG-Token": token}).status_code
+
+    second = users.rotate("c", data)
+    assert second != first and (status(first), status(second)) == (401, 200)
+    old_admin = (data / "admin.token").read_text()
+    new_admin = users.rotate("local-admin", data)
+    assert (status(old_admin), status(new_admin)) == (401, 200) and (data / "admin.token").read_text() == new_admin
+    assert users.rotate("nobody", data) is None
+
+
+def test_ASVS_tokens_do_not_expire_known_limit(site):
+    """Nothing ends a token by itself: no expiry, and no sign-out on the server."""
+    assert not [path for path in site.app.openapi()["paths"] if "session" in path or "logout" in path]
+
+
+def test_ASVS_no_cross_origin_grant(site):
+    foreign = {"Origin": "http://evil.test"}
+    preflight = {**foreign, "Access-Control-Request-Method": "DELETE", "Access-Control-Request-Headers": "x-graphrag-token"}
+    replies = [
+        site.call(None, "OPTIONS", "/api/conversations", headers=preflight),
+        site.call("a", "GET", "/api/meta", headers=foreign),
+    ]
+    assert replies[0].status_code >= 400
+    assert not [name for r in replies for name in r.headers if name.startswith("access-control-")]
+
+
+def test_ASVS_content_types_known_limit(site):
+    page = site.call(None, "GET", "/")
+    if page.status_code != 200:
+        pytest.skip("web page not built")
+    for path in ["/", *re.findall(r'(?:src|href)="(/assets/[^"]+\.(?:js|css))"', page.text)]:
+        assert "charset=utf-8" in site.call(None, "GET", path).headers["content-type"], path
+    assert site.call(None, "GET", "/icon.svg").headers["content-type"] == "image/svg+xml"
+
+
+def test_ASVS_replies_leave_out_internal_fields(site):
+    document = site.put("v1.txt", VISIBLE["v1.txt"])
+    for path in ("/api/documents", f"/api/documents/{document}", "/api/meta", "/api/jobs"):
+        text = site.call("a", "GET", path).text
+        assert "stored_path" not in text and "token_sha256" not in text, path
+
+
+def test_ASVS_no_shell_and_no_dynamic_code():
+    for source in (ROOT / "backend" / "graphrag").rglob("*.py"):
+        for node in ast.walk(ast.parse(source.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Call):
+                assert not (isinstance(node.func, ast.Name) and node.func.id in {"eval", "exec"}), source.name
+                assert not (isinstance(node.func, ast.Attribute) and node.func.attr in {"system", "popen"}), source.name
+                assert not any(k.arg == "shell" for k in node.keywords), source.name
+
+
 # ---------- privacy: what deletion does and does not reach ----------
 def holding(data: Path, needle: bytes) -> set[str]:
     """Database file names that contain the text, without the -wal suffix."""
@@ -304,6 +372,11 @@ def test_privacy_removing_a_user_removes_their_memory(site):
 # ---------- web page ----------
 def test_web_page_declares_its_language():
     assert '<html lang="en">' in (ROOT / "frontend" / "index.html").read_text()
+
+
+def test_web_page_has_a_skip_link_with_a_target():
+    app = (ROOT / "frontend" / "src" / "App.tsx").read_text()
+    assert 'className="skip"' in app and 'href="#main"' in app and '<main id="main" tabIndex={-1}' in app
 
 
 def luminance(colour: str) -> float:

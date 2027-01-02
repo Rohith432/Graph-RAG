@@ -9,6 +9,7 @@ dependencies = [
   "openpyxl==3.1.5", "beautifulsoup4==4.15.0", "lxml==6.2.1", "defusedxml==0.7.1", "pytesseract==0.3.13",
   "pillow==13.0.0", "numpy==2.6.0", "scipy==1.18.1", "networkx==3.7", "graspologic-native==1.3.1",
   "rapidfuzz==4.0.1", "onnxruntime==1.32.0", "tokenizers==0.23.3", "spacy==3.8.21", "jsonschema",
+  "symspellpy==6.10.2",  # only its English word lists are read
   "en-core-web-md @ https://github.com/explosion/spacy-models/releases/download/en_core_web_md-3.8.0/en_core_web_md-3.8.0-py3-none-any.whl",
 ]
 

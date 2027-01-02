@@ -11,10 +11,10 @@ interface Stage {
 }
 
 export const STAGES: readonly Stage[] = [
-  { id: "question", title: "Your question", match: /rout|intent|classif|rewrit|standalone|clarif/ },
+  { id: "question", title: "Your question", match: /rout|intent|classif|rewrit|standalone|clarif|understand/ },
   { id: "entities", title: "Entity identification", match: /entit|link|seed/ },
-  { id: "retrieval", title: "Graph and text retrieval", match: /retriev|ppr|rank|graph|bm25|keyword|lexical|fts|dense|vector|embed|local|search/ },
-  { id: "structure", title: "Paths and communities", match: /path|hop|communit|global/ },
+  { id: "retrieval", title: "Graph and text retrieval", match: /retriev|ppr|rank|graph|bm25|keyword|lexical|fts|dense|vector|embed|local|search|reword/ },
+  { id: "structure", title: "Paths and communities", match: /path|hop|communit|global|^steps$/ },
   { id: "evidence", title: "Evidence collection", match: /evidence|fus|rrf|assertion|collect|conflict|chunk|passage/ },
   { id: "context", title: "Context construction", match: /context|prompt|pack|budget/ },
   { id: "generation", title: "Answer generation", match: /generat|llm|synth|extractive|abstain/ },

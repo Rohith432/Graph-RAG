@@ -1,0 +1,337 @@
+{
+ "what": "List and count answers (generation/listquery, listing, tables, textlists; retrieval 'lists' step). Before and after share one snapshot of the extraction and conversation code; only generation and retrieval differ.",
+ "data": "practice data: both splits of answers and conversations, lists_dev. Two own practice corpora were also used while tuning (30 questions each, not kept).",
+ "causes": [
+  "tables and record lists were never read as lists, and only the chunks that ranked were seen",
+  "noun phrase, verb and modifier were not told apart, so routes fell through or 'founding' was ignored",
+  "'have their head office in X', 'owned subsidiaries' asked for the wrong end of the relation",
+  "verbs without an ontology relation (operate, hold shares, support) were not understood",
+  "a date or month became part of a name",
+  "former holders were dropped from 'who has been'"
+ ],
+ "before": {
+  "answers-dev-offline": {
+   "containment": 0.515,
+   "citation_validity": 1.0,
+   "recall": 1.0,
+   "false_abstain_rate": 0.353,
+   "p95_ms": 62.6
+  },
+  "answers-dev-claude-sonnet": {
+   "containment": 0.647,
+   "citation_validity": 1.0,
+   "recall": 1.0,
+   "false_abstain_rate": 0.294,
+   "p95_ms": 68.4
+  },
+  "answers-test-offline": {
+   "containment": 0.456,
+   "citation_validity": 1.0,
+   "recall": 0.889,
+   "false_abstain_rate": 0.392,
+   "p95_ms": 56.3
+  },
+  "answers-test-claude-sonnet": {
+   "containment": 0.391,
+   "citation_validity": 1.0,
+   "recall": 0.889,
+   "false_abstain_rate": 0.412,
+   "p95_ms": 73.9
+  },
+  "retrieval-dev-offline": {
+   "recall@5": 0.836,
+   "recall@10": 0.86
+  },
+  "retrieval-dev-claude-sonnet": {
+   "recall@5": 0.85,
+   "recall@10": 0.875
+  },
+  "retrieval-test-offline": {
+   "recall@5": 0.905,
+   "recall@10": 0.954
+  },
+  "retrieval-test-claude-sonnet": {
+   "recall@5": 0.905,
+   "recall@10": 0.974
+  },
+  "lists-dev-offline": {
+   "item_precision": 0.739,
+   "item_recall": 0.447,
+   "complete": 6,
+   "count_accuracy": 0.0,
+   "p95_ms": 59.4
+  },
+  "lists-dev-claude-sonnet": {
+   "item_precision": 0.739,
+   "item_recall": 0.447,
+   "complete": 6,
+   "count_accuracy": 0.0,
+   "p95_ms": 57.4
+  },
+  "conversations-dev-offline": {
+   "app": {
+    "recall@5": 0.842,
+    "containment": 0.622,
+    "list_precision": 0.8,
+    "list_recall": 0.571,
+    "count_accuracy": 1.0,
+    "abstention_recall": 0.667,
+    "abstention_false_abstain_rate": 0.27,
+    "p95_ms": 42.025,
+    "access_leaks": 0
+   },
+   "gold": {
+    "recall@5": 0.856,
+    "containment": 0.514,
+    "list_precision": 1.0,
+    "list_recall": 0.286,
+    "count_accuracy": 1.0,
+    "abstention_recall": 0.667,
+    "abstention_false_abstain_rate": 0.27,
+    "p95_ms": 42.837,
+    "access_leaks": 0
+   }
+  },
+  "conversations-dev-claude-sonnet": {
+   "app": {
+    "recall@5": 0.842,
+    "containment": 0.622,
+    "list_precision": 0.8,
+    "list_recall": 0.571,
+    "count_accuracy": 1.0,
+    "abstention_recall": 0.667,
+    "abstention_false_abstain_rate": 0.243,
+    "p95_ms": 44.419,
+    "access_leaks": 0
+   },
+   "gold": {
+    "recall@5": 0.802,
+    "containment": 0.514,
+    "list_precision": 1.0,
+    "list_recall": 0.286,
+    "count_accuracy": 1.0,
+    "abstention_recall": 0.667,
+    "abstention_false_abstain_rate": 0.297,
+    "p95_ms": 43.69,
+    "access_leaks": 0
+   }
+  },
+  "conversations-test-offline": {
+   "app": {
+    "recall@5": 0.875,
+    "containment": 0.477,
+    "list_precision": 0.8,
+    "list_recall": 0.129,
+    "count_accuracy": 0.5,
+    "abstention_recall": 0.75,
+    "abstention_false_abstain_rate": 0.3,
+    "p95_ms": 47.745,
+    "access_leaks": 0
+   },
+   "gold": {
+    "recall@5": 0.881,
+    "containment": 0.483,
+    "list_precision": 0.833,
+    "list_recall": 0.161,
+    "count_accuracy": 0.4,
+    "abstention_recall": 1.0,
+    "abstention_false_abstain_rate": 0.325,
+    "p95_ms": 28.797,
+    "access_leaks": 0
+   }
+  },
+  "conversations-test-claude-sonnet": {
+   "app": {
+    "recall@5": 0.838,
+    "containment": 0.473,
+    "list_precision": 0.75,
+    "list_recall": 0.097,
+    "count_accuracy": 0.5,
+    "abstention_recall": 0.75,
+    "abstention_false_abstain_rate": 0.312,
+    "p95_ms": 46.142,
+    "access_leaks": 0
+   },
+   "gold": {
+    "recall@5": 0.869,
+    "containment": 0.479,
+    "list_precision": 0.8,
+    "list_recall": 0.129,
+    "count_accuracy": 0.4,
+    "abstention_recall": 1.0,
+    "abstention_false_abstain_rate": 0.325,
+    "p95_ms": 28.668,
+    "access_leaks": 0
+   }
+  }
+ },
+ "after": {
+  "answers-dev-offline": {
+   "containment": 0.544,
+   "citation_validity": 1.0,
+   "recall": 1.0,
+   "false_abstain_rate": 0.324,
+   "p95_ms": 60.9
+  },
+  "answers-dev-claude-sonnet": {
+   "containment": 0.691,
+   "citation_validity": 1.0,
+   "recall": 1.0,
+   "false_abstain_rate": 0.265,
+   "p95_ms": 63.6
+  },
+  "answers-test-offline": {
+   "containment": 0.608,
+   "citation_validity": 1.0,
+   "recall": 0.889,
+   "false_abstain_rate": 0.235,
+   "p95_ms": 47.4
+  },
+  "answers-test-claude-sonnet": {
+   "containment": 0.595,
+   "citation_validity": 1.0,
+   "recall": 0.889,
+   "false_abstain_rate": 0.255,
+   "p95_ms": 48.0
+  },
+  "retrieval-dev-offline": {
+   "recall@5": 0.836,
+   "recall@10": 0.86
+  },
+  "retrieval-dev-claude-sonnet": {
+   "recall@5": 0.85,
+   "recall@10": 0.875
+  },
+  "retrieval-test-offline": {
+   "recall@5": 0.905,
+   "recall@10": 0.954
+  },
+  "retrieval-test-claude-sonnet": {
+   "recall@5": 0.905,
+   "recall@10": 0.974
+  },
+  "lists-dev-offline": {
+   "item_precision": 1.0,
+   "item_recall": 0.868,
+   "complete": 10,
+   "count_accuracy": 1.0,
+   "p95_ms": 77.8
+  },
+  "lists-dev-claude-sonnet": {
+   "item_precision": 1.0,
+   "item_recall": 0.974,
+   "complete": 14,
+   "count_accuracy": 1.0,
+   "p95_ms": 60.7
+  },
+  "conversations-dev-offline": {
+   "app": {
+    "recall@5": 0.842,
+    "containment": 0.676,
+    "list_precision": 1.0,
+    "list_recall": 1.0,
+    "count_accuracy": 1.0,
+    "abstention_recall": 0.667,
+    "abstention_false_abstain_rate": 0.243,
+    "p95_ms": 67.519,
+    "access_leaks": 0
+   },
+   "gold": {
+    "recall@5": 0.856,
+    "containment": 0.595,
+    "list_precision": 1.0,
+    "list_recall": 1.0,
+    "count_accuracy": 1.0,
+    "abstention_recall": 0.667,
+    "abstention_false_abstain_rate": 0.189,
+    "p95_ms": 45.119,
+    "access_leaks": 0
+   }
+  },
+  "conversations-dev-claude-sonnet": {
+   "app": {
+    "recall@5": 0.815,
+    "containment": 0.649,
+    "list_precision": 1.0,
+    "list_recall": 1.0,
+    "count_accuracy": 1.0,
+    "abstention_recall": 0.667,
+    "abstention_false_abstain_rate": 0.216,
+    "p95_ms": 66.596,
+    "access_leaks": 0
+   },
+   "gold": {
+    "recall@5": 0.802,
+    "containment": 0.568,
+    "list_precision": 1.0,
+    "list_recall": 1.0,
+    "count_accuracy": 1.0,
+    "abstention_recall": 0.667,
+    "abstention_false_abstain_rate": 0.216,
+    "p95_ms": 49.638,
+    "access_leaks": 0
+   }
+  },
+  "conversations-test-offline": {
+   "app": {
+    "recall@5": 0.875,
+    "containment": 0.637,
+    "list_precision": 1.0,
+    "list_recall": 0.903,
+    "count_accuracy": 1.0,
+    "abstention_recall": 0.75,
+    "abstention_false_abstain_rate": 0.225,
+    "p95_ms": 56.782,
+    "access_leaks": 0
+   },
+   "gold": {
+    "recall@5": 0.881,
+    "containment": 0.694,
+    "list_precision": 1.0,
+    "list_recall": 1.0,
+    "count_accuracy": 1.0,
+    "abstention_recall": 1.0,
+    "abstention_false_abstain_rate": 0.15,
+    "p95_ms": 31.977,
+    "access_leaks": 0
+   }
+  },
+  "conversations-test-claude-sonnet": {
+   "app": {
+    "recall@5": 0.838,
+    "containment": 0.613,
+    "list_precision": 1.0,
+    "list_recall": 0.903,
+    "count_accuracy": 1.0,
+    "abstention_recall": 0.875,
+    "abstention_false_abstain_rate": 0.212,
+    "p95_ms": 58.992,
+    "access_leaks": 0
+   },
+   "gold": {
+    "recall@5": 0.869,
+    "containment": 0.706,
+    "list_precision": 1.0,
+    "list_recall": 1.0,
+    "count_accuracy": 1.0,
+    "abstention_recall": 1.0,
+    "abstention_false_abstain_rate": 0.138,
+    "p95_ms": 32.232,
+    "access_leaks": 0
+   }
+  }
+ },
+ "latency_note": "p95_ms above was measured with other agents running. Alone, three warm rounds: lists 28-36 ms, answers 38-42 ms.",
+ "recall_note": "single questions: recall@5 unchanged in every cell. In conversations, another answer moves the focus of the next turn: cd06-3 (claude-sonnet) and ct10-3 (offline) lost their evidence, ct06-5 and ct06-6 gained.",
+ "fresh_check": {
+  "file": "backend/tests/list_corpus.py",
+  "questions": 15,
+  "right": 9,
+  "items_right": 20,
+  "items_given": 20,
+  "items_wanted": 27,
+  "item_precision": 1.0,
+  "item_recall": 0.741,
+  "note": "first completed run, code frozen and unchanged since. Run in a copy with a one-line bounds check in extraction/relations.py, because ingestion of one document crashed there."
+ }
+}

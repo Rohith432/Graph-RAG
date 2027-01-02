@@ -109,6 +109,8 @@ def _ask(services, who, question: str, conversation_id: str | None, mode: str) -
     audit(services.db, LOCAL_ADMIN, "query", count=len(response.answer.citations))
     if response.turn and response.turn.rewrite.changed:
         print(f"(searched: {response.turn.rewrite.standalone})")
+    elif response.understanding and response.understanding.question != question:
+        print(f"(searched: {response.understanding.question})")
     print(response.answer.text)
     for c in response.answer.citations:
         print(f'  [{c.n}] {c.document_title}{f", p. {c.page}" if c.page else ""}: "{c.quote}"')
@@ -157,6 +159,11 @@ def user(args, settings: Settings) -> int:
         cache.close()
         empty_logs(settings)
         print("Removed")
+    elif args.action == "rotate":
+        token = principals.rotate(args.name, settings.data_dir)
+        if token is None:
+            raise ValueError("No such user")
+        print(f"The old token no longer works. New token, shown only once: {token}")
     else:
         token = principals.add(args.name, args.groups.split(","), args.admin)
         print(f"Token, shown only once: {token}" if token else "Groups updated; the token is unchanged")
@@ -236,6 +243,7 @@ def _parser() -> argparse.ArgumentParser:
     sub.add_argument("--groups", default="default", help="comma-separated")
     sub.add_argument("--admin", action="store_true", help="may inspect and clear the cache")
     users.add_parser("remove").add_argument("name")
+    users.add_parser("rotate", help="replace a user's token, for example after it leaked").add_argument("name")
     users.add_parser("list")
     command("backup", backup_command, "write the database and original files to a new tar file").add_argument("file", type=Path)
     sub = command("restore", restore_command, "load a backup")

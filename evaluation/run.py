@@ -1,8 +1,8 @@
-"""Run the evaluation: python -m evaluation.run {graph,retrieval,answers,intents,conversations,external,ablation}
-[--split dev|test]
+"""Run the evaluation: python -m evaluation.run {graph,retrieval,answers,lists,intents,conversations,external,ablation}
+[--split dev|test] [--suite PATH]
 
 Tune on dev only. Each run builds the corpus and a fresh index in a temporary directory and writes results.json and
-report.md to evaluation/runs/<time>-<command>-<split>/. Files hold question ids and numbers, never document text.
+report.md to <suite>/runs/<time>-<command>-<split>/; the default suite is evaluation/ itself. Files hold question ids and numbers, never document text.
 """
 
 from __future__ import annotations
@@ -27,8 +27,9 @@ from typing import Any
 from . import build_corpus, external, validate_gold
 from .adapter import System
 from .conversations import run_conversations
-from .corpus_text import GOLD, ROOT, SOURCES, documents, file_hash, read_jsonl
+from .corpus_text import ROOT, documents, file_hash, gold_file, gold_rows, sources, suite, use_suite
 from .intents import LABELS, run_intents
+from .lists import run_lists
 from .scoring import (
     ALL_GROUPS,
     Evidence,
@@ -73,16 +74,18 @@ def _git(*args: str) -> str | None:
 
 def describe(args: argparse.Namespace) -> Result:
     return {
-        "command": args.command, "split": args.split, "started": datetime.now(UTC).isoformat(timespec="seconds"),
+        "command": args.command, "suite": suite().name, "split": args.split, "started": datetime.now(UTC).isoformat(timespec="seconds"),
         "commit": _git("rev-parse", "HEAD"), "uncommitted_changes": bool(_git("status", "--porcelain")),
         "hardware": {"cpu": _cpu(), "cpus": os.cpu_count(), "memory_gb": _memory_gb(), "system": platform.platform()},
         "software": {"python": platform.python_version(), **{p: version(p) for p in ("numpy", "spacy", "onnxruntime", "networkx")}},
         "dataset": {
-            "sources_sha256": file_hash(*SOURCES.iterdir(), ROOT / "corpus" / "documents.jsonl"),
-            "graph_gold_sha256": file_hash(*(GOLD / f"{n}.jsonl" for n in ("entities", "clusters", "relations"))),
+            "sources_sha256": file_hash(*sources().iterdir(), suite() / "corpus" / "documents.jsonl"),
+            "graph_gold_sha256": file_hash(*map(gold_file, ("entities", "clusters", "relations"))),
             **{
-                f"{name}_sha256": {s: file_hash(GOLD / f"{name}_{s}.jsonl") for s in ("dev", "test")}
-                for name in ("questions", "intents", "conversations")
+                f"{name}_sha256": {
+                    s: file_hash(path) for s in validate_gold.SPLITS if (path := gold_file(f"{name}_{s}")).exists()
+                }
+                for name in ("questions", "lists", "intents", "conversations")
             },
         },
     }  # fmt: skip
@@ -105,11 +108,11 @@ def corpus_system(work: Path, name: str, **overrides: Any) -> tuple[System, floa
 
 
 def load_questions(split: str) -> list[Result]:
-    return read_jsonl(GOLD / f"questions_{split}.jsonl")
+    return gold_rows(f"questions_{split}")
 
 
 def cluster_names() -> dict[str, list[str]]:
-    return {row["id"]: [row["name"], *row["aliases"]] for row in read_jsonl(GOLD / "clusters.jsonl")}
+    return {row["id"]: [row["name"], *row["aliases"]] for row in gold_rows("clusters")}
 
 
 def by_type(questions: list[Result], rows: dict[str, dict[str, float]]) -> dict[str, dict[str, float]]:
@@ -192,14 +195,19 @@ def answers_command(args: argparse.Namespace, work: Path) -> Result:
     return system.describe() | {"ingest_seconds": seconds, "answers": run_answers(system, load_questions(args.split), args.modes)}
 
 
+def lists_command(args: argparse.Namespace, work: Path) -> Result:
+    system, seconds = corpus_system(work, "app")
+    return system.describe() | {"ingest_seconds": seconds, "lists": run_lists(system, gold_rows(f"lists_{args.split}"))}
+
+
 def intents_command(args: argparse.Namespace, work: Path) -> Result:
     system = System(work / "app")  # nothing is indexed: the classifier sees the message only
-    return system.describe() | {"intents": run_intents(system, read_jsonl(GOLD / f"intents_{args.split}.jsonl"))}
+    return system.describe() | {"intents": run_intents(system, gold_rows(f"intents_{args.split}"))}
 
 
 def conversations_command(args: argparse.Namespace, work: Path) -> Result:
     system, seconds = corpus_system(work, "app")
-    rows = read_jsonl(GOLD / f"conversations_{args.split}.jsonl")
+    rows = gold_rows(f"conversations_{args.split}")
     return system.describe() | {"ingest_seconds": seconds, "conversations": run_conversations(system, rows)}
 
 
@@ -455,6 +463,16 @@ def _label_lines(labels: Result) -> Iterator[str]:
         yield from _table({g: {p: found.get(p, 0) for p in columns} for g, found in row["confusion"].items()}, "gold")
 
 
+def _list_lines(result: Result) -> Iterator[str]:
+    yield "## Lists and counts"
+    yield ""
+    yield "Item scores are pooled over the questions. Intervals are 95% bootstrap intervals over questions."
+    yield ""
+    yield from _table({"lists": result["lists"]}, "form")
+    yield from _table({"counts": result["counts"]}, "form")
+    yield from _table({"all": result["latency"] | {"access_leaks": result["access_leaks"]}}, "questions")
+
+
 def _intent_lines(result: Result) -> Iterator[str]:
     yield "## Intents"
     yield ""
@@ -510,7 +528,7 @@ def _conversation_lines(result: Result) -> Iterator[str]:
 def report(results: Result) -> str:
     run = results["run"]
     lines = [
-        f"# Evaluation: {run['command']}, {run['split']} split", "",
+        f"# Evaluation: {run['command']}, suite {run['suite']}, {run['split']} split", "",
         f"- Started {run['started']}, took {results['total_seconds']:.0f} s",
         f"- Commit `{run['commit']}`{' with uncommitted changes' if run['uncommitted_changes'] else ''}",
         f"- Hardware: {run['hardware']['cpu']}, {run['hardware']['cpus']} CPUs, {run['hardware']['memory_gb']} GB, {run['hardware']['system']}",
@@ -538,6 +556,8 @@ def report(results: Result) -> str:
         lines += ["## Retrieval", "", *_question_lines(results["retrieval"], RETRIEVAL_COLUMNS)]
     if "answers" in results:
         lines += ["## Answers", "", ANSWER_NOTE, "", *_question_lines(results["answers"], ANSWER_COLUMNS)]
+    if "lists" in results:
+        lines += _list_lines(results["lists"])
     if "intents" in results:
         lines += _intent_lines(results["intents"])
     if "conversations" in results:
@@ -559,8 +579,8 @@ def report(results: Result) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
-COMMANDS = {"graph": graph_command, "retrieval": retrieval_command, "answers": answers_command, "intents": intents_command,
-            "conversations": conversations_command, "external": external_command, "ablation": ablation_command}  # fmt: skip
+COMMANDS = {"graph": graph_command, "retrieval": retrieval_command, "answers": answers_command, "lists": lists_command,
+            "intents": intents_command, "conversations": conversations_command, "external": external_command, "ablation": ablation_command}  # fmt: skip
 
 
 def arguments(argv: list[str] | None = None) -> argparse.Namespace:
@@ -569,7 +589,8 @@ def arguments(argv: list[str] | None = None) -> argparse.Namespace:
     for name in COMMANDS:
         command = commands.add_parser(name)
         command.add_argument("--split", choices=["dev", "test"], default="dev")
-        command.add_argument("--out", type=Path, default=ROOT / "runs")
+        command.add_argument("--suite", type=Path, default=ROOT, help="folder with corpus/ and gold/")
+        command.add_argument("--out", type=Path, help="default: runs/ in the suite")
         command.add_argument("--extraction", default="offline", help="offline, or a folder in evaluation/recordings")
         if name in ("retrieval", "answers", "external"):
             command.add_argument("--modes", nargs="+", choices=MODES, default=MODES)
@@ -586,13 +607,18 @@ def main(argv: list[str] | None = None) -> Path:
     global EXTRACTION
     args = arguments(argv)
     EXTRACTION = args.extraction
+    use_suite(args.suite)
     if found := validate_gold.problems(validate_gold.load()):
         sys.exit("The gold files are invalid:\n" + "\n".join(found))
+    rows = {"graph": "relations", "ablation": f"questions_{args.split}", "retrieval": f"questions_{args.split}",
+            "answers": f"questions_{args.split}"}.get(args.command, f"{args.command}_{args.split}")  # fmt: skip
+    if args.command != "external" and not gold_rows(rows):
+        sys.exit(f"This suite has no {rows}.jsonl")
     start, run = time.perf_counter(), describe(args)
     with tempfile.TemporaryDirectory(prefix="graphrag-eval-") as work:
         results = {"run": run, **COMMANDS[args.command](args, Path(work))}
     results["total_seconds"] = time.perf_counter() - start
-    out = args.out / f"{datetime.now(UTC):%Y%m%dT%H%M%S}-{args.command}-{args.split}-{args.extraction}"
+    out = (args.out or suite() / "runs") / f"{datetime.now(UTC):%Y%m%dT%H%M%S}-{args.command}-{args.split}-{args.extraction}"
     out.mkdir(parents=True)
     (out / "results.json").write_text(json.dumps(results, indent=1, default=str) + "\n")
     (out / "report.md").write_text(report(results))

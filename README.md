@@ -19,8 +19,16 @@ On 120 reserved HotpotQA questions, every passage needed for the answer was in t
 65 to 67% for keyword and vector search without the graph. On our held-out questions, answers covered more of the evidence when
 extraction was done by a Claude model (0.45 vs 0.27).
 
-**The no-key answer writer is limited.** It quotes your documents, declines often, and answers few hard questions. Live LLM providers are
-implemented but **have not been tested against the real services**. Follow-up questions work for common wording and often fail for unusual wording. Full results and weaknesses: [EVALUATION.md](EVALUATION.md).
+**Without a key, expect search with quotes, not a reliable answerer.** On a new set of documents and messy questions the app fully answered 25 of
+75, was wrong on 5 and declined 45, although search had usually found the evidence. Live LLM providers are implemented but **have not been
+tested against the real services**. Full results and weaknesses: [EVALUATION.md](EVALUATION.md).
+
+## It reads the question first
+
+"when to Harvet suger cane" is searched as "When should you harvest sugarcane?", and once more with "cutting" if that is the word
+in your documents. Spelling is repaired with the words of documents you may open, names it does not know are left alone, and a question in two parts
+is answered in two steps. The page shows what was searched. With a key, a model may rephrase too; its version is used only if names, numbers
+and negations survive.
 
 ## Run it
 
@@ -28,7 +36,7 @@ Needs Python 3.12 or newer, [uv](https://docs.astral.sh/uv/), Node 22, and for s
 The document sandbox needs Linux; other systems are untested.
 
 ```bash
-make setup                     # once: dependencies, embedding model (23 MB, hash-checked), web page
+make setup                     # once: dependencies, two local models (115 MB, hash-checked), web page
 make run                       # prints http://127.0.0.1:8000/#token=...  Ctrl-C stops it
 ```
 
@@ -37,7 +45,7 @@ Open the printed link, add documents, ask. To use a provider, copy `.env.example
 ```bash
 .venv/bin/python -m graphrag.cli ingest path/to/folder
 .venv/bin/python -m graphrag.cli ask "Who leads the project?"
-make test                      # 823 backend and 56 web tests; no network or key needed
+make test                      # 954 backend and 57 web tests; no network or key needed
 make backup                    # data/backups/<time>.tar
 rm -rf data                    # remove everything you added
 ```

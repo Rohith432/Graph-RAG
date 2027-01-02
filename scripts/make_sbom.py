@@ -102,18 +102,21 @@ def model_components(root: Path) -> list[dict]:
     sys.path.insert(0, str(root / "scripts"))
     import fetch_models
 
-    minilm = {
-        "type": "machine-learning-model",
-        "bom-ref": "model:all-MiniLM-L6-v2",
-        "name": "all-MiniLM-L6-v2",
-        "description": "Text embeddings, int8-quantised ONNX export. Licence as declared by the npm republication it comes from.",
-        "licenses": [{"license": {"id": "Apache-2.0"}}],
-        "externalReferences": [{"type": "distribution", "url": fetch_models.URL}],
-        "components": [
-            {"type": "file", "bom-ref": f"model:all-MiniLM-L6-v2/{name}", "name": name, "hashes": _sha256(digest)}
-            for name, (_, digest) in fetch_models.FILES.items()
-        ],
-    }
+    fetched = [
+        {
+            "type": "machine-learning-model",
+            "bom-ref": f"model:{m.name}",
+            "name": m.name,
+            "description": f"{m.title} Licence as declared by the npm republication it comes from.",
+            "licenses": [{"license": {"id": "Apache-2.0"}}],
+            "externalReferences": [{"type": "distribution", "url": m.url}],
+            "components": [
+                {"type": "file", "bom-ref": f"model:{m.name}/{name}", "name": name, "hashes": _sha256(digest)}
+                for name, (_, digest) in m.files.items()
+            ],
+        }
+        for m in fetch_models.MODELS.values()
+    ]
     locked = next(p for p in tomllib.loads((root / "uv.lock").read_text(encoding="utf-8"))["package"] if p["name"] == SPACY_MODEL)
     wheel = locked["wheels"][0]
     spacy = {
@@ -126,7 +129,7 @@ def model_components(root: Path) -> list[dict]:
         "hashes": _sha256(wheel["hash"]),
         "externalReferences": [{"type": "distribution", "url": wheel["url"]}],
     }
-    return [minilm, spacy]
+    return [*fetched, spacy]
 
 
 def render(root: Path = ROOT) -> str:

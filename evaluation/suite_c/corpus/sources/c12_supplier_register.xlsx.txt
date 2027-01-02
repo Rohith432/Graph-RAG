@@ -1,0 +1,33 @@
+## Organisations
+
+| Name | Kind | Head office | Founded | Headed by | Staff |
+| --- | --- | --- | --- | --- | --- |
+| Quenby Bicycles | Company | Pellbridge | 2011 | Saskia Oduya | 260 |
+| Pannier Works | Company | Thornwick | 1986 | Winifred Tak | 34 |
+| Voltacre | Company | Sallow Hythe | 2006 | Dagny Rasmussen | 410 |
+| Copperleaf Software | Company | Pellbridge | 2014 | Nkechi Barraclough | 46 |
+| Cartwheel Cycles | Company | Thornwick | 1998 | Evander Pross | 180 |
+| Fernhollow Dairy Co-operative | Co-operative | Sallow Hythe | 1934 | Odalys Brenner | 95 |
+| Larch Hill Foods | Company | Nether Coombe | 1971 | Marguerite Sowande | 320 |
+| Holloway Timberworks | Company | Nether Coombe | 1959 | Ingram Holloway | 28 |
+| Ardent Pump Works | Company | Thornwick | 1949 | Cressida Yarrow | 140 |
+| Halcyon Trust | Charity | Pellbridge | 2001 | Benedikta Arkwright | 12 |
+
+## Contracts
+
+| Number | Supplier | What the county buys | Pounds a year | Ends |
+| --- | --- | --- | --- | --- |
+| MC-101 | Quenby Bicycles | Twelve Drays for the park wardens | 21000 | 2027-06-30 |
+| MC-102 | Copperleaf Software | Signalbox for the school buses | 38500 | 2028-12-31 |
+| MC-103 | Ardent Pump Works | Brisling washers and servicing | 6400 | 2026-10-31 |
+| MC-104 | Fernhollow Dairy Co-operative | School milk | 112000 | 2026-07-31 |
+| MC-105 | Holloway Timberworks | Benches and bridge repairs | 54000 | 2029-03-31 |
+| MC-106 | Voltacre | Counters and street lamps | 73000 | 2027-12-31 |
+
+## Notes
+
+| Entry | Remark |
+| --- | --- |
+| MC-104 | Larch Hill Foods bid 4000 pounds less but could not deliver before 7:00 |
+| MC-106 | Lamps only; counters for the Greenway Link are paid for by the project |
+| Register | Kept by the purchasing office of Marram County Council. Printed 5 January 2026 |

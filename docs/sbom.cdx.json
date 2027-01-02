@@ -27,7 +27,7 @@
      "type": "file"
     }
    ],
-   "description": "Text embeddings, int8-quantised ONNX export. Licence as declared by the npm republication it comes from.",
+   "description": "all-MiniLM-L6-v2, int8-quantised ONNX (Xenova export), with its tokenizer. Licence as declared by the npm republication it comes from.",
    "externalReferences": [
     {
      "type": "distribution",
@@ -63,6 +63,49 @@
    "scope": "required",
    "type": "machine-learning-model",
    "version": "3.8.0"
+  },
+  {
+   "bom-ref": "model:ms-marco-MiniLM-L-6-v2",
+   "components": [
+    {
+     "bom-ref": "model:ms-marco-MiniLM-L-6-v2/model.onnx",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "c623d0bcb99f4622beb413eaef00cfbe5db20df9f1dd982da4b4f26022881870"
+      }
+     ],
+     "name": "model.onnx",
+     "type": "file"
+    },
+    {
+     "bom-ref": "model:ms-marco-MiniLM-L-6-v2/tokenizer.json",
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66"
+      }
+     ],
+     "name": "tokenizer.json",
+     "type": "file"
+    }
+   ],
+   "description": "ms-marco-MiniLM-L-6-v2, ONNX (Xenova export), with its tokenizer. Trained on MS MARCO, whose own terms are for research. Licence as declared by the npm republication it comes from.",
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/kontexta-reranker-model/-/kontexta-reranker-model-1.1.0.tgz"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "name": "ms-marco-MiniLM-L-6-v2",
+   "type": "machine-learning-model"
   },
   {
    "bom-ref": "pkg:npm/%40fontsource-variable/atkinson-hyperlegible-next@6.0.1",
@@ -4436,6 +4479,26 @@
    "scope": "required",
    "type": "library",
    "version": "1.11.2"
+  },
+  {
+   "bom-ref": "pkg:pypi/symspellpy@6.10.2",
+   "externalReferences": [
+    {
+     "hashes": [
+      {
+       "alg": "SHA-256",
+       "content": "9f456c6fe374ec2a8bd5476ce7a81e6ab00d7e26ecbfb754dbf42c9d42db182e"
+      }
+     ],
+     "type": "distribution",
+     "url": "https://files.pythonhosted.org/packages/e2/34/c7f195d5f22adfcccf5d661d7e902d1f802d09e877566fc798874ac93670/symspellpy-6.10.2.tar.gz"
+    }
+   ],
+   "name": "symspellpy",
+   "purl": "pkg:pypi/symspellpy@6.10.2",
+   "scope": "required",
+   "type": "library",
+   "version": "6.10.2"
   },
   {
    "bom-ref": "pkg:pypi/thinc@10.0.0",

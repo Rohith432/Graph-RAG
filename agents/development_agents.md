@@ -30,3 +30,10 @@ Read first: `project/PROJECT_BRIEF.md`, `agents/communication_protocol.md`, `bac
 | D11 | Evaluation | `evaluation/` |
 | D12 | Security testing (after integration) | `backend/tests/test_security*.py`, `SECURITY.md` |
 | D13 | QA and performance (after integration) | `backend/tests/test_integration*.py`, `evaluation/perf.py` |
+
+## Round 3 (offline quality, from 2027-01-02)
+- The `test` split of `evaluation/` has been used and is now practice data: improvers may read and run both splits of it.
+- New held-out data (suite B) is written in `/home/claude/heldout-b`, outside the repository. Only its author opens that folder. Nobody else
+  reads, lists or runs it. It is moved into the repository after the code is frozen.
+- Prefer causes that appear several times and in different documents. Never add names or phrases specific to a corpus.
+- Each improver writes a fresh check of its own in other domains after freezing its code, reports the first-run result, and leaves it as is.

@@ -1,0 +1,133 @@
+{"id": "WHT", "type": "ORGANIZATION", "name": "Wexcombe Hospitals Trust", "aliases": ["WHT", "Wexcombe trust"], "documents": ["b01", "b09", "b12", "b13", "b14", "b16"]}
+{"id": "STO", "type": "ORGANIZATION", "name": "St Osyth's Hospital", "aliases": ["St Osyth's"], "documents": ["b01", "b09", "b13", "b14", "b16"]}
+{"id": "LI", "type": "ORGANIZATION", "name": "Lindle Infirmary", "aliases": [], "documents": ["b01", "b05", "b09", "b16"]}
+{"id": "RU", "type": "ORGANIZATION", "name": "Renal Unit", "aliases": [], "documents": ["b01"]}
+{"id": "NAS", "type": "ORGANIZATION", "name": "Northmere Ambulance Service", "aliases": [], "documents": ["b01", "b09", "b16"]}
+{"id": "HEI", "type": "ORGANIZATION", "name": "Health Estates Inspectorate", "aliases": ["Inspectorate"], "documents": ["b01", "b16"]}
+{"id": "SAN", "type": "ORGANIZATION", "name": "Saltway Arts Network", "aliases": ["Saltway"], "documents": ["b02", "b03", "b10", "b12", "b14"]}
+{"id": "GT", "type": "ORGANIZATION", "name": "Gasworks Theatre", "aliases": ["Gasworks"], "documents": ["b02", "b03", "b13"]}
+{"id": "LO", "type": "ORGANIZATION", "name": "Little Orpheum", "aliases": [], "documents": ["b02", "b06"]}
+{"id": "RM", "type": "ORGANIZATION", "name": "Ropewalk Museum", "aliases": [], "documents": ["b02", "b04", "b05", "b10", "b14", "b15"]}
+{"id": "TCC", "type": "ORGANIZATION", "name": "Tarrowby City Council", "aliases": [], "documents": ["b02", "b03", "b04", "b06", "b11", "b12"]}
+{"id": "CLC", "type": "ORGANIZATION", "name": "Culture, Leisure and Waterfront Committee", "aliases": ["culture committee"], "documents": ["b03", "b12", "b14"]}
+{"id": "SPC", "type": "ORGANIZATION", "name": "Scarnhead Port Company", "aliases": [], "documents": ["b03", "b04", "b06", "b08", "b10", "b12", "b14"]}
+{"id": "ST", "type": "ORGANIZATION", "name": "Scarnhead Towage", "aliases": [], "documents": ["b04"]}
+{"id": "BD", "type": "ORGANIZATION", "name": "Brill & Daughters", "aliases": [], "documents": ["b04"]}
+{"id": "HXQ", "type": "ORGANIZATION", "name": "Hexworth Quay", "aliases": [], "documents": ["b04", "b06"]}
+{"id": "NHA", "type": "ORGANIZATION", "name": "Northern Harbours Association", "aliases": [], "documents": ["b04"]}
+{"id": "FSB", "type": "ORGANIZATION", "name": "Fennick Seed Bank", "aliases": ["Fennick Island Grain Store"], "documents": ["b03", "b07", "b10", "b12", "b14", "b15"]}
+{"id": "UW", "type": "ORGANIZATION", "name": "University of Wexcombe", "aliases": [], "documents": ["b05", "b07", "b09", "b12", "b15"]}
+{"id": "LGG", "type": "ORGANIZATION", "name": "Lindle Gardeners' Guild", "aliases": [], "documents": ["b05", "b12"]}
+{"id": "CSL", "type": "ORGANIZATION", "name": "Cold Shelf League", "aliases": [], "documents": ["b15"]}
+{"id": "TA", "type": "ORGANIZATION", "name": "Tarrowby Athletic", "aliases": ["Athletic", "Eelmen"], "documents": ["b03", "b04", "b06", "b08", "b11", "b12", "b13", "b14"]}
+{"id": "EA", "type": "ORGANIZATION", "name": "Eelmen Academy", "aliases": [], "documents": ["b06"]}
+{"id": "TSC", "type": "ORGANIZATION", "name": "Tarrowby Athletic Supporters' Club", "aliases": ["Supporters' Club", "Supporters' Club of Tarrowby Athletic"], "documents": ["b05", "b06", "b12", "b15"]}
+{"id": "LT", "type": "ORGANIZATION", "name": "Lindle Town", "aliases": [], "documents": ["b06", "b08"]}
+{"id": "HXU", "type": "ORGANIZATION", "name": "Hexworth United", "aliases": [], "documents": ["b08", "b13"]}
+{"id": "PSF", "type": "ORGANIZATION", "name": "Port Sorrel FC", "aliases": ["Port Sorrel"], "documents": ["b08", "b13"]}
+{"id": "VP", "type": "ORGANIZATION", "name": "Vane Pell", "aliases": [], "documents": ["b06", "b11"]}
+{"id": "SK", "type": "ORGANIZATION", "name": "Studio Kestevan", "aliases": [], "documents": ["b06", "b15"]}
+{"id": "OS", "type": "ORGANIZATION", "name": "Ottermole Systems", "aliases": ["Ottermole"], "documents": ["b02", "b04", "b09", "b12", "b14", "b16"]}
+{"id": "HS", "type": "ORGANIZATION", "name": "Hobnail Software", "aliases": [], "documents": ["b09", "b12"]}
+{"id": "CP", "type": "ORGANIZATION", "name": "Corbel Power", "aliases": [], "documents": ["b14", "b16"]}
+{"id": "MH", "type": "ORGANIZATION", "name": "Marrowgate Homes", "aliases": [], "documents": ["b11"]}
+{"id": "TS", "type": "ORGANIZATION", "name": "Tolland Surveyors", "aliases": [], "documents": ["b11"]}
+{"id": "MB", "type": "ORGANIZATION", "name": "Mossgate Brass", "aliases": [], "documents": ["b12"]}
+{"id": "CE", "type": "ORGANIZATION", "name": "Corvino Estates", "aliases": [], "documents": ["b14"]}
+{"id": "KO", "type": "PERSON", "name": "Kwabena Ostrander", "aliases": [], "documents": ["b01", "b14"]}
+{"id": "PO", "type": "PERSON", "name": "Philippa Ostrander", "aliases": [], "documents": ["b01", "b06", "b08", "b13"]}
+{"id": "DMB", "type": "PERSON", "name": "Delphine Marchbank", "aliases": [], "documents": ["b01", "b12"]}
+{"id": "GMB", "type": "PERSON", "name": "Gideon Marchbank", "aliases": [], "documents": ["b01", "b03"]}
+{"id": "BU", "type": "PERSON", "name": "Beatrix Umfreville", "aliases": [], "documents": ["b01"]}
+{"id": "SP", "type": "PERSON", "name": "Soraya Pellingham", "aliases": [], "documents": ["b01", "b05", "b15", "b16"]}
+{"id": "OVH", "type": "PERSON", "name": "Ottoline Vasquez-Hume", "aliases": [], "documents": ["b02"]}
+{"id": "BO", "type": "PERSON", "name": "Bram Ockenden", "aliases": [], "documents": ["b02"]}
+{"id": "MD", "type": "PERSON", "name": "Marisol Deane", "aliases": [], "documents": ["b02", "b03", "b10", "b12", "b14"]}
+{"id": "IC", "type": "PERSON", "name": "Ines Calloway", "aliases": [], "documents": ["b02", "b05", "b10", "b14"]}
+{"id": "RC", "type": "PERSON", "name": "Rufus Calloway", "aliases": [], "documents": ["b03", "b04", "b10", "b12", "b14"]}
+{"id": "RP", "type": "PERSON", "name": "Roswitha Penhale", "aliases": [], "documents": ["b03", "b14"]}
+{"id": "DAR", "type": "PERSON", "name": "Desmond Aldous-Reay", "aliases": [], "documents": ["b03", "b11", "b14"]}
+{"id": "IB", "type": "PERSON", "name": "Iskander Bligh", "aliases": [], "documents": ["b03", "b11"]}
+{"id": "YS", "type": "PERSON", "name": "Yevgenia Stroud", "aliases": [], "documents": ["b03", "b05", "b07", "b12", "b15"]}
+{"id": "CR", "type": "PERSON", "name": "Cosmo Ravenhill", "aliases": [], "documents": ["b03", "b05", "b06", "b08", "b12"]}
+{"id": "SAP", "type": "PERSON", "name": "Solveig Attenborough-Pike", "aliases": [], "documents": ["b04", "b10"]}
+{"id": "HA", "type": "PERSON", "name": "Hester Amblecote", "aliases": [], "documents": ["b05", "b07", "b15"]}
+{"id": "CB", "type": "PERSON", "name": "Casimir Boyle", "aliases": [], "documents": ["b05", "b07", "b15"]}
+{"id": "ATH", "type": "PERSON", "name": "Anneliese Thorne", "aliases": [], "documents": ["b05", "b12"]}
+{"id": "JTH", "type": "PERSON", "name": "Jabez Thorne", "aliases": [], "documents": ["b10"]}
+{"id": "AOL", "type": "PERSON", "name": "Anselm Okoro-Lunt", "aliases": [], "documents": ["b05", "b07", "b15"]}
+{"id": "NB", "type": "PERSON", "name": "Ngaio Bellweather", "aliases": [], "documents": ["b06", "b13"]}
+{"id": "RA", "type": "PERSON", "name": "Ruthven Adjei", "aliases": [], "documents": ["b08", "b13"]}
+{"id": "MS", "type": "PERSON", "name": "Milo Santangelo", "aliases": [], "documents": ["b08"]}
+{"id": "WS", "type": "PERSON", "name": "Wilhelmina Strand", "aliases": [], "documents": ["b08", "b13"]}
+{"id": "PSD", "type": "PERSON", "name": "Percival Strand", "aliases": [], "documents": ["b16"]}
+{"id": "JL", "type": "PERSON", "name": "Jocasta Lemming", "aliases": [], "documents": ["b08", "b12"]}
+{"id": "TOG", "type": "PERSON", "name": "Temperance Oyelowe-Grant", "aliases": [], "documents": ["b08", "b13"]}
+{"id": "LF", "type": "PERSON", "name": "Leocadia Finch", "aliases": [], "documents": ["b09", "b12"]}
+{"id": "XT", "type": "PERSON", "name": "Xiomara Teague", "aliases": [], "documents": ["b09"]}
+{"id": "BQ", "type": "PERSON", "name": "Barnaby Quist", "aliases": [], "documents": ["b09"]}
+{"id": "IM", "type": "PERSON", "name": "Ignatius Moy", "aliases": [], "documents": ["b13"]}
+{"id": "PN", "type": "PERSON", "name": "Pilar Nakagawa-Stone", "aliases": [], "documents": ["b15"]}
+{"id": "TW", "type": "PERSON", "name": "Tobias Wrenfield", "aliases": [], "documents": ["b16"]}
+{"id": "MC", "type": "PERSON", "name": "Mehetabel Crail", "aliases": [], "documents": ["b16"]}
+{"id": "AP", "type": "PERSON", "name": "Ambrose Pidgeon", "aliases": [], "documents": ["b12"]}
+{"id": "SC", "type": "PERSON", "name": "Silas Corvino", "aliases": [], "documents": ["b14"]}
+{"id": "WD", "type": "PRODUCT", "name": "Wardly", "aliases": [], "documents": ["b09", "b16"]}
+{"id": "BL", "type": "PRODUCT", "name": "Berthline", "aliases": [], "documents": ["b04", "b09"]}
+{"id": "SB", "type": "PRODUCT", "name": "Stubb", "aliases": [], "documents": ["b02", "b08", "b09", "b12"]}
+{"id": "GR", "type": "PRODUCT", "name": "Granary", "aliases": [], "documents": ["b05", "b15"]}
+{"id": "PB", "type": "PRODUCT", "name": "Pebble", "aliases": [], "documents": ["b09", "b12", "b15"]}
+{"id": "NBD", "type": "PRODUCT", "name": "Nightboard", "aliases": [], "documents": ["b09"]}
+{"id": "HL", "type": "PRODUCT", "name": "Hobnail Ledger", "aliases": [], "documents": ["b12"]}
+{"id": "POR", "type": "PRODUCT", "name": "Porter", "aliases": [], "documents": ["b09"]}
+{"id": "TAN", "type": "PRODUCT", "name": "Tannoy", "aliases": [], "documents": ["b09"]}
+{"id": "ALM", "type": "PRODUCT", "name": "Almanac", "aliases": [], "documents": ["b09"]}
+{"id": "CRB", "type": "TECHNOLOGY", "name": "Cribbage", "aliases": [], "documents": ["b09"]}
+{"id": "BDO", "type": "PRODUCT", "name": "Big Dorcas", "aliases": ["Dorcas"], "documents": ["b04", "b10"]}
+{"id": "vLR", "type": "PRODUCT", "name": "Lindle Red", "aliases": [], "documents": ["b05", "b07"]}
+{"id": "vSO", "type": "PRODUCT", "name": "Saltmarsh Oat", "aliases": [], "documents": ["b05", "b07"]}
+{"id": "vWP", "type": "PRODUCT", "name": "Widow's Purse", "aliases": [], "documents": ["b05"]}
+{"id": "vBN", "type": "PRODUCT", "name": "Black Nessa", "aliases": [], "documents": ["b05", "b15"]}
+{"id": "vPG", "type": "PRODUCT", "name": "Parson's Grey", "aliases": [], "documents": ["b05"]}
+{"id": "vHG", "type": "PRODUCT", "name": "Hexworth Giant", "aliases": [], "documents": ["b05", "b15"]}
+{"id": "vCW", "type": "PRODUCT", "name": "Cordwain", "aliases": [], "documents": ["b05"]}
+{"id": "vDS", "type": "PRODUCT", "name": "Dock Savoy", "aliases": [], "documents": ["b05"]}
+{"id": "vRB", "type": "PRODUCT", "name": "Ropemaker's Blue", "aliases": [], "documents": ["b05", "b10"]}
+{"id": "vME", "type": "PRODUCT", "name": "Mossgate Early", "aliases": [], "documents": ["b05"]}
+{"id": "vEE", "type": "PRODUCT", "name": "Eelman", "aliases": [], "documents": ["b05"]}
+{"id": "vCM", "type": "PRODUCT", "name": "Cinder Lane Monster", "aliases": [], "documents": ["b05", "b15"]}
+{"id": "vIC", "type": "PRODUCT", "name": "Infirmary Cos", "aliases": [], "documents": ["b05", "b15"]}
+{"id": "vHL", "type": "PRODUCT", "name": "Hexworth Lantern", "aliases": [], "documents": ["b05"]}
+{"id": "vFE", "type": "PRODUCT", "name": "Ferryman", "aliases": [], "documents": ["b05"]}
+{"id": "vWT", "type": "PRODUCT", "name": "Widow Tansley", "aliases": [], "documents": ["b05"]}
+{"id": "vNB", "type": "PRODUCT", "name": "Nine Brothers", "aliases": [], "documents": ["b05"]}
+{"id": "BG", "type": "PROJECT", "name": "Basin Ground", "aliases": [], "documents": ["b03", "b06", "b11"]}
+{"id": "DM", "type": "PROJECT", "name": "Deep Marrow", "aliases": [], "documents": ["b04", "b10"]}
+{"id": "PP", "type": "PROJECT", "name": "Project Plover", "aliases": ["Plover"], "documents": ["b11"]}
+{"id": "JB", "type": "EVENT", "name": "January blackout", "aliases": [], "documents": ["b16"]}
+{"id": "SRR", "type": "EVENT", "name": "Salt, Rope and Rumour", "aliases": [], "documents": ["b10", "b14"]}
+{"id": "CML", "type": "CONCEPT", "name": "Common Meadow licence", "aliases": [], "documents": ["b09"]}
+{"id": "LSH", "type": "LOCATION", "name": "Long Shed", "aliases": [], "documents": ["b10"]}
+{"id": "ALP", "type": "LOCATION", "name": "Aldermen's Parlour", "aliases": [], "documents": ["b03"]}
+{"id": "PRO", "type": "ORGANIZATION", "name": "Property Office", "aliases": [], "documents": ["b11"]}
+{"id": "EP", "type": "WORK", "name": "The Eel Parliament", "aliases": [], "documents": ["b02", "b03"]}
+{"id": "BA", "type": "WORK", "name": "Ballast", "aliases": [], "documents": ["b02"]}
+{"id": "SW", "type": "WORK", "name": "Sweepings", "aliases": [], "documents": ["b07"]}
+{"id": "PKT", "type": "WORK", "name": "The Tarrowby Packet", "aliases": [], "documents": ["b07"]}
+{"id": "WR", "type": "WORK", "name": "Ward Round", "aliases": [], "documents": ["b13"]}
+{"id": "MUD", "type": "WORK", "name": "The Mudlark", "aliases": [], "documents": ["b14"]}
+{"id": "DC", "type": "WORK", "name": "Dry & Cold", "aliases": [], "documents": ["b15"]}
+{"id": "WCO", "type": "WORK", "name": "The Wexcombe Companion", "aliases": [], "documents": ["b02"]}
+{"id": "pTA", "type": "LOCATION", "name": "Tarrowby", "aliases": [], "documents": ["b01", "b02", "b05", "b09", "b12", "b16"]}
+{"id": "pLI", "type": "LOCATION", "name": "Lindle", "aliases": [], "documents": ["b01", "b02", "b05", "b07", "b08"]}
+{"id": "pSC", "type": "LOCATION", "name": "Scarnhead", "aliases": [], "documents": ["b02", "b03", "b04", "b05", "b06", "b07", "b08", "b10", "b12", "b13", "b15"]}
+{"id": "pHX", "type": "LOCATION", "name": "Hexworth", "aliases": [], "documents": ["b02", "b05", "b07", "b08", "b09", "b12"]}
+{"id": "pFI", "type": "LOCATION", "name": "Fennick Island", "aliases": [], "documents": ["b03", "b05", "b07", "b12"]}
+{"id": "pMO", "type": "LOCATION", "name": "Mossgate", "aliases": [], "documents": ["b08", "b13", "b16"]}
+{"id": "pCL", "type": "LOCATION", "name": "Cinder Lane", "aliases": [], "documents": ["b03", "b06", "b08", "b11"]}
+{"id": "pPS", "type": "LOCATION", "name": "Port Sorrel", "aliases": [], "documents": ["b16"]}
+{"id": "pCH", "type": "LOCATION", "name": "Custom House", "aliases": [], "documents": ["b02"]}
+{"id": "pPI", "type": "LOCATION", "name": "Pilot Street", "aliases": [], "documents": ["b04", "b10", "b14"]}
+{"id": "pMR", "type": "LOCATION", "name": "Mossgate Road", "aliases": [], "documents": ["b01"]}
+{"id": "pNT", "type": "LOCATION", "name": "North Tunnel", "aliases": [], "documents": ["b15"]}
+{"id": "pJW", "type": "LOCATION", "name": "Juniper Ward", "aliases": [], "documents": ["b13"]}

@@ -32,8 +32,8 @@ STAGE_VERSIONS: dict[str, int] = {
     "embedding": 1,
     "graph_resolution": 1,
     "community_summary": 1,
-    "retrieval": 1,
-    "answer": 2,
+    "retrieval": 2,
+    "answer": 3,
 }
 LLM_STAGES = frozenset({"entities", "relations", "graph_resolution", "community_summary", "answer"})
 

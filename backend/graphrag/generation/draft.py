@@ -74,12 +74,15 @@ class Draft:
             generator=self.generator, dropped_claims=self.dropped,
         )  # fmt: skip
 
-    def finish(self, graph: GraphStore, principal: Principal, question: Question, text: str | None = None) -> Answer:
-        """`text` replaces the default layout (one claim after the other); it must be made of rendered claims."""
+    def finish(
+        self, graph: GraphStore, principal: Principal, question: Question, text: str | None = None, *, listed: bool = False
+    ) -> Answer:
+        """`text` replaces the default layout (one claim after the other); it must be made of rendered claims.
+        `listed`: a quote shows that an item belongs to a list; other facts in the same quote are beside the point."""
         if not self.claims:
             return self.abstain("No statement could be backed by a quote from the retrieved documents.")
         body = text if text is not None else " ".join(map(self.render, self.claims))
-        conflicts = self._conflicts(graph, principal, question)
+        conflicts = self._conflicts(graph, principal, question, listed)
         for conflict in conflicts[:MAX_CONFLICTS_IN_TEXT]:
             known = [a for a in conflict.assertions if a.id in self.stated]
             for a in conflict.assertions:
@@ -101,7 +104,7 @@ class Draft:
             conflicts=conflicts, generator=self.generator, dropped_claims=self.dropped,
         )  # fmt: skip
 
-    def _conflicts(self, graph: GraphStore, principal: Principal, question: Question) -> list[Conflict]:
+    def _conflicts(self, graph: GraphStore, principal: Principal, question: Question, listed: bool) -> list[Conflict]:
         """Conflicts about a fact this answer states, or about the relation asked for of an entity in the question."""
         # A whole quoted sentence can hold facts nobody asked about; a claim made from a quote is about its facts.
         quoted = {n for c in self.claims if c.text.startswith("“") for n in c.citations}
@@ -113,6 +116,8 @@ class Draft:
         facts |= {(e, r) for e in question.linked_ids for r in question.intents}
 
         def concerns(a: Assertion, kind: str) -> bool:
+            if listed and a.id not in self.stated and kind == "polarity":
+                return False
             if any(e.quote in q or q in e.quote for e in a.evidence for q in cited.get(e.chunk_id, ())):
                 return a.id in self.stated or not question.intents or a.relation in question.intents
             # A head office in the same city as another one is no conflict: only the end with one value counts.

@@ -7,7 +7,8 @@ TXT, Markdown, HTML, JSON, XML, source code and images with text. Uploading a ch
 Deleting shows first what will disappear and what other documents still support.
 
 **Ask.** Each question adds to a conversation, so a follow-up such as "and who leads it?" works. When the app fills in what you left
-out, it shows *Searched for:* with the full question. Every question searches the documents again; earlier answers are never used as
+out or repairs your spelling, it shows *Searched for:* with the question as it was read. Short forms such as "when to harvest rice" are fine.
+If a word was read wrongly, put it in quotation marks and it is left alone. Every question searches the documents again; earlier answers are never used as
 evidence. If a message could mean several things, the app asks you, sometimes with buttons to choose from.
 
 | You see | It means |

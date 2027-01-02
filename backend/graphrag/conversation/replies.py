@@ -13,15 +13,22 @@ from ..models import Answer, Turn, UserFact
 GENERATOR = "app"
 MAX_QUESTIONS = 5
 
-_POLITE = r"(?:(?:please|ok(?:ay)?|hey|hi|so|and|also|can you|could you|would you|will you|i want you to|i'd like you to)[\s,]+)*"
+_POLITE = r"(?:(?:please|pls|plz|ok(?:ay)?|hey|hi|so|and|also|can you|could you|would you|will you|i want you to|i'd like you to)[\s,]+)*"
 _REMEMBER = re.compile(
-    rf"^\W*{_POLITE}(?:please\s+)?(?:remember|memori[sz]e|note|make a note|take a note|keep in mind|save|store|don['’]?t forget|do not forget)\b"
+    rf"^\W*{_POLITE}(?:please\s+)?(?:remember|remeber|rember|memori[sz]e|note|make a note|take a note|keep in mind|bear in mind|save|store|don['’]?t forget|do not forget)\b"
     r"(?:\s+(?:down|this|that|of|the fact|for me|for later))*\s*[:,-]?\s*",
     re.I,
 )
 _REMEMBER_LAST = re.compile(
-    r"[\s,.;:!-]*(?:please\s+)?(?:remember|memori[sz]e|note|keep)\s+(?:this|that|it)(?:\s+in mind)?\W*$", re.I
+    r"[\s,.;:!-]*(?:(?:please|pls|so|and|can you|could you)[\s,]+)*(?:remember|memori[sz]e|note|keep|store|save)\s+(?:this|that|it)\b"
+    r"(?:\s+(?:in mind|in your \w+|stored|down|for (?:me|later|next time)|please))*\W*$",
+    re.I,
 )
+_FOR_LATER = re.compile(
+    r"^\W*(?:(?:just )?(?:so|in case) (?:that )?you know(?: (?:for|in) [\w ]{1,20})?|for (?:future reference|your information|later)|fyi|btw)\b\s*[:,-]?\s*",
+    re.I,
+)
+_PLEASE = re.compile(r"[\s,]+(?:please|pls|plz|thanks|thank you)(?=\W*$)", re.I)
 _FORGET = re.compile(
     rf"^\W*{_POLITE}(?:please\s+)?(?:forget|delete|remove|erase|clear|stop remembering|don['’]?t remember)\b"
     r"(?:\s+(?:about|that|this|it|the fact|what i (?:said|told you|asked you to remember)|what you (?:know|remember)|my note|the note))*\s*[:,-]?\s*",
@@ -32,7 +39,31 @@ _EVERYTHING = re.compile(
     r"(?:\s+(?:about me|(?:that )?(?:you (?:know|remember)|i (?:said|told you)|i asked you to remember)|of it|facts|notes|memories|the|my|about|please))*\W*$",
     re.I,
 )
-_WHOLE_CHAT = re.compile(r"\b(?:chats?|conversations?|history)\b", re.I)
+_WHOLE_CHAT = re.compile(r"\b(?:chats?|conversations?|history|threads?)\b", re.I)
+# In a request to forget that no rule recognised: words for all facts, and words that say nothing about which one.
+_ALL_FACTS = re.compile(
+    r"\b(?:everything|all|any(?:thing)?|nothing|none|whatever|whole|every|memory|clean|blank|empty|zero|scratch)\b", re.I
+)
+_NOT_ABOUT_A_FACT = re.compile(
+    r"\b(?:forget|unlearn|delete|remove|erase|clear|drop|scrap|strike|discard|take|keep|hold|want|need|longer|more|please|say|said|tell|told|know|remember"
+    r"|memory|notes?|notice|reminder|facts?|saved?|stored?|list|things?|mention(?:ed)?|ask(?:ed)?|everything|all|any(?:thing)?|whatever|you|your|off|out|away)\b",
+    re.I,
+)
+_YES = r"yes|yep|yeah|yup|sure|ok(?:ay)?|of course|certainly|definitely|absolutely|please do|do it|do so|do that|go ahead|confirm(?:ed)?"
+_AGREES = {  # "forget it" can mean "never mind", so it does not count
+    gate: re.compile(rf"\W*(?:(?:{_YES}|{verbs})\b\W*)(?:(?:{_YES}|{verbs}|please|thanks|thank you)\b\W*)*", re.I)
+    for gate, verbs in (("remember", "(?:save|remember|store|keep) (?:it|that|this)"), ("forget", "(?:delete|remove|erase) (?:it|that|this|them|all)"))
+}  # fmt: skip
+NO = re.compile(
+    r"\W*(?:no|nope|nah|never ?mind|cancel|stop|don['’]?t|do not|leave it|keep it|better not|forget it)\b(?:\W*(?:no|thanks|thank you|please|don['’]?t|do not|do (?:it|that)"
+    r"|leave it|keep it|never ?mind))*\W*",
+    re.I,
+)
+_LIKED = re.compile(
+    r"\b(?:good|great|excellent|nice|perfect|brilliant|right|correct|exactly|helpful|useful|impressive|spot on|well done|clear|love|best|matches)\b",
+    re.I,
+)
+_DISLIKED = re.compile(r"\b(?:not|never|no|nope|but|wrong|only|half|less|nah|un\w+|more|too|year|date)\b|n['’]t\b", re.I)
 _BYE = re.compile(r"\b(?:bye|goodbye|see you|good night|later)\b", re.I)
 _THANKS = re.compile(r"\b(?:thanks?|thank you|thx|cheers|great|perfect|nice|awesome|cool|helpful)\b", re.I)
 
@@ -138,8 +169,13 @@ def fact_in(message: str) -> str:
     text = _REMEMBER.sub("", message, count=1)
     if text == message:
         text = _REMEMBER_LAST.sub("", message, count=1)
-    text = text.strip()
+    text = _PLEASE.sub("", _FOR_LATER.sub("", text)).strip(" ,;:-–")
     return text if re.search(r"\w", text) else ""
+
+
+def shall_i_remember(message: str) -> str:
+    fact = fact_in(message)
+    return f"Should I remember this: “{fact}”? Say “yes” to save it." if fact else NOTHING_TO_REMEMBER
 
 
 def remembered(fact: UserFact) -> str:
@@ -188,9 +224,49 @@ def forget(message: str, facts: Sequence[UserFact]) -> Forget:
     return Forget([], f"{lead} Say “forget” with the words of the one to delete:\n{listed}")
 
 
+def likely_meant(message: str, facts: Sequence[UserFact]) -> list[UserFact]:
+    """The one fact that shares most words with a loosely worded request, all of them when it says so, or none."""
+    wanted = terms(_NOT_ABOUT_A_FACT.sub(" ", message))
+    shared = {f.id: len(wanted & terms(f.text)) for f in facts}
+    best = [f for f in facts if shared[f.id] and shared[f.id] == max(shared.values())]
+    if best:
+        return best if len({squash(f.text) for f in best}) == 1 else []
+    return list(facts) if _ALL_FACTS.search(message) else []
+
+
+def agrees(message: str, gate: str) -> bool:
+    """A plain yes to "Should I remember/forget this?", and nothing else."""
+    return _AGREES[gate].fullmatch(message) is not None
+
+
+def shall_i_forget(message: str, facts: Sequence[UserFact]) -> str:
+    """Asks first and names every fact that a “yes” deletes."""
+    meant = likely_meant(message, facts)
+    if _WHOLE_CHAT.search(message) or not facts:
+        return forget(message, facts).text
+    if not meant:
+        return f"I am not sure which fact you mean. Say “forget” with the words of the one to delete:\n{_bullets([f.text for f in facts])}"
+    if len(meant) == 1:
+        return f"Should I forget this: “{meant[0].text}”? Say “yes” to delete it."
+    return f"Should I delete everything you asked me to remember? Say “yes” to delete these {_count(len(meant), 'fact')}:\n{_bullets([f'“{f.text}”' for f in meant])}"
+
+
+def confirmed(message: str, asked: str, facts: Sequence[UserFact]) -> Forget:
+    """After a “yes”: only what the question back showed, and only if it still is what the message means."""
+    shown = [f for f in likely_meant(message, facts) if f"“{f.text}”" in asked]
+    if not shown:
+        return Forget([], "I did not delete anything: that fact is not stored any more.")
+    return Forget(shown, f"I deleted {_count(len(shown), 'fact')}:\n{_bullets([f.text for f in shown])}")
+
+
+NOTHING_CHANGED = "All right, I changed nothing."
+
+
 # ---------- feedback and questions back ----------
-def feedback(last: Turn | None) -> str:
+def feedback(message: str, last: Turn | None) -> str:
     """`last`: the latest turn that answered a question."""
+    if _LIKED.search(message) and not _DISLIKED.search(message):
+        return "Good to know. Ask another question whenever you like."
     ways = "To get a better answer, name the person, organisation or thing in full, ask for one thing at a time, or choose another search method."
     if last is None:
         return f"I answer only from your documents. {ways}"

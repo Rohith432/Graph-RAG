@@ -20,6 +20,7 @@ from typing import Any, BinaryIO, NamedTuple, TypeVar
 from . import ontology
 from .config import Settings
 from .db import Database, bump_index_version, now
+from .generation.text import squash
 from .interfaces import (
     LLM,
     Cache,
@@ -39,6 +40,8 @@ from .llm import collect_usage
 from .models import Answer, Chunk, Intent, ParsedDocument, Principal, QueryResponse, RetrievalResult, TraceStep
 from .security.audit import describe
 from .security.principals import LOCAL_ADMIN
+from .understanding import Understander
+from .understanding.steps import first_step, joined, with_evidence
 
 log = logging.getLogger(__name__)
 T = TypeVar("T")
@@ -50,6 +53,7 @@ _STARTS = {"validate": 0.0, "parse": 0.02, "chunk": 0.15, "entities": 0.17, "rel
 _ENDS = dict(zip(_STARTS, [*list(_STARTS.values())[1:], 1.0], strict=True))
 _RETRIEVAL_SETTINGS = (
     "rrf_k", "ppr_damping", "ppr_passage_weight", "max_seeds", "max_hops", "context_tokens", "abstain_dense", "abstain_coverage",
+    "understand", "judge",
 )  # fmt: skip
 
 
@@ -111,6 +115,7 @@ def empty_logs(settings: Settings) -> None:
 
 # In a batch of new files the graph is refreshed once this many times its own cost has passed: about a tenth of the time.
 _GRAPH_SPACING = 10
+MAX_STEPS = 2  # how often a question may be taken apart
 _EXPIRE_EVERY_S = 86_400
 
 
@@ -132,6 +137,7 @@ class Pipeline:
         self.generator = generator
         self.intents = intents
         self.conversations = conversations
+        self.understander = Understander(settings, db, cache, llm)
         self._expired_at = float("-inf")
         self.jobs = JobStore(db)
         self._graph_ms = 0.0  # cost and end of the last rebuild
@@ -409,22 +415,28 @@ class Pipeline:
 
     def query(
         self, question: str, principal: Principal, mode: str = "auto", top_k: int | None = None, use_cache: bool = True,
-        intent: Intent | None = None, owner: str = "",
+        intent: Intent | None = None, owner: str = "", steps: int | None = None,
     ) -> QueryResponse:  # fmt: skip
         """Retrieve, answer, and remember exact repeats for the same reader and index version. The question has to stand
         on its own. `intent` chooses the strategy in 'auto' mode only: a mode that the user picked is used as it is.
         `owner` names the user whose conversation asks: what is saved for it is not shared, and forget_saved() removes it."""
         started = time.perf_counter()
-        if intent is None and mode == "auto":
-            intent = self.classify(question)
+        understanding = self.understander.understand(question, principal, use_cache, owner)
+        understood_ms = (time.perf_counter() - started) * 1000
+        if mode == "auto" and (intent is None or understanding.question != question):
+            again = self.classify(understanding.question)  # the clean question shows better what is asked than the typed one
+            if intent is None or again.gate == "question" and again.source != "default":
+                intent = again if intent is None else again.model_copy(update={"needs_history": intent.needs_history})
+        question = understanding.question
+        depth = MAX_STEPS if steps is None else steps
         plan = intent if mode == "auto" else None
         version = self.db.index_version()
         key = {
-            "question": " ".join(unicodedata.normalize("NFC", question).split()), "mode": mode,
+            "question": " ".join(unicodedata.normalize("NFC", question).split()), "mode": mode, "alternatives": understanding.alternatives,
             "top_k": top_k or self.settings.top_k, "index_version": version,
             "generator": self.generator.name, "embedder": self.embedder.name,
             "settings": {name: getattr(self.settings, name) for name in _RETRIEVAL_SETTINGS},
-            "plan": [plan.route, plan.source, plan.comparison] if plan else None,
+            "plan": [plan.route, plan.source, plan.comparison] if plan else None, "steps": depth,
         }  # fmt: skip
         if owner:
             key["owner"] = owner
@@ -437,14 +449,24 @@ class Pipeline:
             return QueryResponse(
                 answer=Answer.model_validate(stored["answer"]), retrieval=RetrievalResult.model_validate(stored["retrieval"]),
                 trace=[TraceStep(stage="answer_cache", ms=elapsed, cache_hit=True), *trace],
-                answer_cache_hit=True, total_ms=elapsed, intent=intent,
+                answer_cache_hit=True, total_ms=elapsed, intent=intent, understanding=understanding,
             )  # fmt: skip
         with collect_usage() as usage:
-            result = self.retriever.retrieve(question, principal, mode, top_k, use_cache, intent=plan, owner=owner)
+            result = self.retriever.retrieve(question, principal, mode, top_k, use_cache, intent=plan, owner=owner,
+                                             alternatives=understanding.alternatives)  # fmt: skip
             generating = time.perf_counter()
             answer = self.generator.answer(result, principal, plan)
             generated_ms = (time.perf_counter() - generating) * 1000
+            stepped = None
+            if answer.abstained and self.llm is None and mode == "auto" and depth > 0:
+                stepping = time.perf_counter()
+                if stepped := self._in_steps(question, principal, top_k, use_cache, owner, depth - 1):
+                    answer, result = stepped[0], with_evidence(result, stepped[1])
+                stepped_ms = (time.perf_counter() - stepping) * 1000
         trace = [
+            TraceStep(stage="understanding", ms=understood_ms, detail={
+                "method": understanding.method, "corrections": len(understanding.corrections),
+                "alternatives": len(understanding.alternatives)}),
             *result.trace,
             TraceStep(stage="context", ms=0.0, detail={
                 "chunks": len(result.chunks), "assertions": len(result.assertions), "paths": len(result.paths),
@@ -454,6 +476,8 @@ class Pipeline:
             TraceStep(stage="citations", ms=0.0, detail={
                 "citations": len(answer.citations), "dropped_claims": answer.dropped_claims, "timed_with": "generation"}),
         ]  # fmt: skip
+        if stepped:
+            trace.append(TraceStep(stage="steps", ms=stepped_ms, detail={"steps": len(answer.claims)}))
         if use_cache and self.db.index_version() == version:
             value = {
                 "answer": answer.model_dump(mode="json"), "retrieval": result.model_dump(mode="json"),
@@ -467,8 +491,42 @@ class Pipeline:
             trace=trace,
             usage=usage,
             intent=intent,
+            understanding=understanding,
             total_ms=(time.perf_counter() - started) * 1000,
         )
+
+    def _in_steps(
+        self, question: str, principal: Principal, top_k: int | None, use_cache: bool, owner: str, depth: int
+    ) -> tuple[Answer, list[RetrievalResult]] | None:
+        """Answer a part first and put its answer in its place. Both steps are quoted, and the whole is marked as inferred."""
+        step = first_step(question)
+        if step is None:
+            return None
+        first = self.query(step.first, principal, "auto", top_k, use_cache, owner=owner, steps=depth)
+        if first.answer.abstained or not (name := self._named(first.answer, question, step.kinds, principal)):
+            return None
+        then = f"{question[: step.start]}{name}{question[step.end :]}"
+        second = self.query(then, principal, "auto", top_k, use_cache, owner=owner, steps=depth)
+        if second.answer.abstained:
+            return None
+        return joined(question, [(step.first, name, first.answer), (then, None, second.answer)]), [
+            first.retrieval,
+            second.retrieval,
+        ]
+
+    def _named(self, answer: Answer, question: str, kinds: frozenset[str] | None, principal: Principal) -> str | None:
+        """The one thing of the right kind that the answer names and the question does not; None when there are several."""
+        # A fact from the graph says it in few words; a quoted sentence may name others by the way.
+        said, asked = squash(answer.text if not answer.text.startswith("“") else answer.citations[0].quote), squash(question)
+        found = {
+            e.id: e.name
+            for e in self.graph.entities(principal.groups).values()
+            if (kinds is None or e.type in kinds)
+            and any(squash(n) in said for n in (e.name, *e.aliases))
+            and not any(squash(n) in asked for n in (e.name, *e.aliases))
+        }
+        names = [n for n in found.values() if not any(n != o and squash(n) in squash(o) for o in found.values())]
+        return names[0] if len(names) == 1 else None
 
     # ---------- ingest helpers ----------
     @staticmethod

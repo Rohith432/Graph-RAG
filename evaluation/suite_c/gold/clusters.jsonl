@@ -1,0 +1,126 @@
+{"id": "QB", "type": "ORGANIZATION", "name": "Quenby Bicycles", "aliases": ["Quenby"], "documents": ["c05", "c09", "c11", "c12"]}
+{"id": "PW", "type": "ORGANIZATION", "name": "Pannier Works", "aliases": [], "documents": ["c09", "c12", "c16"]}
+{"id": "VOL", "type": "ORGANIZATION", "name": "Voltacre", "aliases": [], "documents": ["c09", "c11", "c12"]}
+{"id": "COP", "type": "ORGANIZATION", "name": "Copperleaf Software", "aliases": [], "documents": ["c10", "c12", "c13", "c14"]}
+{"id": "CC", "type": "ORGANIZATION", "name": "Cartwheel Cycles", "aliases": [], "documents": ["c09", "c11", "c12"]}
+{"id": "FDC", "type": "ORGANIZATION", "name": "Fernhollow Dairy Co-operative", "aliases": ["Fernhollow", "Churn"], "documents": ["c10", "c11", "c12"]}
+{"id": "LHF", "type": "ORGANIZATION", "name": "Larch Hill Foods", "aliases": [], "documents": ["c10", "c12"]}
+{"id": "HTW", "type": "ORGANIZATION", "name": "Holloway Timberworks", "aliases": [], "documents": ["c11", "c12"]}
+{"id": "APW", "type": "ORGANIZATION", "name": "Ardent Pump Works", "aliases": [], "documents": ["c06", "c12"]}
+{"id": "HAL", "type": "ORGANIZATION", "name": "Halcyon Trust", "aliases": [], "documents": ["c11", "c12", "c13", "c16"]}
+{"id": "KC", "type": "ORGANIZATION", "name": "Kestle Creamery", "aliases": [], "documents": ["c10", "c14"]}
+{"id": "MFA", "type": "ORGANIZATION", "name": "Marram Food Alliance", "aliases": [], "documents": ["c10"]}
+{"id": "NMB", "type": "ORGANIZATION", "name": "National Milk Board", "aliases": [], "documents": ["c10"]}
+{"id": "MCC", "type": "ORGANIZATION", "name": "Marram County Council", "aliases": [], "documents": ["c11", "c12", "c14", "c16"]}
+{"id": "VR", "type": "ORGANIZATION", "name": "Vesper Rail", "aliases": [], "documents": ["c07", "c11", "c13", "c14", "c15"]}
+{"id": "PLS", "type": "ORGANIZATION", "name": "Pellbridge Library Service", "aliases": [], "documents": ["c11", "c16"]}
+{"id": "RWS", "type": "ORGANIZATION", "name": "Railwise Systems", "aliases": [], "documents": ["c13", "c16"]}
+{"id": "PAL", "type": "ORGANIZATION", "name": "Port of Aldersea", "aliases": [], "documents": ["c13"]}
+{"id": "UAL", "type": "ORGANIZATION", "name": "University of Aldersea", "aliases": [], "documents": ["c14"]}
+{"id": "SKW", "type": "ORGANIZATION", "name": "Skarholt Wagon", "aliases": [], "documents": ["c15"]}
+{"id": "NGM", "type": "ORGANIZATION", "name": "Northgate Mobility", "aliases": [], "documents": ["c15"]}
+{"id": "MGC", "type": "ORGANIZATION", "name": "Marram Growers' Circle", "aliases": [], "documents": ["c01"]}
+{"id": "CCR", "type": "ORGANIZATION", "name": "Coppice Court residents' association", "aliases": ["Coppice Court"], "documents": ["c04"]}
+{"id": "MIN", "type": "ORGANIZATION", "name": "Ministry", "aliases": [], "documents": ["c15"]}
+{"id": "PCO", "type": "ORGANIZATION", "name": "Pellbridge Courier", "aliases": [], "documents": ["c13"]}
+{"id": "CSB", "type": "ORGANIZATION", "name": "Cooper Street branch", "aliases": ["Cooper Street"], "documents": ["c16"]}
+{"id": "PB", "type": "LOCATION", "name": "Pellbridge Baths", "aliases": [], "documents": ["c08"]}
+{"id": "HT", "type": "WORK", "name": "The Handy Tenant", "aliases": [], "documents": ["c02"]}
+{"id": "ALMK", "type": "WORK", "name": "Marram County Almanack", "aliases": [], "documents": ["c10"]}
+{"id": "SO", "type": "PERSON", "name": "Saskia Oduya", "aliases": ["Oduya"], "documents": ["c09", "c11", "c12"]}
+{"id": "TQ", "type": "PERSON", "name": "Teodor Quill", "aliases": ["Quill"], "documents": ["c09"]}
+{"id": "RL", "type": "PERSON", "name": "Rafferty Lund", "aliases": ["Lund"], "documents": ["c09"]}
+{"id": "WT", "type": "PERSON", "name": "Winifred Tak", "aliases": ["Tak"], "documents": ["c09", "c12", "c16"]}
+{"id": "JM", "type": "PERSON", "name": "Jolyon Mbeki", "aliases": ["Mbeki"], "documents": ["c09"]}
+{"id": "DAW", "type": "PERSON", "name": "Delia Anstruther-Webb", "aliases": ["Anstruther-Webb"], "documents": ["c09"]}
+{"id": "BK", "type": "PERSON", "name": "Bettina Krol", "aliases": ["Krol"], "documents": ["c05"]}
+{"id": "HP", "type": "PERSON", "name": "Hamish Petrakis", "aliases": ["Petrakis"], "documents": ["c05"]}
+{"id": "JA", "type": "PERSON", "name": "Jonty Abasolo", "aliases": ["Abasolo"], "documents": ["c04"]}
+{"id": "OB", "type": "PERSON", "name": "Odalys Brenner", "aliases": ["Brenner"], "documents": ["c10", "c12"]}
+{"id": "GM", "type": "PERSON", "name": "Gregor Maddern", "aliases": ["Maddern"], "documents": ["c10"]}
+{"id": "CR", "type": "PERSON", "name": "Caspian Rowe", "aliases": ["Rowe", "Mr Rowe"], "documents": ["c10", "c11"]}
+{"id": "LM", "type": "PERSON", "name": "Leontyne Marsh", "aliases": ["Marsh", "Ms Marsh"], "documents": ["c11"]}
+{"id": "AS", "type": "PERSON", "name": "Aurelio Stannard", "aliases": ["Stannard", "Mr Stannard"], "documents": ["c11"]}
+{"id": "IV", "type": "PERSON", "name": "Imogen Vasko", "aliases": ["Vasko", "Ms Vasko", "Imogen"], "documents": ["c11", "c15"]}
+{"id": "PL", "type": "PERSON", "name": "Perpetua Lyle", "aliases": ["Lyle", "Ms Lyle"], "documents": ["c11", "c16"]}
+{"id": "TW", "type": "PERSON", "name": "Tobiah Wynn", "aliases": ["Wynn"], "documents": ["c11"]}
+{"id": "DR", "type": "PERSON", "name": "Dagny Rasmussen", "aliases": ["Rasmussen"], "documents": ["c12"]}
+{"id": "NB", "type": "PERSON", "name": "Nkechi Barraclough", "aliases": ["Barraclough", "Nkechi"], "documents": ["c12", "c13", "c14"]}
+{"id": "EP", "type": "PERSON", "name": "Evander Pross", "aliases": ["Pross"], "documents": ["c12"]}
+{"id": "MS", "type": "PERSON", "name": "Marguerite Sowande", "aliases": ["Sowande"], "documents": ["c12"]}
+{"id": "IH", "type": "PERSON", "name": "Ingram Holloway", "aliases": [], "documents": ["c12"]}
+{"id": "CY", "type": "PERSON", "name": "Cressida Yarrow", "aliases": ["Yarrow"], "documents": ["c12"]}
+{"id": "BA", "type": "PERSON", "name": "Benedikta Arkwright", "aliases": ["Arkwright"], "documents": ["c12"]}
+{"id": "OT", "type": "PERSON", "name": "Osric Tennant", "aliases": ["Tennant"], "documents": ["c13"]}
+{"id": "LF", "type": "PERSON", "name": "Linus Fairweather", "aliases": ["Fairweather", "Linus"], "documents": ["c13", "c14"]}
+{"id": "YB", "type": "PERSON", "name": "Yolanda Brisbane-Achebe", "aliases": ["Brisbane-Achebe", "Yolanda"], "documents": ["c14"]}
+{"id": "CA", "type": "PERSON", "name": "Cornelius Adebayo", "aliases": ["Adebayo"], "documents": ["c15"]}
+{"id": "LO", "type": "PERSON", "name": "Lysander Okafor-Bell", "aliases": ["Okafor-Bell", "Lysander"], "documents": ["c15"]}
+{"id": "EW", "type": "PERSON", "name": "Ezra Whitlock", "aliases": ["Whitlock"], "documents": ["c16"]}
+{"id": "tFE", "type": "PERSON", "name": "Ms Ferreday", "aliases": ["Ferreday"], "documents": ["c08"]}
+{"id": "tOS", "type": "PERSON", "name": "Mr Osei-Lamb", "aliases": ["Osei-Lamb"], "documents": ["c08"]}
+{"id": "tVA", "type": "PERSON", "name": "Dr Vantongeren", "aliases": ["Vantongeren"], "documents": ["c08"]}
+{"id": "tDE", "type": "PERSON", "name": "Mme Delacourt", "aliases": ["Delacourt"], "documents": ["c08"]}
+{"id": "tTU", "type": "PERSON", "name": "Mr Tunnicliffe", "aliases": ["Tunnicliffe"], "documents": ["c08"]}
+{"id": "tRO", "type": "PERSON", "name": "Ms Rowntree-Adeola", "aliases": ["Rowntree-Adeola"], "documents": ["c08"]}
+{"id": "tLI", "type": "PERSON", "name": "Ms Liefting", "aliases": ["Liefting"], "documents": ["c08"]}
+{"id": "tAB", "type": "PERSON", "name": "Mr Abernethy-Sy", "aliases": ["Abernethy-Sy"], "documents": ["c08"]}
+{"id": "tHA", "type": "PERSON", "name": "Mrs Haverkamp", "aliases": ["Haverkamp"], "documents": ["c08"]}
+{"id": "DRY", "type": "PRODUCT", "name": "Dray", "aliases": ["Drays", "Dray cargo bicycles"], "documents": ["c05", "c09", "c10", "c12"]}
+{"id": "DRM", "type": "PRODUCT", "name": "Dray Mini", "aliases": [], "documents": ["c09"]}
+{"id": "HOP", "type": "PRODUCT", "name": "Hopper", "aliases": [], "documents": ["c09"]}
+{"id": "OX", "type": "PRODUCT", "name": "Ox", "aliases": [], "documents": ["c09"]}
+{"id": "HB", "type": "PRODUCT", "name": "Hollow Blue", "aliases": [], "documents": ["c10"]}
+{"id": "MG", "type": "PRODUCT", "name": "Marram Gold", "aliases": [], "documents": ["c10"]}
+{"id": "OAT", "type": "PRODUCT", "name": "Oatmoon", "aliases": [], "documents": ["c10"]}
+{"id": "MIL", "type": "PRODUCT", "name": "Milkround", "aliases": [], "documents": ["c10", "c13"]}
+{"id": "SBX", "type": "PRODUCT", "name": "Signalbox", "aliases": [], "documents": ["c12", "c13", "c14"]}
+{"id": "SB4", "type": "PRODUCT", "name": "Signalbox 4", "aliases": [], "documents": ["c13", "c14"]}
+{"id": "SB3", "type": "PRODUCT", "name": "Signalbox 3", "aliases": [], "documents": ["c14"]}
+{"id": "SB2", "type": "PRODUCT", "name": "Signalbox 2", "aliases": [], "documents": ["c14"]}
+{"id": "FLI", "type": "PRODUCT", "name": "Flint", "aliases": [], "documents": ["c13"]}
+{"id": "JUN", "type": "PRODUCT", "name": "Junction", "aliases": [], "documents": ["c13"]}
+{"id": "TAL", "type": "PRODUCT", "name": "Tally", "aliases": [], "documents": ["c11"]}
+{"id": "WHI", "type": "PRODUCT", "name": "Whistle", "aliases": [], "documents": ["c14"]}
+{"id": "LAR", "type": "PRODUCT", "name": "Larder", "aliases": [], "documents": ["c14"]}
+{"id": "PLU", "type": "PRODUCT", "name": "Plumline", "aliases": [], "documents": ["c15"]}
+{"id": "CF", "type": "PRODUCT", "name": "CardFile", "aliases": [], "documents": ["c16"]}
+{"id": "SHM", "type": "PRODUCT", "name": "Shelfmark", "aliases": [], "documents": ["c16"]}
+{"id": "BRI", "type": "PRODUCT", "name": "Brisling 140", "aliases": ["Brisling"], "documents": ["c06", "c12"]}
+{"id": "BLU", "type": "PRODUCT", "name": "Bluebell", "aliases": [], "documents": ["c16"]}
+{"id": "GWL", "type": "PROJECT", "name": "Greenway Link", "aliases": [], "documents": ["c11", "c12"]}
+{"id": "ORL", "type": "PROJECT", "name": "Orchard Line", "aliases": [], "documents": ["c11", "c15"]}
+{"id": "THI", "type": "PROJECT", "name": "Project Thimble", "aliases": [], "documents": ["c13", "c16"]}
+{"id": "WB", "type": "PROJECT", "name": "Wend bridge", "aliases": [], "documents": ["c11"]}
+{"id": "pPB", "type": "LOCATION", "name": "Pellbridge", "aliases": [], "documents": ["c09", "c10", "c11", "c12", "c13", "c14", "c16"]}
+{"id": "pTW", "type": "LOCATION", "name": "Thornwick", "aliases": [], "documents": ["c07", "c09", "c10", "c11", "c12", "c13", "c15"]}
+{"id": "pSH", "type": "LOCATION", "name": "Sallow Hythe", "aliases": [], "documents": ["c10", "c11", "c12"]}
+{"id": "pNC", "type": "LOCATION", "name": "Nether Coombe", "aliases": [], "documents": ["c10", "c11", "c12", "c15", "c16"]}
+{"id": "pMA", "type": "LOCATION", "name": "Marram", "aliases": [], "documents": ["c10"]}
+{"id": "pTR", "type": "LOCATION", "name": "Tanner's Row", "aliases": [], "documents": ["c09"]}
+{"id": "pSS", "type": "LOCATION", "name": "Station Square", "aliases": [], "documents": ["c07", "c15"]}
+{"id": "pWE", "type": "LOCATION", "name": "Wend", "aliases": [], "documents": ["c11"]}
+{"id": "cMA", "type": "CONCEPT", "name": "Maize", "aliases": [], "documents": ["c01"]}
+{"id": "cON", "type": "CONCEPT", "name": "Onions", "aliases": [], "documents": ["c01"]}
+{"id": "cCH", "type": "CONCEPT", "name": "Chickpeas", "aliases": [], "documents": ["c01"]}
+{"id": "cTU", "type": "CONCEPT", "name": "Turmeric", "aliases": [], "documents": ["c01"]}
+{"id": "cPO", "type": "CONCEPT", "name": "Potatoes", "aliases": [], "documents": ["c01"]}
+{"id": "jTA", "type": "CONCEPT", "name": "Dripping tap", "aliases": [], "documents": ["c02"]}
+{"id": "jDO", "type": "CONCEPT", "name": "Sticking door", "aliases": ["door that sticks"], "documents": ["c02"]}
+{"id": "jHO", "type": "CONCEPT", "name": "Hole in plasterboard", "aliases": [], "documents": ["c02"]}
+{"id": "jRA", "type": "CONCEPT", "name": "Cold radiator", "aliases": ["radiator that is cold"], "documents": ["c02"]}
+{"id": "jSI", "type": "CONCEPT", "name": "Blocked sink", "aliases": [], "documents": ["c02"]}
+{"id": "jFL", "type": "CONCEPT", "name": "Squeaking floorboard", "aliases": [], "documents": ["c02"]}
+{"id": "sFR", "type": "CONCEPT", "name": "French", "aliases": [], "documents": ["c08"]}
+{"id": "sSW", "type": "CONCEPT", "name": "Swimming", "aliases": [], "documents": ["c08"]}
+{"id": "sMA", "type": "CONCEPT", "name": "Mathematics", "aliases": [], "documents": ["c08"]}
+{"id": "sAR", "type": "CONCEPT", "name": "Art", "aliases": [], "documents": ["c08"]}
+{"id": "sCH", "type": "CONCEPT", "name": "Chemistry", "aliases": [], "documents": ["c08"]}
+{"id": "sHI", "type": "CONCEPT", "name": "History", "aliases": [], "documents": ["c08"]}
+{"id": "sEN", "type": "CONCEPT", "name": "English", "aliases": [], "documents": ["c08"]}
+{"id": "sGE", "type": "CONCEPT", "name": "Geography", "aliases": [], "documents": ["c08"]}
+{"id": "fE1", "type": "CONCEPT", "name": "E1", "aliases": [], "documents": ["c06"]}
+{"id": "fE2", "type": "CONCEPT", "name": "E2", "aliases": [], "documents": ["c06"]}
+{"id": "fE3", "type": "CONCEPT", "name": "E3", "aliases": [], "documents": ["c06"]}
+{"id": "fE4", "type": "CONCEPT", "name": "E4", "aliases": [], "documents": ["c06"]}
+{"id": "fE5", "type": "CONCEPT", "name": "E5", "aliases": [], "documents": ["c06"]}

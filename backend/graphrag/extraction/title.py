@@ -12,19 +12,19 @@ from functools import lru_cache
 
 from ..models import RawEntity
 
-TYPES = ("ORGANIZATION", "PRODUCT", "PROJECT")
+TYPES = ("ORGANIZATION", "PRODUCT", "PROJECT", "TECHNOLOGY")
 _MAX = 200
 
 # "Acme Annual Report 2023" is about Acme. Any other word after the name may belong to a longer name ("Acme Cloud").
 _DOCUMENT_WORDS = (
     r"(?:overview|architecture|handbook|guide|manual|wiki|faq|onboarding|introduction|summary|brief|briefing|notes|minutes|update|"
     r"status|report|annual|quarterly|monthly|weekly|yearly|employee|staff|company|team|engineering|technical|internal|strategy|"
-    r"policy|policies|plan|specification|spec|documentation|docs|readme|design|deck|presentation|slides|fact|sheet|history|"
+    r"policy|policies|plan|specification|spec|documentation|docs|readme|design|deck|presentation|slides|fact|sheet|history|newsletter|bulletin|magazine|register|agenda|website|home ?page|profile|programme|prospectus|"
     r"q[1-4]|v?\d[\d.]*|at a glance|about us)"
 )
 _TAIL = re.compile(rf"(?:\s+{_DOCUMENT_WORDS})+", re.IGNORECASE)
 _LEAD = re.compile(r"(?:(?:the|about|inside|introducing|welcome to|introduction to|overview of|about the)\s+)?", re.IGNORECASE)
-_BEFORE = re.compile(r"(?:\b(?:of|at)\s+(?:the\s+)?|:\s+|\s[-–—|]\s+)$", re.IGNORECASE)
+_BEFORE = re.compile(r"(?:\b(?:of|at)\s+|:\s+|\s[-–—|]\s+)(?:the\s+)?$", re.IGNORECASE)
 _AFTER = re.compile(r"$|['’]s\b|:\s|\s+[-–—|(]")
 # Written by someone else about the named one: "we" is the writer.
 _OUTSIDER = re.compile(
@@ -51,7 +51,7 @@ def _leads(title: str, name: str) -> bool:
         tail = _TAIL.match(after)
         if not _AFTER.match(after[tail.end() :] if tail else after):
             continue
-        if _LEAD.fullmatch(before) or _BEFORE.search(before) and not after:
+        if _LEAD.fullmatch(before) or _BEFORE.search(before) and (not after or tail and tail.end() == len(after)):
             return True
     return False
 
@@ -94,13 +94,30 @@ def _alone(title: str) -> tuple[str, str] | None:
         for _, z in words:
             name = re.sub(r"(?:['’]s|:)$", "", title[s:z]) if z > s else ""
             if name and not _TAIL.fullmatch(f" {name}") and _leads(title, name):
-                found |= {(e.name, e.type) for e in offline_entities(name).entities if e.name == name and e.type in TYPES}
+                found |= {
+                    (e.name, e.type)
+                    for e in offline_entities(name, name if name.isalpha() else None).entities
+                    if e.name == name and e.type in TYPES
+                }
                 break  # a longer one would only add words such as "Handbook"
     if len(found) != 1:
         return None
     name, type_ = next(iter(found))
     spans = [m.span() for m in re.finditer(re.escape(name), title)]
     return None if any(all(z <= a or b <= s for a, b in spans) for s, z in _names(title)) else (name, type_)
+
+
+_EVENT = re.compile(
+    r"(?:the )?(?P<name>(?:[A-Z0-9][\w'’&-]*|of|for|on|the|and) (?:[\w'’&-]+ )*?(?:Summit|Conference|Festival|Congress|Symposium|Convention|Forum|Fair|Expo|"
+    r"Workshop|Hackathon|Championships?|Tournament|Games|Week)(?: (?:\d{4}|[IVX]+))?)(?=$|[:,–—(-]| [–—-]| (?:programme|program|schedule|agenda)\b)",
+    re.IGNORECASE,
+)
+
+
+def event(title: str | None) -> tuple[str, str] | None:
+    """The event a programme is about: 'Northern Energy Summit 2024', 'Harvest Festival: programme'."""
+    m = _EVENT.match(title) if title else None
+    return (m["name"], "EVENT") if m and m["name"][0].isupper() and not _OUTSIDER.search(title or "") else None
 
 
 def someone_speaks(text: str, at: int) -> bool:

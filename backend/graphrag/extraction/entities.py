@@ -19,6 +19,7 @@ from typing import TYPE_CHECKING, Any
 from .. import nlp, ontology
 from ..models import EntityExtraction, RawAlias, RawEntity
 from ..prompts import load
+from . import patterns, records
 from . import title as titles
 
 if TYPE_CHECKING:
@@ -49,12 +50,12 @@ _NAME_HEADS = {
     LOC: _words(
         "river lake sea ocean gulf bay mountains mountain island islands valley desert peninsula coast street avenue road "
         "boulevard square park forest canal bridge tunnel dam airport harbour harbor port province county district region "
-        "empire kingdom republic territory village town city plaza building tower castle palace strait sound creek cove hill hills falls reef beach"
+        "empire kingdom republic territory village town city plaza building tower castle palace strait sound creek cove hill hills falls reef beach quay wharf dock docks pier moor marsh heath common junction terminal lighthouse marina hall arena stadium pavilion barracks racecourse estuary headland loch fjord canyon plateau highlands lowlands fen fens"
     ),
     EVENT: _words(
         "conference summit forum symposium workshop festival expo exhibition fair war battle siege revolution olympics games "
         "cup championship championships tournament hackathon election uprising rebellion massacre crisis congress convention "
-        "webinar meetup marathon invasion crusade incident disaster"
+        "webinar meetup marathon invasion crusade incident disaster regatta derby gala carnival jamboree biennale triennial parade"
     ),
     WORK: _words(
         "act treaty law bill directive regulation constitution charter declaration report handbook journal manifesto "
@@ -65,10 +66,28 @@ _NAME_HEADS = {
         "service assistant rover spacecraft satellite phone watch browser"
     ),
     TECH: _words("database protocol framework language sdk api algorithm compiler kernel runtime toolkit db"),
-    PROJ: _words("project programme program initiative scheme pilot demonstrator array"),  # incl. named installations
+    PROJ: _words(
+        "project programme program initiative scheme pilot demonstrator array trial extension"
+    ),  # incl. named installations
     CONCEPT: _words("theory theorem principle effect hypothesis paradox model equation equations methodology"),
 }
 _HEAD_TYPE = {w: t for t, ws in _NAME_HEADS.items() for w in ws}
+# Trades that end a company's or a group's name. Unlike "University of ...", no "of" follows them inside the name.
+_TRADES = _words(
+    "instruments foods batteries robotics systems brothers bakery farms theatre orchestra ensemble choir rovers wanderers athletic shipping "
+    "ferries lines cruises freight haulage nursery growers orchards dairy estates infirmary surgery hospice playhouse opera ballet records studios "
+    "builders cycles bikes boats cars tools supplies markets shipyard boatyard brewery distillery gallery archive archives textiles ceramics optics dynamics analytics biosciences sciences genomics "
+    "books press pictures wines spirits cellars winery films games toys tiles glass steel castings mutual llp insurers stores foundry crew rangers engineering construction catering builders"
+)
+_HEAD_TYPE |= {w: ORG for w in _TRADES}
+_SURNAMES = _words(
+    "marsh moor heath hall mills banks hill hills woods brook forest park lake bay castle church guild wells rivers"
+)
+# Words that open an organization's name, often in other languages ("Hospital del Mar", "Studio Kamen").
+_ORG_OPENERS = _words("hospital studio banco banca banque teatro galleria galeria accademia academia museo musée instituto institut istituto universidad "
+                      "università universität université clínica fundación fondazione fondation grupo gruppo groupe atelier maison école escuela casa "
+                      "cooperativa orchestre orquesta")  # fmt: skip
+_FIRM_TAILS = _words("partners sons daughters co company associates brothers")
 _LEGAL = _words("inc inc. ltd ltd. llc llp plc corp corp. corporation gmbh holdings")
 _LOC_PREFIX = _words("lake mount mt mt. cape port fort isle")
 # "X of Y" / "X for Y" is one name when X ends in one of these.
@@ -84,6 +103,8 @@ _NOUNS = {
     ORG: _words(
         "company firm startup start-up retailer manufacturer vendor supplier bank agency nonprofit charity organization "
         "organisation corporation subsidiary publisher university college institute airline insurer consultancy employer "
+        "provider group club band orchestra theatre practice school council studio gallery foundation trust association society charity carrier shipyard "
+        "winery developer builder operator dairy choir federation outfit house insurer lender cooperative newspaper partnership surgery nursery "
         "provider automaker brewery competitor union hospital museum maker regulator ministry department"
     ),
     LOC: _words("city town village country region river lake island mountain state province county district capital suburb port"),
@@ -170,6 +191,7 @@ _NER = {
     "PRODUCT": (PROD, 0.4), "EVENT": (EVENT, 0.6), "WORK_OF_ART": (WORK, 0.45), "LAW": (WORK, 0.6),
 }  # fmt: skip
 
+_EDITION = re.compile(r"(?:Mk|Mark|Version|Phase|Part|Chapter|Series|Type) (?:[IVX]+|\d+)$")
 _ART = r"\s+(?:(?:the|an?|its|our|their|his|her|new|old|older|legacy|existing)\s+)*$"
 
 
@@ -188,22 +210,30 @@ _LEFT = _cues(_ART, [
     (r"\b(?:joined|joined from|works? for|worked for|employed by|acquired|acquired by|bought|bought by|competes? with"
      r"|partner(?:s|ed)? with|subsidiary of|owned by|rival)", ORG, 0.5),
     (r"\bat", ORG, 0.4),
+    (r"\b(?:work(?:s|ed|ing)?|job|post|engineer|manager|director|head|researcher|nurse|teacher|professor|lecturer) at", ORG, 0.55),
+    (r"[,.?!][\"”’] (?:said|says|asked|explained|added)", PER, 0.6),
+    (r"\b(?:interest|stakes?|shares?|holding|shareholding|investment|investor) in", ORG, 0.6),
+    (r"\b(?:joining|moving to|moved to|left|leaving) (?:work for )?", ORG, 0.3),
+    (r"\b(?:director|secretary|board|members?) of", ORG, 0.4),
+    (r"\b(?:work|patch|patches|plugin|support|documentation|licen[cs]e|manual|training|alternative|escalations?) (?:on|for|to)", PROD, 0.45),
+    (r"\b(?:maintainer|developer|product owner|administrator)(?:,| for| of)", PROD, 0.55),
     (r"\b(?:reports? to|(?:led|managed|headed|directed|chaired|written|authored|invented) by|appointed|named|hired|replacing)", PER, 0.35),
     (r"\b(?:led|managed|headed|directed|chaired|run) by", PER, 0.55),
     (r"\b(?:ceo|chief executive|chief executive officer|founder|chairman|chairwoman|chair|president|subsidiary|employees|customers) of", ORG, 0.5),
     (r"\b(?:co-)?founded", ORG, 0.65),
     (r"\b(?:head|chief|boss|founder|leader|director|manager|president|ceo|cto|cfo|author|colleague|wife|husband|brother|sister|daughter|son)s?,?", PER, 0.6),
     (r"\b(?:based|headquartered|located|born|situated|offices?|held) in", LOC, 0.6),
+    (r"\bborn (?:on )?[\w ,]{4,20} in", LOC, 0.7),
     (r"\bcapital of", LOC, 0.5),
     (r"\b(?:near|across|throughout)", LOC, 0.35),
-    (r"\bin", LOC, 0.15),
+    (r"(?:^|[a-z,] )in", LOC, 0.3),
     (r"\b(?:develops|maintains|manufactures|operates)", PROD, 0.5),
     (r"\b(?:attended|(?:spoke|presented|speaking|keynote)(?: [^.;\n]{1,30})? at)", EVENT, 0.35),
     (r"\b(?:wrote|published|authored|co-authored)", WORK, 0.65),
 ])  # fmt: skip
 _RIGHT = _cues("", [
     (r"\s+(?:was born|wrote|resigned|joined|argued|studied|graduated|married|died|retired)\b", PER, 0.4),
-    (r"\s+(?:explained|said|told)\b", PER, 0.25),
+    (r"\s+(?:explained|said|says|told|asked|noted|added|replied|recalled|wondered)\b", PER, 0.35),
     (r"\s+(?:acquired|bought|sells|appointed|employs|hired|announced|competes|partnered|merged)\b", ORG, 0.45),
     (r"['’]s (?:revenue|profits?|shares|ceo|cto|headquarters|board|staff|customers|employees|chief)\b", ORG, 0.45),
     (r"\s+(?:was|were|has been|have been|is being) (?:acquired|bought|founded|co-founded|taken over)\b", ORG, 0.65),
@@ -215,6 +245,7 @@ _RIGHT = _cues("", [
     (r",\s+who\b", PER, 0.5),
     (r",\s+\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b", LOC, 0.6),
     (r",\s+(?:aged\s+)?[1-9]\d,", PER, 0.7),
+    (r",\s+(?:where|\d+ (?:miles|kilometres|km)\b)", LOC, 0.5),
     (r"\s+(?:co-)?founded\b", PER, 0.65),
     (r"(?:\s+(?:also|now|currently|still))*\s+(?:operates|employs|manufactures|designs|builds|develops|owns|funds|recruits|sponsors)\b", ORG, 0.55),
     (r",\s+which\s+(?:\w+\s+)?(?:operates|manufactures|designs|builds|makes|develops|owns|funds|sells|employs)\b", ORG, 0.5),
@@ -223,20 +254,24 @@ _RIGHT = _cues("", [
 _HEADER_TYPES = {
     PER: "owner lead manager author ceo cto cfo contact director founder engineer speaker assignee reviewer chair president",
     ORG: "company organization organisation vendor client customer department team supplier partner employer organizer organiser "
-    "agency publisher manufacturer sponsor subsidiary",
+    "agency publisher manufacturer sponsor subsidiary operator organizer organiser contractor club school hospital institution developer maker",
     LOC: "location city country headquarters hq site office region venue state birthplace",
     PROJ: "project programme program initiative",
-    PROD: "product application app system platform tool service",
+    PROD: "product application app system platform tool service model equipment device software package module requires",
     TECH: "database framework language protocol technology technologies stack library datastore languages databases",
     EVENT: "event conference",
     WORK: "book paper publication",
 }  # fmt: skip
 _HEADER_TYPE = {w: t for t, ws in _HEADER_TYPES.items() for w in ws.split()}
-_HEADER_CELL = re.compile(r"(?:^|(?<=[;|\n]))[ \t]*(?:[-*•]\s+)?([A-Za-z][\w /-]{0,30}?)[ \t]*:[ \t]+([^;|\n]+)", re.M)
+_HEADER_CELL = re.compile(
+    r"(?:^|(?<=[;|\n]))[ \t]*(?:[-*•]\s+)?(?:[\w-]+(?:\.[\w-]+)*\[\d+\]\.)?([A-Za-z][\w /-]{0,30}?)(?:\[\d+\])?[ \t]*:[ \t]+([^;|\n]+)",
+    re.M,
+)
 
 _QUOTED = re.compile(r"[\"“]([^\"“”\n]{2,120})[\"”]")
 _EMPHASISED = re.compile(r"(?<=[a-z,] )([*_])(?=[A-Z])(?P<title>[^*_\n]{2,80})\1(?![*\w])")  # "her book *The Long Winter*"
-_TITLE_SMALL = _words("a an the of on in and or for to with from by at as is vs")
+_TITLE_SMALL = _words("a an the of on in and or for to with from by at as is vs under over into about without through between")
+_WORKS = _NOUNS[WORK]
 _SPOKEN = _words("we i you are is was it's don't")
 _WORK_BEFORE = re.compile(
     r"\b(?:book|novel|paper|article|essay|poem|play|film|song|album|report|titled|entitled|called|wrote|published)[\s,]*$", re.I
@@ -300,10 +335,18 @@ def _runs(doc: Doc, blocked: list[tuple[int, int]]) -> list[_Span]:
         if tok.lower_ in _MONTHS and i + 1 < n and doc[i + 1].is_digit:  # "6 June 2024 Jane Porter, chief executive"
             i += 2
             continue
+        if (
+            tok.lower_ in _MONTHS and i and doc[i - 1].is_digit or _EDITION.match(doc[i : i + 2].text)
+        ):  # "On 21 August Acme ...", "Mk II"
+            i += 1 if tok.lower_ in _MONTHS else 2
+            continue
         # All-caps words look the same everywhere, so a sentence-initial acronym is still evidence of a name.
         initial = _at_start(tok) and not _ACRONYM.match(tok.text)
         # A capitalised function word inside a sentence starts a title ("published On the ...").
         title = not initial and tok.lower_ in _TITLE_SMALL and doc[i - 1].lower_ in {"wrote", "published", "authored", "read"}
+        title = title or i > 0 and doc[i - 1].lower_ in _WORKS  # "her paper Yield under Uncertain Inflow"
+        # "known for The Long Winter": nothing but a title keeps its article capitalised
+        title = title or not initial and tok.text == "The" and i + 1 < n and _is_cap(doc[i + 1]) and not doc[i - 1].is_title
         names_region = tok.lower_ in _COMPASS and i + 1 < n and _is_cap(doc[i + 1])
         # "the Open Grid Foundation": an ordinary adjective can begin a name, but not where any word is capitalised.
         begins_name = not initial and tok.pos_ in {"PROPN", "ADJ"} and i + 1 < n and _is_cap(doc[i + 1]) and not tok.is_stop
@@ -313,7 +356,7 @@ def _runs(doc: Doc, blocked: list[tuple[int, int]]) -> list[_Span]:
         if initial and tok.tag_ == "VBZ" and i + 1 < n and _is_cap(doc[i + 1]):  # the bullet "Uses Kafka"
             i += 1
             continue
-        project = tok.lower_ == "project" and i + 1 < n and _is_cap(doc[i + 1])
+        project = tok.lower_ in {"project", "storm", "hurricane", "operation"} and i + 1 < n and _is_cap(doc[i + 1])
         if (
             initial
             and not project
@@ -335,16 +378,25 @@ def _runs(doc: Doc, blocked: list[tuple[int, int]]) -> list[_Span]:
             if _is_model_number(doc, i, j):
                 j += 1
                 break
+            if re.fullmatch(r"(?:19|20)\d\d", t.text) and doc[j - 1].lower_ in _NAME_HEADS[EVENT] and j > i + 1:
+                j += 1  # "Harvest Festival 2024"
+                break
             if t.is_digit and ent_of.get(j) is not None and ent_of.get(j) == ent_of.get(j - 1) and t.ent_type_ in _NER:
                 j += 1  # "Windows 11"
                 continue
             if title and t.lower_ in _TITLE_SMALL:
                 while k < n and doc[k].lower_ in _TITLE_SMALL:
                     k += 1
+                if k < n and (doc[k].lower_ in _MONTHS_DAYS or t.lower_ in {"with", "by"} and doc[k].ent_type_ == "PERSON"):
+                    break
             elif t.lower_ in {"of", "for"}:
-                covered = ent_of.get(j) is not None and ent_of.get(j) == ent_of.get(j - 1)
-                if any(x.lower_ in _OF_HEADS for x in doc[i:j]) or covered:
+                covered = ent_of.get(j) is not None and ent_of.get(j) == ent_of.get(j - 1) and j - i == 1
+                wrote = t.lower_ == "of" and i > 0 and doc[i - 1].lower_ in {"wrote", "published", "authored", "read"} | _WORKS
+                if any(x.lower_ in _OF_HEADS for x in doc[i:j]) or covered or wrote:
                     k = j + 2 if j + 1 < n and doc[j + 1].lower_ == "the" else j + 1
+            elif t.lower_ == "and" and j + 1 < n and doc[j + 1].lower_ in _FIRM_TAILS and doc[j + 1].text[0].isupper():
+                j += 2
+                break
             elif t.lower_ == "and":
                 if ent_of.get(j) is not None and ent_of.get(j) == ent_of.get(i) and doc[i].lower_ in _NAME_HEADS[ORG]:
                     k = j + 1
@@ -416,7 +468,11 @@ def _split_titles(doc: Doc, i: int, j: int, initial: bool) -> list[_Span]:
             person_next = low in _PERSON_TITLES or low == "officer"
             start = k + 1
         elif k == start == i and initial and k + 1 < j and low in _NOUN_TYPE and low not in {"project", "programme", "program"}:
-            if doc[k + 1].lower_ not in {"of", "for"} and low not in _LOC_PREFIX and doc[k + 1].lower_ not in _HEAD_TYPE:
+            if (
+                doc[k + 1].lower_ not in {"of", "for"}
+                and low not in _LOC_PREFIX | _ORG_OPENERS
+                and doc[k + 1].lower_ not in _HEAD_TYPE
+            ):
                 noun_next, start = _NOUN_TYPE[low], k + 1
     close(j)
     return spans
@@ -436,6 +492,8 @@ def _name_like(name: str) -> bool:
 
 def _vote_inside(span: _Span, name: str) -> None:
     words = name.lower().split()
+    if len(words) > 2 and re.fullmatch(r"\d{4}|[ivx]+", words[-1]):  # "Harvest Festival 2024"
+        words.pop()
     first, last = words[0], words[-1]
     if _known_tech(name):
         span.vote(TECH, "known-tech", 0.8)
@@ -452,7 +510,11 @@ def _vote_inside(span: _Span, name: str) -> None:
         return
     if first == "project":
         span.vote(PROJ, "project-name", 0.95)
-    elif last in _LEGAL or "&" in words:
+    elif first in _ORG_OPENERS:
+        span.vote(ORG, "head-word", 0.85)
+    elif first in {"storm", "hurricane"}:
+        span.vote(EVENT, "storm-name", 0.9)
+    elif last in _LEGAL or "&" in words or len(words) > 2 and words[-2] == "and" and last in _FIRM_TAILS:
         span.vote(ORG, "legal-suffix", 0.9)
     elif first in _LOC_PREFIX and (len(words) == 2 or last not in _HEAD_TYPE):
         span.vote(LOC, "head-word", 0.8)
@@ -461,8 +523,11 @@ def _vote_inside(span: _Span, name: str) -> None:
         head = words[link - 1] if link else last
         if head == "city" and link:
             span.vote(ORG, "head-word", 0.65)
+        elif head.endswith("works") and len(head) > 6:  # "Glassworks"
+            span.vote(ORG, "head-word", 0.7)
         elif head in _HEAD_TYPE:
-            span.vote(_HEAD_TYPE[head], "head-word", 0.85)
+            person = head in _SURNAMES and len(words) == 2 and (nlp.given_name_score(name.split()[0]) or 0.0) >= 0.4
+            span.vote(PER if person else _HEAD_TYPE[head], "given-name" if person else "head-word", 0.6 if person else 0.85)
         elif head.endswith("s") and not head.endswith("ss") and not name.isupper() and not _name_like(name):
             span.vote(ORG, "plural-head", 0.55)  # "Calder Instruments", "Norvik Foods"
         elif len(words) <= 3 and all(w.replace("-", "").isalpha() for w in words):
@@ -479,7 +544,9 @@ def _vote_around(span: _Span, text: str) -> None:
         if pattern.search(left):
             span.vote(type_, "left-context", weight)
     for pattern, type_, weight in _RIGHT:
-        if pattern.match(right):
+        if type_ == PROD and left.endswith((" in ", " near ")):  # "our brewery in X uses ..."
+            continue
+        if pattern.match(right) and not (type_ == PER and weight <= 0.4 and _unlike_person(text[span.start : span.end])):
             span.vote(type_, "right-context", weight)
     # "a protocol called X"
     if (m := re.search(r"\b([a-z-]+),? (?:called|named|dubbed) (?:the )?$", left)) and m[1] in _NOUN_TYPE | dict.fromkeys(
@@ -491,6 +558,12 @@ def _vote_around(span: _Span, text: str) -> None:
             span.vote(_NOUN_TYPE[noun], "called", 0.7)
     elif (m := re.search(r"\b([a-z-]+?)s? (?:is|was|are|were) (?:the )?$", left)) and m[1] in _NOUN_TYPE:  # "the tool is X"
         span.vote(_NOUN_TYPE[m[1]], "definition", 0.7)
+    # "a single product line, the X"
+    if (m := re.search(r"\b([a-z-]+?)(?: line| range| family)?, (?:the )?$", left)) and (
+        m[1] in _NOUN_TYPE or m[1].removesuffix("s") in _NOUN_TYPE
+    ):
+        if right[:1] in {",", "."} or left.endswith("the ") or " and " in right[:20]:
+            span.vote(_NOUN_TYPE.get(m[1]) or _NOUN_TYPE[m[1].removesuffix("s")], "apposition", 0.6)
     # "startup X", "the database X"
     if (m := re.search(r"\b([a-z][a-z-]+) $", left)) and m[1] in _NOUN_TYPE:
         span.vote(_NOUN_TYPE[m[1]], "noun-before", 0.75)
@@ -522,6 +595,10 @@ def _vote_around(span: _Span, text: str) -> None:
                 break
             if word in _STOP_BETWEEN or word in {",", "."}:
                 break
+    if (m := re.match(r", (?:an?|the) (?:[a-z-]+ ){0,2}?([a-z-]+)(?=[,.;)]| (?:at|of|who|from|in|by|with)\b)", right)) and (
+        m[1] not in _NOUN_TYPE and (patterns.PROFESSION.fullmatch(m[1]) or patterns.NOUNS.get(m[1], [("",)])[0][0] == "WORKS_FOR")
+    ):
+        span.vote(PER, "definition", 0.7)  # "X, a statistician"
     if (m := re.match(r", (?:(?:the|an?|our|its|former|senior|then) )*([A-Za-z-]+)", right)) and m[1].lower() in _TITLES:
         span.vote(PER, "title-after", 0.7)
 
@@ -535,6 +612,116 @@ def _unlike_person(name: str) -> bool:
     return len(words) > 1 and bool(scores) and max(scores) < 0.2
 
 
+def _supported(word: str, type_: str) -> bool:
+    """Whether the word itself looks like a person or a place. Of one unfamiliar word the NER model only guesses the type."""
+    score = nlp.given_name_score(word) if type_ is PER else nlp.place_score(word)
+    return score is not None and score >= (0.3 if type_ is PER or word.isupper() else 0.2)
+
+
+# What the grammar around a name says about its type: verbs by the kind of subject or object they take.
+_SUBJECT_OF = {
+    PER: _words("explain add laugh smile grin nod shrug think believe feel remember recall marry study graduate resign retire walk speak talk sing ask "
+                "chair teach coach grow argue lecture paint swim raise wish prefer"),
+    ORG: _words("acquire buy purchase employ hire appoint recruit announce manufacture own operate sponsor fund host offer deliver agree confirm "
+                "decline issue oversee regulate make sell invest merge lease build develop organise organize publish supply receive charge owe run "
+                "plan partner collaborate compete commission award"),
+    PROD: _words("crash boot store crawl measure weigh cost handle support replace comprise calculate compute render forecast simulate read hover float"),
+}  # fmt: skip
+_PASSIVE_OF = {
+    PROD: _words("release launch sell deploy install develop design build supersede use test upgrade discontinue manufacture assemble invent "
+                 "ship maintain switch retire patch configure"),
+    ORG: _words("found establish acquire incorporate buy merge dissolve"),
+    PER: _words("appoint hire elect bear promote succeed interview survive"),
+    EVENT: _words("hold organise organize postpone cancel"),
+}  # fmt: skip
+_OBJECT_OF = {
+    PROD: _words("use install deploy develop design build maintain release launch sell operate test trial upgrade replace adopt run configure ship "
+                 "manufacture introduce unveil invent buy"),
+    ORG: _words("join leave acquire found"), PER: _words("hire appoint interview ask tell marry thank succeed meet"),
+    EVENT: _words("attend"), WORK: _words("write publish"), LOC: _words("visit reach"),
+}  # fmt: skip
+_OF = {
+    PROD: _words("version copy release user developer maintainer instance prototype rollout deployment installation trial maker"),
+    PER: _words("widow daughter son wife husband colleague"), LOC: _words("town city village port north south east west coast outskirts harbour"),
+}  # fmt: skip
+_THINGS = _words("unit units rack racks server servers licence licences license licenses user users forecast forecasts controller controllers machine "
+                 "machines turbine turbines robot robots module modules install installation plugin patch patches release interface kit kits handset "
+                 "handsets buses scanner scanners sensor sensors software app system systems software engine platform cell cells model models")  # fmt: skip
+_AREAS = _words("substation residents harbour station office factory plant road bypass council branch depot school hospital festival site sites "
+                "campus coast airport docks community market studio laboratory warehouse clinic suburb hills waterfront")  # fmt: skip
+
+
+def _vote_grammar(doc: Doc, spans: list[_Span]) -> None:
+    by_start = {t.idx: t for t in doc}
+    for s in spans:
+        if s.best()[1] >= 0.7 or (first := by_start.get(s.start)) is None:
+            continue
+        tokens = [first]
+        while tokens[-1].i + 1 < len(doc) and doc[tokens[-1].i + 1].idx < s.end:
+            tokens.append(doc[tokens[-1].i + 1])
+        top = next((t for t in tokens if not (tokens[0].i <= t.head.i <= tokens[-1].i) or t.head.i == t.i), tokens[-1])
+        for _ in range(3):  # "Atlas and Helios"
+            if top.dep_ != "conj":
+                break
+            top = top.head
+        dep, head = top.dep_, top.head
+        single = len(tokens) == 1
+        table: dict[str, frozenset[str]] = {}
+        word = head.lemma_.lower()
+        if dep == "nsubj":
+            table = _SUBJECT_OF
+        elif dep == "nsubjpass":
+            table = _PASSIVE_OF
+        elif dep == "dobj":
+            table = _OBJECT_OF
+        elif dep == "pobj" and head.lower_ == "of":
+            table, word = _OF, head.head.lemma_.lower()
+        name = doc.text[s.start : s.end]
+        if name.isupper() and table is _SUBJECT_OF and word in _SUBJECT_OF[PER] | _SUBJECT_OF[ORG]:
+            s.vote(ORG, "grammar", 0.45)  # initials act as an organization
+        for type_, verbs in table.items():
+            if (
+                word in verbs
+                and not ((PROD, "model-number") in s.votes and type_ is not PROD)
+                and not (type_ is PER and (name.isupper() or _unlike_person(name) or not single and not _name_like(name)))
+            ):
+                s.vote(type_, "grammar", 0.45 if type_ is not PROD or not single else 0.5)
+        if single and first.i and doc[first.i - 1].lower_ == "at" and nlp.given_name_score(name) is None:
+            s.vote(LOC, "one-word", 0.42)  # "at Brannick": unlike "at Google", nothing says that this is an organization
+        if dep in ("compound", "nmod", "amod") or tokens[-1].i + 1 < len(doc) and not table:
+            following = doc[tokens[-1].i + 1].lower_ if tokens[-1].i + 1 < len(doc) else ""
+            if following in _THINGS:
+                s.vote(PROD, "grammar", 0.55)
+            elif following in _AREAS and single:
+                s.vote(LOC, "grammar", 0.45)
+        before = doc[first.i - 1] if first.i else None
+        inside = not s.initial and before is not None and (before.is_lower or before.text in {",", "("})
+        if single and inside and s.best()[1] < 0.3 and not name.isupper() and nlp.given_name_score(name) is None:
+            # one invented word with nothing to go by: a place after a preposition of place, else a thing
+            place = before.lower_ in {"in", "near", "at", "from", "to", "across", "off"}
+            s.vote(LOC if place else PROD, "one-word", 0.35 if place else 0.3)
+        elif not single and (inside or top.dep_ in ("nsubj", "nsubjpass")) and s.best()[1] < 0.3 and not _name_like(name):
+            s.vote(ORG, "two-words", 0.3)
+
+
+def _vote_pairs(spans: list[_Span], text: str) -> None:
+    """'Mira Okafor of Acme', 'Mira Okafor (Acme)'."""
+    for a, b in zip(spans, spans[1:], strict=False):
+        between = text[a.end : b.start]
+        if (
+            between in (" of ", " (")
+            and b.votes.get((ORG, "head-word"))
+            and _name_like(text[a.start : a.end])
+            and " " in text[a.start : a.end]
+        ):
+            a.vote(PER, "before-organization", 0.5)
+        if between == " of " and text[a.start : a.end].split()[-1].lower() in _TRADES:  # "Calder Instruments of Lower Marsh"
+            b.vote(LOC, "after-organization", 0.5)
+        if a.best()[0] == PER or a.votes.get((PER, "ner"), 0) >= 0.5:
+            if between in (" of ", " at ", " (") and b.best()[0] != PER:
+                b.vote(ORG, "after-person", 0.5)
+
+
 def _vote_ner(doc: Doc, spans: list[_Span]) -> None:
     for ent in doc.ents:
         if ent.label_ not in _NER:
@@ -545,6 +732,12 @@ def _vote_ner(doc: Doc, spans: list[_Span]) -> None:
             weight = 0.35
         if type_ is PER and len(ent) == 1 and re.search(r"\bin $", doc.text[max(0, ent.start_char - 4) : ent.start_char]):
             type_ = LOC  # nobody is "in" a person
+        if len(ent) == 1 and type_ in (PER, LOC) and not _supported(ent.text, type_):
+            weight = 0.2
+        elif len(ent) == 1 and type_ in (WORK, ORG) and nlp.given_name_score(ent.text) is None and not ent.text.isupper():
+            weight = 0.3
+        elif len(ent) > 1 and type_ is LOC and not any((nlp.place_score(t.text) or 0.0) >= 0.2 for t in ent):
+            weight = 0.4
         for s in hit:
             if type_ is PER and _unlike_person(doc.text[s.start : s.end]):  # the NER model calls many invented names people
                 s.vote(ORG, "not-a-person", 0.3)
@@ -557,13 +750,38 @@ def _vote_ner(doc: Doc, spans: list[_Span]) -> None:
 def _headers(text: str) -> tuple[list[_Span], list[tuple[int, int]]]:
     """Typed values of 'Header: value' cells, and the header ranges (which never hold names)."""
     spans, heads = [], []
+    kinds = _record_kinds(text)
     # Table chunks start with a line that only lists the column names (ingestion's format).
     heads += [m.span() for m in re.finditer(r"^Columns: .*$", text, re.M)]
+    for start, type_ in kinds.items():
+        if (
+            type_ == PROD
+            and (m := re.compile(r"[a-z][a-z0-9._-]{2,30}(?=\s*(?:$|[;\n]))", re.M).match(text, start))
+            and m[0] not in _GENERIC
+        ):
+            spans.append(_Span(m.start(), m.end()))  # a service or package written in lower case
+            spans[-1].vote(PROD, "table-header", 0.9)
     for m in _HEADER_CELL.finditer(text):
+        words = m[1].split()
+        if (
+            len(words) > 1 and all(w[0].isupper() for w in words) and words[-1].lower() in _NAME_HEADS[ORG]
+        ):  # "Acme Power Group: our plans"
+            continue
+        if (
+            1 < len(words) < 4
+            and not re.search(r"[;|]", text[m.start() : m.end() + 1])
+            and all(w[0].isupper() for w in words)
+            and _name_like(m[1])
+        ):
+            if words[-1].lower() not in _HEAD_TYPE | _HEADER_TYPE:  # "Mira Okafor: I run Acme", a speaker
+                spans.append(_Span(m.start(1), m.end(1)))
+                spans[-1].vote(PER, "speaker", 0.8)
+                continue
         if re.search(r" (?:at|in|for|with) [A-Z]", m[1]):  # "Project Heron at Porto: twelve sites" is a heading, not a column
             continue
         heads.append((m.start(1), m.end(1)))
         type_ = _HEADER_TYPE.get(re.sub(r"[ _]name$", "", m[1].lower()).replace("_", " ").split()[-1])
+        type_ = kinds.get(m.start(2), type_)
         if type_ is None or any(s <= m.start(1) < e for s, e in heads[:-1]):
             continue
         for part in re.finditer(r"[^,/]+", m[2]) if "," in m[2] else [re.match(r".*", m[2])]:
@@ -573,9 +791,50 @@ def _headers(text: str) -> tuple[list[_Span], list[tuple[int, int]]]:
             if 0 < len(words) <= 6 and value.lower() not in _GENERIC and all(w[0].isupper() or _CAMEL.match(w) for w in words):
                 start = m.start(2) + part.start() + part[0].index(value)
                 span = _Span(start, start + len(value))
-                span.vote(type_, "table-header", 0.9)
+                span.vote(type_, "table-header", 0.9 if "," not in m[2] or m[1].lower().endswith("s") else 0.5)
                 spans.append(span)
     return spans, heads
+
+
+# What the other columns say about a "name" column.
+_RECORD_TYPES = (
+    (PER, {"role", "job", "job title", "position", "employer", "born", "date of birth", "birthplace", "post"}),
+    (PROD, {"version", "vendor", "licence", "license", "manufacturer", "model"}),
+    (ORG, {"ceo", "chief executive", "headquarters", "founded", "founder", "subsidiary of", "parent", "employees"}),
+)
+
+
+def _record_kinds(text: str) -> dict[int, str]:
+    """Start of a record's name cell -> the type that its other cells give it: 'kind: turbine controller', or a site with a location."""
+    out = {}
+    for record in records.find_records(text)[0]:
+        header, start, _ = record.cells[0]
+        if len(record.cells) == 2 and header in patterns.FACT_HEADERS:  # "Fact: Headquarters; Value: Lisbon"
+            fact = text[start : record.cells[0][2]].lower().split()
+            if fact and fact[-1] in _HEADER_TYPE:
+                out[record.cells[1][1]] = _HEADER_TYPE[fact[-1]]
+            continue
+        cells = {h: text[a:z] for h, a, z in record.cells[1:]}
+        kind = next((cells[h] for h in ("kind", "type", "category", "what it is", "description") if h in cells), "")
+        if (
+            header in {"project", "name", "library", "component"}
+            and {"licence", "license", "version", "first release", "repository", "language", "depends on", "requires", "vendor"}
+            & cells.keys()
+        ):
+            out[start] = PROD
+        elif header in {"name", "full name", "person"} and not kind:
+            by_header = next((t for t, known in _RECORD_TYPES if known & cells.keys()), None)
+            if by_header:
+                out[start] = by_header
+        nouns = [w for w in re.findall(r"[a-z-]+", kind.lower()) if w in _NOUN_TYPE]
+        if nouns and header in {"name", "item", "component", "title", "entity"}:
+            out[start] = _NOUN_TYPE[nouns[-1]]
+        elif (
+            header in {"site", "installation", "facility", "scheme", "development"}
+            and {"location", "place", "town", "region", "area"} & cells.keys()
+        ):
+            out[start] = PROJ
+    return out
 
 
 def _quoted_titles(text: str) -> list[_Span]:
@@ -733,13 +992,29 @@ def offline_entities(text: str, title: str | None = None) -> EntityExtraction:
     for s in spans:
         _vote_inside(s, text[s.start : s.end])
         _vote_around(s, text)
+    _vote_grammar(doc, spans)
+    _vote_pairs(spans, text)
+    for s in spans:
+        if title and s.best()[1] < 0.45 and re.match(rf"{re.escape(text[s.start : s.end])}(?:$|[:,–—-]| [–—-])", title):
+            s.vote(ORG if " " in text[s.start : s.end] else PROD, "title", 0.4)
+    for s in spans:
         if text[s.start : s.end].lower() in _TECH_AMBIGUOUS and (s.best()[0] == TECH or any(_known_tech(t.text) for t in doc)):
             s.vote(TECH, "known-tech", 0.7)
     _extend_units(spans, text)
     _share_lists(spans, text)
     spans = _drop_title_lines(spans, text)
+    nations = {
+        (e.start_char, e.end_char) for e in doc.ents if e.label_ == "NORP" and re.search(r"(?:ian|ean|ish|ese|an|ch|ic)$", e.text)
+    }
+    spans = [s for s in spans if (s.start, s.end) not in nations or s.best()[1] >= 0.6]  # "a Bulgarian architect"
     for s in spans:
-        if s.best()[0] != WORK and (name := titles.trimmed(text[s.start : s.end], title)):
+        if (
+            text[s.end - 1] == "."
+            and not (_LEGAL & {text[s.start : s.end].split()[-1].lower()})
+            and text[s.end - 3 : s.end - 1].islower()
+        ):
+            s.end -= 1
+        if s.best()[0] not in (WORK, EVENT) and (name := titles.trimmed(text[s.start : s.end], title)):
             s.end = s.start + len(name)
     aliases = _find_aliases(spans, text)
     spans.sort(key=lambda s: s.start)
@@ -766,10 +1041,29 @@ def offline_entities(text: str, title: str | None = None) -> EntityExtraction:
             accepted[key] = decision[0]
             entities.append(RawEntity(name=name, type=decision[0], start=first.start, end=first.end, confidence=decision[1]))
     raw_aliases: dict[tuple[str, str], RawAlias] = {}
+    weak = {e.name: e for e in entities if e.confidence < 0.6}
     for a, b, end in aliases:
         name, alias = text[a.start : a.end], text[b.start : b.end]
         if name.casefold() in accepted and alias.casefold() in accepted and name != alias:
             raw_aliases.setdefault((name, alias), RawAlias(name=name, alias=alias, quote=text[a.start : end]))
+    if weak:  # a type that is only a guess gives way to what the sentence's predicate needs
+        from .relations import type_hints
+
+        asked: dict[str, set[str]] = defaultdict(set)
+        for name, type_ in type_hints(text, entities, list(raw_aliases.values()), title):
+            asked[name].add(type_)
+        for name, types in asked.items():
+            type_ = next(iter(types))
+            person = _name_like(name) and " " in name and name.split()[-1].lower() not in _HEAD_TYPE
+            if (
+                name not in weak
+                or len(types) > 1
+                or person != (type_ == PER)
+                and PER in (type_, weak[name].type)
+                and (person or " " in name or name.lower() in _HEAD_TYPE)
+            ):
+                continue
+            weak[name].type = type_  # type: ignore[assignment]
     return EntityExtraction(entities=entities, aliases=list(raw_aliases.values()), extractor="offline")
 
 
@@ -796,8 +1090,8 @@ def _pool(group: list[_Span]) -> Votes:
 
 def _totals(votes: Votes) -> dict[str, float]:
     totals: dict[str, float] = defaultdict(float)
-    for (type_, _), w in votes.items():
-        totals[type_] += w
+    for (type_, rule), w in votes.items():
+        totals[type_] += w * (1.5 if rule in {"head-word", "definition"} else 1)
     return totals
 
 
@@ -820,7 +1114,7 @@ def _inherit_from_full_names(pooled: dict[str, Votes]) -> None:
                 owners[" ".join(words[1:])].add(type_)
     for key, votes in pooled.items():
         if len(types := owners.get(key, set())) == 1:
-            votes[next(iter(types)), "short-form"] = 0.6
+            votes[next(iter(types)), "short-form"] = 0.9 if types == {PER} else 0.6
 
 
 def _unify_aliases(pooled: dict[str, Votes], pairs: Iterable[tuple[str, str]]) -> None:
@@ -837,13 +1131,24 @@ def _decide(name: str, votes: Votes, mid_sentence: bool, proper: bool) -> tuple[
         return None
     if low in _GENERIC or all(w in _MONTHS_DAYS or w in _TITLES or not any(c.isalpha() for c in w) for w in words):
         return None
+    if low in _NAME_HEADS[ORG] and not {rule for _, rule in votes} - {"ner", "grammar", "left-context", "right-context", "list"}:
+        return None  # "the Authority", "the Trust": some organization that this passage does not name
     if not votes:
         # A capitalised multiword phrase is probably a name, but nothing says of what.
         return (CONCEPT, 0.35) if len(words) > 1 and mid_sentence and proper else None
     type_ = _winner(votes)
     totals = _totals(votes)
     strongest = max(w for (t, _), w in votes.items() if t == type_)
-    if len(words) == 1 and not mid_sentence and not proper and {r for _, r in votes} <= {"ner", "noun-after", "right-context"}:
+    if len(words) == 1 and name.isalpha() and not name.isupper() and nlp.given_name_score(name) is None:
+        proper = True  # no ordinary word, so its capital is not only that of a sentence start
+    if (PER, "right-context") in votes and (PER, "ner") in votes:
+        proper = True  # "Okafor said ..."
+    if (
+        len(words) == 1
+        and not mid_sentence
+        and not proper
+        and {r for _, r in votes} <= {"ner", "noun-after", "right-context", "grammar"}
+    ):
         return None  # "Investigation report 12"
     if strongest < 0.3 or len(words) == 1 and not mid_sentence and not proper and strongest < 0.6:
         return None
@@ -916,7 +1221,19 @@ class OfflineEntityExtractor(_Cached):
         from importlib.metadata import version
 
         # Hashing this file means a rule change can never serve stale results.
-        rules = hashlib.sha256(Path(__file__).read_bytes() + Path(titles.__file__).read_bytes()).hexdigest()[:12]
+        rules = hashlib.sha256(
+            b"".join(
+                Path(m).read_bytes()
+                for m in (
+                    __file__,
+                    titles.__file__,
+                    records.__file__,
+                    patterns.__file__,
+                    nlp.__file__,
+                    Path(__file__).with_name("relations.py"),
+                )
+            )
+        ).hexdigest()[:12]
         self.fingerprint = (
             f"offline:{nlp.MODEL}-{version('en-core-web-md')}:spacy-{version('spacy')}:{rules}:ontology-{ontology.VERSION}"
         )

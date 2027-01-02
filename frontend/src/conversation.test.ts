@@ -66,6 +66,12 @@ describe("replies", () => {
 
 describe("understanding", () => {
   const rows = (t: TurnView) => Object.fromEntries(understanding(t));
+  it("shows how a misspelled question was read", () => {
+    const u = { original: "suger", question: "sugar?", corrections: [["suger", "sugar"]] as [string, string][], alternatives: ["cane?"], method: "rules" as const };
+    const t = fromResponse("suger", response({ intent: intent(), understanding: u }), "single-1");
+    expect(searchedFor(t)).toBe("sugar?");
+    expect(rows(t)).toMatchObject({ "Searched for": "sugar?", "Spelling read as": "suger → sugar", "Also searched for": "cane?" });
+  });
   it("lists gate, route, flags, source and rewrite steps", () => {
     const r = rewrite({ standalone: "full", changed: true, method: "focus", carried: ["Ada"], used_facts: ["f"] });
     expect(rows(fromTurn(turn({ standalone: "full", intent: intent({ route: "multi_hop", needs_history: true, temporal: true }), rewrite: r })))).toMatchObject({

@@ -14,7 +14,7 @@ from typing import Any
 
 from . import metrics as m
 from .adapter import Reply, System
-from .corpus_text import GOLD, named_entities, normalise, read_jsonl
+from .corpus_text import gold_rows, named_entities, normalise
 from .intents import NO_ROUTE, _score
 from .scoring import Evidence, average, compare, latency, leaks, score_answer, score_retrieval
 
@@ -99,7 +99,7 @@ def _summary(rows: list[dict[str, float]]) -> dict[str, float]:
 
 
 def run_conversations(system: System, conversations: list[dict[str, Any]]) -> dict[str, Any]:
-    types = {row["id"]: row["type"] for row in read_jsonl(GOLD / "clusters.jsonl")}
+    types = {row["id"]: row["type"] for row in gold_rows("clusters")}
     turns = _turns(conversations)
     asked = [t for t in turns if t["gate"] == "question"]
     scored = [t for t in asked if not t["should_clarify"]]

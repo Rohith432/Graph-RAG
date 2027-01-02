@@ -8,13 +8,15 @@ from typing import Any
 
 from . import metrics as m
 from .adapter import TOP_K, Reply, System
-from .corpus_text import GOLD as GOLD_DIR
-from .corpus_text import documents, normalise, read_jsonl
+from .corpus_text import documents, gold_rows, normalise
 
 ALL_GROUPS = ["default", "restricted"]
 SYMMETRIC = {"PARTNERS_WITH", "COMPETES_WITH"}
-OCR_DOCUMENTS = {doc_id for doc_id, doc in documents().items() if doc["format"] == "scan"}
 KS = (1, 5, 10)
+
+
+def ocr_documents() -> set[str]:
+    return {doc_id for doc_id, doc in documents().items() if doc["format"] == "scan"}
 
 
 # ---------- graph quality ----------
@@ -72,9 +74,9 @@ def _relations(found: list[tuple], gold_rows: list[dict], *, typed: bool) -> tup
 
 def score_graph(system: System, split: str) -> dict[str, Any]:
     gold_entities, gold_relations = defaultdict(list), defaultdict(list)
-    for row in read_jsonl(GOLD_DIR / "entities.jsonl"):
+    for row in gold_rows("entities"):
         gold_entities[row["document"]].append(row)
-    for row in read_jsonl(GOLD_DIR / "relations.jsonl"):
+    for row in gold_rows("relations"):
         gold_relations[row["document"]].append(row)
     chosen = [doc_id for doc_id, doc in documents().items() if doc["split"] == split]
     mentions, assertions, chunks = system.mentions(), system.assertions(ALL_GROUPS), system.chunks()
@@ -162,7 +164,7 @@ class Evidence:
 
     def __init__(self, system: System, questions: list[dict[str, Any]]):
         self.chunks = system.chunks()
-        by_document = defaultdict(list)
+        by_document, scans = defaultdict(list), ocr_documents()
         for chunk_id, (document, _) in self.chunks.items():
             by_document[document].append(chunk_id)
         self.facts: dict[str, dict[str, set[int]]] = {}
@@ -170,7 +172,7 @@ class Evidence:
         for q in questions:
             near = [c for document in {e["document"] for e in q["evidence"]} for c in by_document[document]]
             self.facts[q["id"]] = {
-                c: found for c in near if (found := m.facts_in(*self.chunks[c], q["evidence"], OCR_DOCUMENTS))
+                c: found for c in near if (found := m.facts_in(*self.chunks[c], q["evidence"], scans))
             }  # fmt: skip
             covered = set().union(*self.facts[q["id"]].values())
             self.unmapped += [f"{q['id']}/{fact}" for fact in sorted({e["fact"] for e in q["evidence"]} - covered)]
@@ -221,7 +223,7 @@ def score_answer(q: dict[str, Any], reply: Reply, system: System, evidence: Evid
         return row
     given = "" if answer.abstained else answer.text
     cited = [(system.documents[c.document_id], c.quote) for c in answer.citations if not answer.abstained]
-    score = m.citation_prf(cited, q["evidence"], OCR_DOCUMENTS)
+    score = m.citation_prf(cited, q["evidence"], ocr_documents())
     chunk_facts = set().union(*(evidence.facts[q["id"]].get(c.chunk_id, set()) for c in answer.citations if not answer.abstained))
     row |= {
         "containment": m.answer_containment(given, q["answers"]), "token_f1": m.token_f1(given, q["answers"]),

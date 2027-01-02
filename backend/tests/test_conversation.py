@@ -486,6 +486,52 @@ def test_part_of_an_earlier_name_is_completed():
     assert got.standalone == "Which teams does the Alder Institute for Tides have?"
 
 
+TESSERAE = world(ORGANIZATION="Rowan Mills|Rowan Press|Harbour Trust", PRODUCT="Lathe 5|Quern", PERSON="Ada Birk")
+
+
+@pytest.mark.parametrize(
+    ("asked", "shown", "message", "expected"),
+    [
+        # the count again, as a list
+        ("How many looms does Rowan Mills own?", "Six.", "Which ones?", "Which looms does Rowan Mills own?"),
+        # an answer that names nothing leaves "it" open: the message keeps its words
+        ("What does Rowan Mills sell?", "“Flour, mostly.”", "How is it packed?", "How is it packed? (Rowan Mills)"),
+        # nobody is known, so the earlier question goes along instead of a refusal
+        ("Is there a night shift?", "“Yes.”", "Where did she train?", "Where did she train? (Is there a night shift?)"),
+        # one name is enough for two pronouns
+        ("Tell me about Quern", "Quern is a grinder.", "When did it get its seal?", "When did Quern get its seal?"),
+        # a firm's customers are not a product's customers
+        ("Which engine does Rowan Press use?", "Rowan Press uses Quern.", "Who are its clients?", "Who are Rowan Press' clients?"),
+        # a correction goes into the message that it corrects
+        ("How heavy is it?", "“Forty kilos.”", "Lathe 5 I mean", "How heavy is Lathe 5?"),
+        ("Who runs Rowan Mills?", "Ada Birk runs Rowan Mills.", "Did the trust object?", "Did the Harbour Trust object?"),
+    ],
+)  # fmt: skip
+def test_uncertain_references(asked, shown, message, expected):
+    got = rewriter(TESSERAE).rewrite(message, NEEDS, [turn(1, asked, shown)], [], ANN)
+    assert (got.standalone, got.clarify) == (expected, None)
+
+
+def test_firms_that_share_a_first_word_ask_back_only_when_nothing_settles_it():
+    r = rewriter(TESSERAE)
+    first = r.rewrite("Who runs Rowan?", Intent(), [], [], ANN)
+    assert set(first.options) == {"Rowan Mills", "Rowan Press"}
+    history = [turn(1, "Who runs Rowan?", first.clarify)]
+    assert r.rewrite("the Press", NEEDS, history, [], ANN).standalone == "Who runs Rowan Press?"
+    known = [turn(1, "Where is Rowan Press based?", "Rowan Press is based in Leeds.")]
+    assert r.rewrite("Who runs Rowan?", Intent(), known, [], ANN).standalone == "Who runs Rowan Press?"
+    often = {i: e.model_copy(update={"mention_count": 20 if e.name == "Rowan Mills" else 1}) for i, e in TESSERAE.items()}
+    assert rewriter(often).rewrite("Who runs Rowan?", Intent(), [], [], ANN).clarify is None
+
+
+def test_a_message_that_may_belong_to_the_last_topic_gets_it_as_context():
+    history = [turn(1, "What is Quern for?", "Quern is for grinding.")]
+    said = lambda message: rewriter(TESSERAE).rewrite(message, Intent(), history, [], ANN).standalone  # noqa: E731
+    assert said("How many people are on the team?") == "How many people are on the team? (Quern)"
+    for message in ("What are the main themes?", "Where is Harbour Trust based?", "How do visitors get a refund on tickets?"):
+        assert said(message) == message
+
+
 # ---------- rewriting: rules the cases do not cover ----------
 def test_message_that_needs_no_history_is_returned_as_it_is():
     got = rewriter().rewrite("  When was it founded? ", Intent(), [turn(1, *TW_LEEDS)], [], ANN)
@@ -511,7 +557,7 @@ def test_older_topics_are_reachable_only_within_the_window():
     history += [turn(n, *TW_LEEDS) for n in range(2, 5)]
     assert "Project Marlin" in rewriter().rewrite("When does the project end?", NEEDS, history, [], ANN).standalone
     got = rewriter(history_turns=3).rewrite("When does the project end?", NEEDS, history, [], ANN)
-    assert got.clarify == "Which project do you mean?" and not got.changed
+    assert got.clarify is None and "Marlin" not in got.standalone  # searched with the last topic as context, not refused
 
 
 def test_clarifying_question_names_at_most_three():
@@ -891,4 +937,4 @@ def test_revoked_group_changes_the_next_rewrite(db):
     r = make_rewriter(settings(), None, Graph(default=DEV_WORLD, board=secret), None)
     ask = lambda who: r.rewrite("Who leads that project?", NEEDS, store.turns(who, cid), store.facts(who), who)  # noqa: E731
     assert ask(board).standalone == "Who leads Project Nightfall?"
-    assert ask(ANN).clarify == "Which project do you mean?" and ask(ANN).carried == []
+    assert ask(ANN).standalone == "Who leads that project? (What is the board planning?)" and ask(ANN).carried == []

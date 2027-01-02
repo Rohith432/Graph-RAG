@@ -294,6 +294,76 @@
    "tier": "large",
    "status": "done",
    "tokens_reported": 265223
+  },
+  {
+   "id": "T1-R3",
+   "role": "Second evaluation set, lists evaluation",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 355546
+  },
+  {
+   "id": "E1-R3",
+   "role": "Offline relationship extraction",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 554644
+  },
+  {
+   "id": "L1-R3",
+   "role": "List and count questions",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 458177
+  },
+  {
+   "id": "I1-R3",
+   "role": "Commands, routes and follow-ups",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 441986
+  },
+  {
+   "id": "V1-R3",
+   "role": "Standards checked against official texts",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 150422
+  },
+  {
+   "id": "R9",
+   "role": "Research: query rewriting with models",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 86148
+  },
+  {
+   "id": "R10",
+   "role": "Research: query repair without a model",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 128135
+  },
+  {
+   "id": "R11",
+   "role": "Research: choosing an answer without a model",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 98257
+  },
+  {
+   "id": "R12",
+   "role": "Research report: question rewriting",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 99789
+  },
+  {
+   "id": "T2",
+   "role": "Third evaluation set, messy questions",
+   "tier": "large",
+   "status": "done",
+   "tokens_reported": 175459
   }
  ]
 }

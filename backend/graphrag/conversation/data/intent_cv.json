@@ -1,13 +1,13 @@
 {
- "messages": 912,
- "families": 149,
+ "messages": 1764,
+ "families": 216,
  "repeats": 3,
  "outer_folds": 5,
  "scores": {
   "majority": {
-   "gate_macro_f1": 0.116,
+   "gate_macro_f1": 0.11,
    "gate_f1": {
-    "question": 0.812,
+    "question": 0.772,
     "small_talk": 0.0,
     "app_help": 0.0,
     "remember": 0.0,
@@ -16,9 +16,9 @@
     "feedback": 0.0
    },
    "questions_gated_away": 0.0,
-   "route_macro_f1": 0.194,
+   "route_macro_f1": 0.176,
    "route_f1": {
-    "lookup": 0.775,
+    "lookup": 0.705,
     "multi_hop": 0.0,
     "overview": 0.0,
     "list": 0.0
@@ -29,79 +29,129 @@
     "temporal": 0.0
    }
   },
-  "rules only (written with this data in view)": {
-   "gate_macro_f1": 0.82,
+  "tfidf+minilm alone": {
+   "gate_macro_f1": 0.8,
    "gate_f1": {
-    "question": 0.908,
-    "small_talk": 0.618,
-    "app_help": 0.508,
-    "remember": 0.958,
-    "recall": 0.902,
-    "forget": 1.0,
-    "feedback": 0.847
+    "question": 0.945,
+    "small_talk": 0.787,
+    "app_help": 0.833,
+    "remember": 0.689,
+    "recall": 0.79,
+    "forget": 0.806,
+    "feedback": 0.749
    },
-   "questions_gated_away": 0.0,
-   "route_macro_f1": 0.665,
+   "questions_gated_away": 0.034,
+   "route_macro_f1": 0.748,
    "route_f1": {
-    "lookup": 0.865,
-    "multi_hop": 0.558,
-    "overview": 0.477,
-    "list": 0.758
+    "lookup": 0.822,
+    "multi_hop": 0.703,
+    "overview": 0.778,
+    "list": 0.689
    },
    "flag_f1": {
-    "needs_history": 0.926,
-    "comparison": 1.0,
-    "temporal": 0.99
+    "needs_history": 0.788,
+    "comparison": 0.793,
+    "temporal": 0.608
+   }
+  },
+  "rules + tfidf+minilm": {
+   "gate_macro_f1": 0.781,
+   "gate_f1": {
+    "question": 0.909,
+    "small_talk": 0.684,
+    "app_help": 0.821,
+    "remember": 0.717,
+    "recall": 0.793,
+    "forget": 0.782,
+    "feedback": 0.756
+   },
+   "questions_gated_away": 0.011,
+   "route_macro_f1": 0.82,
+   "route_f1": {
+    "lookup": 0.87,
+    "multi_hop": 0.782,
+    "overview": 0.819,
+    "list": 0.807
+   },
+   "flag_f1": {
+    "needs_history": 0.892,
+    "comparison": 0.878,
+    "temporal": 0.861
    }
   },
   "tfidf-wbc alone": {
-   "gate_macro_f1": 0.619,
+   "gate_macro_f1": 0.715,
    "gate_f1": {
-    "question": 0.926,
-    "small_talk": 0.575,
-    "app_help": 0.717,
-    "remember": 0.59,
-    "recall": 0.387,
-    "forget": 0.545,
-    "feedback": 0.591
+    "question": 0.925,
+    "small_talk": 0.602,
+    "app_help": 0.756,
+    "remember": 0.673,
+    "recall": 0.658,
+    "forget": 0.678,
+    "feedback": 0.712
    },
-   "questions_gated_away": 0.032,
-   "route_macro_f1": 0.662,
+   "questions_gated_away": 0.046,
+   "route_macro_f1": 0.701,
    "route_f1": {
-    "lookup": 0.826,
-    "multi_hop": 0.463,
-    "overview": 0.706,
-    "list": 0.655
+    "lookup": 0.79,
+    "multi_hop": 0.635,
+    "overview": 0.734,
+    "list": 0.644
    },
    "flag_f1": {
-    "needs_history": 0.588,
-    "comparison": 0.565,
-    "temporal": 0.669
+    "needs_history": 0.692,
+    "comparison": 0.666,
+    "temporal": 0.558
    }
   },
   "rules + tfidf-wbc": {
-   "gate_macro_f1": 0.879,
+   "gate_macro_f1": 0.685,
    "gate_f1": {
-    "question": 0.936,
-    "small_talk": 0.768,
-    "app_help": 0.735,
-    "remember": 0.958,
-    "recall": 0.9,
-    "forget": 1.0,
-    "feedback": 0.857
+    "question": 0.877,
+    "small_talk": 0.588,
+    "app_help": 0.729,
+    "remember": 0.626,
+    "recall": 0.694,
+    "forget": 0.626,
+    "feedback": 0.654
    },
-   "questions_gated_away": 0.011,
-   "route_macro_f1": 0.787,
+   "questions_gated_away": 0.014,
+   "route_macro_f1": 0.783,
    "route_f1": {
-    "lookup": 0.889,
-    "multi_hop": 0.657,
+    "lookup": 0.851,
+    "multi_hop": 0.729,
     "overview": 0.761,
-    "list": 0.841
+    "list": 0.792
    },
    "flag_f1": {
-    "needs_history": 0.957,
-    "comparison": 1.0,
-    "temporal": 0.99
+    "needs_history": 0.868,
+    "comparison": 0.878,
+    "temporal": 0.861
+   }
+  },
+  "rules only (written with this data in view)": {
+   "gate_macro_f1": 0.517,
+   "gate_f1": {
+    "question": 0.826,
+    "small_talk": 0.454,
+    "app_help": 0.321,
+    "remember": 0.528,
+    "recall": 0.596,
+    "forget": 0.408,
+    "feedback": 0.484
+   },
+   "questions_gated_away": 0.003,
+   "route_macro_f1": 0.65,
+   "route_f1": {
+    "lookup": 0.809,
+    "multi_hop": 0.609,
+    "overview": 0.477,
+    "list": 0.705
+   },
+   "flag_f1": {
+    "needs_history": 0.842,
+    "comparison": 0.878,
+    "temporal": 0.861
    }
   }
  }

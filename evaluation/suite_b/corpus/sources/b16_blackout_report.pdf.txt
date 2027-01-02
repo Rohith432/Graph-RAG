@@ -1,0 +1,35 @@
+# Loss of electrical power at St Osyth's Hospital on 14 January 2025
+
+Health Estates Inspectorate. Report 7 of 2025. Published on 3 June 2025.
+
+## What happened
+
+At ten past two in the morning of 14 January 2025 a transformer in Mossgate failed and St Osyth's Hospital, Tarrowby, lost its supply from the grid. The hospital's emergency generator started, ran for eleven minutes and stopped. It could not be started again. The building was without power, apart from batteries, until 05:48. We call this event the January blackout.
+
+No patient died or was injured. That was the result of good work and some luck.
+
+## Who did what
+
+Nine people were on dialysis or waiting for it. Dr Soraya Pellingham, who was not on duty and came in by bicycle, decided at 02:40 that they should be moved. The Northmere Ambulance Service carried all nine to the Lindle Infirmary before dawn. On the wards, staff worked from the local copy of the bed records held in Wardly. It lasted as long as it was needed.
+
+## Why the generator stopped
+
+The generator was made and installed by Corbel Power in 2011. A valve in the fuel line had been fitted the wrong way round when it was serviced in August 2024, by a contractor and not by Corbel Power itself. The engine used up the fuel on the near side of the valve and then starved.
+
+The monthly test ran for only ten minutes. A test of fifteen minutes would have found the fault.
+
+Some early accounts, including one broadcast that same day, said that Wardly had crashed and brought the hospital down with it. This was not so. Wardly had no connection with the generator and did not fail.
+
+## What should change
+
+1. Wexcombe Hospitals Trust, which is responsible for the hospital, should test every generator under load for at least an hour each month.
+2. The Trust should install a second generator at St Osyth's. It has told us that it will do so by March 2026.
+3. Corbel Power should mark its valves so that they cannot be fitted backwards.
+
+We make no recommendation to Ottermole Systems.
+
+## How we worked
+
+The inquiry was led by Tobias Wrenfield, with Mehetabel Crail as his deputy. We spoke to fifty-two people. Percival Strand, the hospital's estates manager, gave us his own notes of the night, which were better than ours. He asks us to point out that he is not the Strand who works at the football club, whom reporters have telephoned twice.
+
+The Inspectorate is independent of hospitals and of the firms that supply them. It is a national body and has its office in Port Sorrel.

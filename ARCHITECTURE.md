@@ -25,7 +25,7 @@ content, so editing one paragraph re-extracts one or two chunks.
 
 ```mermaid
 flowchart LR
-  Q[Question] --> N[Link entities] --> D{Mode}
+  Q0[Typed question] --> Q[Repair spelling, rephrase, find other wordings] --> N[Link entities] --> D{Mode}
   N --> K[Keyword BM25]
   N --> W[Vector]
   N --> PR[PageRank over entities and chunks]
@@ -66,6 +66,7 @@ Earlier answers help to understand a question and are never evidence. Facts are 
 | `conversation` | Intent, follow-up rewriting, stored turns and facts, chat service |
 | `prompts` | Versioned system prompts and their output schemas |
 | `llm` | Provider adapters, token ledger, prices |
+| `understanding` | Spelling repair per permission scope, plain wording, other wordings, two-step questions |
 | `cache`, `embeddings` | Content-addressed cache, embedding models |
 | `security` | Tokens, access groups, Host/Origin checks, audit log |
 | `pipeline`, `jobs`, `api`, `app`, `cli` | Orchestration and interfaces |

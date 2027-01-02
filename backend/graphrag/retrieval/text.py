@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import sqlite3
 import unicodedata
+from functools import lru_cache
 from typing import NamedTuple
 
 STOPWORDS = frozenset(
@@ -39,9 +40,33 @@ def tokens(text: str) -> list[Token]:
     return [Token(m.group().casefold(), m.group(), m.start(), m.end()) for m in _TOKEN.finditer(text)]
 
 
+@lru_cache(maxsize=65536)
+def stem(word: str) -> str:
+    word = word.lower().removesuffix("'s").removesuffix("’s")
+    if len(word) > 4 and word.endswith("ies"):
+        return word[:-3] + "y"
+    for suffix in ("ing", "ed", "es", "s", "e"):
+        if word.endswith(suffix) and len(word) - len(suffix) >= 3 and not word.endswith("ss"):
+            word = word[: -len(suffix)]
+            # "transferred" and "transfer" are one word, "called" and "call" too.
+            return word[:-1] if suffix in ("ing", "ed") and re.search(r"([b-df-hj-km-np-rtv-z])\1$", word) else word
+    return word
+
+
 def content_terms(question: str) -> list[str]:
     terms = (t.norm.rstrip("+#") for t in tokens(question))
     return [t for t in dict.fromkeys(terms) if t not in STOPWORDS]
+
+
+_SEVERAL = re.compile(
+    r"\bhow many\b|\b(?:which|what|the|all|every)\s+(?:[\w-]+\s+){0,2}[\w-]*[^\Wsui]s\b.*\?|\bwho (?:all )?(?:is|was|are|were|has been|have been)\b|^\W*what (?:has|have|does|did) |\bwhat (?:software|hardware|equipment) |\bwho (?:attended|joined|spoke|participated|took part)\b|^\W*(?:list|name)\b",
+    re.IGNORECASE,
+)
+
+
+def asks_for_several(question: str) -> bool:
+    """Wording that may ask for every member of a set. Being wrong costs a few more passages, not a wrong answer."""
+    return bool(_SEVERAL.search(question))
 
 
 def fts_query(terms: list[str]) -> str:

@@ -95,3 +95,14 @@ secrets and no access rules, because both can be extracted or ignored.
 ## D17. Names are merged within an access group, never across
 Otherwise a document the reader cannot see could change what they see. The same exact name in two groups is still one entity.
 Cost: an alias stated only in one group does not merge names in another.
+
+## D18. A question is repaired and rephrased before the search, and the typed one is shown next to it
+Order: spelling, then command or question, then wording, then the search strategy. Spelling uses only words the reader may see, and the words
+around a typing error choose between candidates, because the commonest one is often wrong ("suger" is as close to "super"). Other wordings are
+searched with half the weight, since [studies](research/reports/question-rewriting-before-search.md) find that expansion can hurt good search. A model's
+rephrasing must keep names, numbers and negations, or the rules' version stands.
+
+## D19. A local cross-encoder chooses the answer sentence when the rules find none
+ms-marco-MiniLM-L-6-v2, 91 MB, on the CPU. It knows that "cutting begins" answers "when to harvest". It cannot tell a passage that answers from one
+that is merely on the topic, so names, years, the kind of answer and the relation asked for are still checked by rules, and its score has to be
+high or stand well above all other sentences. Cost: more wrong answers than before (EVALUATION.md, section 4). `GRAPHRAG_JUDGE=false` turns it off.
