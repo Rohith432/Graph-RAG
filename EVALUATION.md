@@ -80,6 +80,8 @@ Data and runs: [evaluation/suite_b/](evaluation/suite_b).
 - **The graph did not help search here.** `auto` is below plain hybrid search, because offline extraction finds too few relationships.
 - **Follow-ups:** the app no longer hurts, but resolving "it" or "she" brings no measurable gain over searching the message as typed.
 
+**Isolation:** 0 changes, names, facts or turns crossed between users in 78 attempts.
+
 On the old corpus the same code gets 0.515 and 0.608 for answers. That gap is the cost of tuning on one corpus, and the reason to trust this section
 more than section 2 for use without a key.
 
